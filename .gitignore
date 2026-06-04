@@ -1,0 +1,63 @@
+# ───────────────────────── Secrets / env ─────────────────────────
+.env
+.env.*
+!.env.example
+!.env.local.example
+*.key
+
+# ───────────────────────── Python (backend) ──────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Backend runtime data: SQLite db, uploads, exports, ChromaDB index, samples
+backend/data/
+
+# ───────────────────────── Node / Next.js (frontend) ─────────────
+node_modules/
+.next/
+out/
+build/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+.env.local
+.vercel/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ───────────────────────── Editors / OS ──────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*~
+
+# ───────────────────────── Misc ──────────────────────────────────
+*.log
+.cache/
+tmp/
+coverage/
+
+# Session handoff / context docs
+context.pdf
+make_context_pdf.py
+
+# Keep the user-supplied GST knowledge-base PDF in the repo by default.
+# To exclude it (e.g. for licensing), uncomment the next line:
+# GST-Acts-and-Rules-Bare-Law-11-04-2025.pdf

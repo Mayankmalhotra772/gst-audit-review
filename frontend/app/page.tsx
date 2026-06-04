@@ -1,0 +1,321 @@
+"use client";
+import * as React from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  Brain,
+  Download,
+  FileSearch,
+  Loader2,
+  Send,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
+import { toast } from "sonner";
+import { DocSidebar } from "@/components/doc-sidebar";
+import { EmptyState } from "@/components/empty-state";
+import { ProgressTracker } from "@/components/progress-tracker";
+import { ReviewTable } from "@/components/review-table";
+import { TableSkeleton } from "@/components/table-skeleton";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { UploadZone } from "@/components/upload-zone";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { api } from "@/lib/api";
+import type { Counts, DocumentDetail, DocumentMeta, Paragraph, RagStatus } from "@/lib/types";
+
+export default function Page() {
+  const [documents, setDocuments] = React.useState<DocumentMeta[]>([]);
+  const [rag, setRag] = React.useState<RagStatus | null>(null);
+  const [groqReady, setGroqReady] = React.useState<boolean | null>(null);
+  const [groqModel, setGroqModel] = React.useState<string>("");
+
+  const [detail, setDetail] = React.useState<DocumentDetail | null>(null);
+  const [paras, setParas] = React.useState<Paragraph[]>([]);
+  const [activeId, setActiveId] = React.useState<number | null>(null);
+
+  const [uploading, setUploading] = React.useState(false);
+  const [loadingDoc, setLoadingDoc] = React.useState(false);
+  const [generating, setGenerating] = React.useState(false);
+  const [submitting, setSubmitting] = React.useState(false);
+  const [ingesting, setIngesting] = React.useState(false);
+
+  const counts: Counts = React.useMemo(() => {
+    const total = paras.length;
+    const accepted = paras.filter((p) => p.status === "accepted").length;
+    const reported = paras.filter((p) => p.status === "reported").length;
+    // Flagged (reported) rows count as resolved — they don't block submit.
+    return { total, accepted, reported, pending: total - accepted - reported };
+  }, [paras]);
+
+  const allAccepted = counts.total > 0 && counts.pending === 0;
+  const hasRemarks = paras.some((p) => p.remark);
+
+  React.useEffect(() => {
+    void refreshMeta();
+    api
+      .health()
+      .then((h) => {
+        setGroqReady(Boolean(h.llm_configured));
+        setGroqModel(String(h.llm_model ?? ""));
+      })
+      .catch(() => setGroqReady(false));
+  }, []);
+
+  async function refreshMeta() {
+    try {
+      const [docs, ragStatus] = await Promise.all([api.listDocuments(), api.ragStatus()]);
+      setDocuments(docs);
+      setRag(ragStatus);
+    } catch {
+      toast.error("Backend unreachable", { description: "Is FastAPI running on :8000?" });
+    }
+  }
+
+  async function openDocument(id: number) {
+    setActiveId(id);
+    setLoadingDoc(true);
+    setDetail(null);
+    try {
+      const d = await api.getDocument(id);
+      setDetail(d);
+      setParas(d.paragraphs);
+    } catch (e) {
+      toast.error("Failed to open document", { description: String((e as Error).message) });
+    } finally {
+      setLoadingDoc(false);
+    }
+  }
+
+  function newReview() {
+    setActiveId(null);
+    setDetail(null);
+    setParas([]);
+  }
+
+  async function handleUpload(file: File) {
+    setUploading(true);
+    try {
+      const d = await api.upload(file);
+      setActiveId(d.document.id);
+      setDetail(d);
+      setParas(d.paragraphs);
+      await refreshMeta();
+      toast.success("PDF processed", {
+        description: `${d.paragraphs.length} paragraphs · extraction: ${d.document.extraction_method}`,
+      });
+      if ((rag?.indexed_chunks ?? 0) === 0) {
+        toast.warning("GST knowledge base not indexed", {
+          description: "Click ‘Index’ in the sidebar for grounded remarks.",
+        });
+      } else {
+        void generateRemarks(d.document.id);
+      }
+    } catch (e) {
+      toast.error("Upload failed", { description: String((e as Error).message) });
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function generateRemarks(id?: number) {
+    const docId = id ?? activeId;
+    if (!docId) return;
+    setGenerating(true);
+    const t = toast.loading("Generating RAG-grounded remarks…");
+    try {
+      const d = await api.generate(docId);
+      setDetail(d);
+      setParas(d.paragraphs);
+      toast.success("Remarks generated", { id: t });
+    } catch (e) {
+      toast.error("Generation failed", { id: t, description: String((e as Error).message) });
+    } finally {
+      setGenerating(false);
+    }
+  }
+
+  function onParaChange(next: Paragraph) {
+    setParas((prev) => prev.map((p) => (p.id === next.id ? next : p)));
+    setDocuments((prev) =>
+      prev.map((d) => {
+        if (d.id !== next.document_id) return d;
+        const updated = paras.map((p) => (p.id === next.id ? next : p));
+        const accepted = updated.filter((p) => p.status === "accepted").length;
+        const reported = updated.filter((p) => p.status === "reported").length;
+        return {
+          ...d,
+          counts: { total: updated.length, accepted, reported, pending: updated.length - accepted - reported },
+        };
+      })
+    );
+  }
+
+  async function ingest() {
+    setIngesting(true);
+    const t = toast.loading("Indexing GST PDF into ChromaDB…");
+    try {
+      const r = await api.ragIngest();
+      await refreshMeta();
+      toast.success("GST knowledge base ready", { id: t, description: `${r.chunks} chunks embedded` });
+    } catch (e) {
+      toast.error("Indexing failed", { id: t, description: String((e as Error).message) });
+    } finally {
+      setIngesting(false);
+    }
+  }
+
+  async function submit() {
+    if (!activeId) return;
+    setSubmitting(true);
+    try {
+      const r = await api.submit(activeId);
+      await refreshMeta();
+      if (detail) setDetail({ ...detail, document: r.document });
+      toast.success("Review submitted", {
+        description: "Final reviewed PDF generated.",
+        action: { label: "Download", onClick: () => window.open(api.exportUrl(activeId), "_blank") },
+      });
+    } catch (e) {
+      toast.error("Submit blocked", { description: String((e as Error).message) });
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function removeDoc(id: number) {
+    try {
+      await api.deleteDocument(id);
+      if (activeId === id) newReview();
+      await refreshMeta();
+      toast("Document deleted");
+    } catch (e) {
+      toast.error("Delete failed", { description: String((e as Error).message) });
+    }
+  }
+
+  const reviewed = detail?.document.status === "reviewed";
+
+  return (
+    <div className="flex h-screen flex-col overflow-hidden">
+      {/* Header */}
+      <header className="flex h-16 shrink-0 items-center justify-between border-b bg-card/60 px-5 backdrop-blur">
+        <div className="flex items-center gap-3">
+          <div className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+            <ShieldCheck className="size-5" />
+          </div>
+          <div>
+            <h1 className="text-sm font-semibold leading-none">GST Audit Review</h1>
+            <p className="mt-1 text-xs text-muted-foreground">AI Remark Studio · RAG-grounded</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <Badge variant={groqReady ? "success" : "warning"} className="hidden sm:inline-flex">
+            <Brain className="size-3" /> {groqReady ? `${groqModel || "LLM"} ready` : "LLM not configured"}
+          </Badge>
+          <ThemeToggle />
+        </div>
+      </header>
+
+      <div className="flex min-h-0 flex-1">
+        <DocSidebar
+          documents={documents}
+          activeId={activeId}
+          rag={rag}
+          onSelect={openDocument}
+          onNew={newReview}
+          onDelete={removeDoc}
+          onIngest={ingest}
+          ingesting={ingesting}
+        />
+
+        <main className="min-w-0 flex-1 overflow-y-auto">
+          <div className="mx-auto max-w-7xl space-y-5 p-6">
+            {/* Upload / empty view */}
+            {!activeId && (
+              <div className="space-y-6">
+                <UploadZone onFile={handleUpload} busy={uploading} />
+                {documents.length === 0 ? (
+                  <EmptyState
+                    icon={FileSearch}
+                    title="No reviews yet"
+                    description="Upload an audit-response PDF to extract paragraphs and generate GST-grounded remarks. Use the sample PDFs in backend/data/samples to try the flow."
+                  />
+                ) : (
+                  <EmptyState
+                    icon={Sparkles}
+                    title="Pick up where you left off"
+                    description="Select a document from the sidebar, or upload a new audit response above."
+                  />
+                )}
+              </div>
+            )}
+
+            {/* Active document */}
+            {activeId && (
+              <AnimatePresence mode="wait">
+                {loadingDoc ? (
+                  <motion.div key="sk" exit={{ opacity: 0 }}>
+                    <TableSkeleton />
+                  </motion.div>
+                ) : (
+                  detail && (
+                    <motion.div
+                      key="doc"
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="space-y-5"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <h2 className="text-lg font-semibold">{detail.document.original_name}</h2>
+                          <p className="text-xs text-muted-foreground">
+                            {detail.document.page_count} pages · extraction:{" "}
+                            <span className="font-medium">{detail.document.extraction_method}</span>
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            variant="outline"
+                            onClick={() => generateRemarks()}
+                            disabled={generating || reviewed}
+                          >
+                            {generating ? <Loader2 className="animate-spin" /> : <Sparkles />}
+                            {hasRemarks ? "Regenerate all" : "Generate remarks"}
+                          </Button>
+                          {reviewed && (
+                            <Button variant="outline" onClick={() => window.open(api.exportUrl(activeId), "_blank")}>
+                              <Download /> Download PDF
+                            </Button>
+                          )}
+                          <Button onClick={submit} disabled={!allAccepted || submitting || reviewed}>
+                            {submitting ? <Loader2 className="animate-spin" /> : <Send />}
+                            {reviewed ? "Submitted" : "Submit review"}
+                          </Button>
+                        </div>
+                      </div>
+
+                      <ProgressTracker counts={counts} />
+
+                      {!allAccepted && counts.total > 0 && (
+                        <p className="text-xs text-muted-foreground">
+                          Submit unlocks when every paragraph is accepted or flagged ({counts.pending} of{" "}
+                          {counts.total} still pending).
+                        </p>
+                      )}
+
+                      {generating && !hasRemarks ? (
+                        <TableSkeleton />
+                      ) : (
+                        <ReviewTable paragraphs={paras} onChange={onParaChange} />
+                      )}
+                    </motion.div>
+                  )
+                )}
+              </AnimatePresence>
+            )}
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}

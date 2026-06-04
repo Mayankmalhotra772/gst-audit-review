@@ -1,0 +1,24 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+pydantic==2.10.4
+pydantic-settings==2.7.1
+python-dotenv==1.0.1
+
+# LLM (cloud, OpenRouter via OpenAI-compatible SDK) + RAG (local)
+openai==1.59.6
+chromadb==0.6.3
+rank-bm25==0.2.2
+
+# NVIDIA hosted OCR (cloud) uses plain HTTP
+requests==2.32.3
+
+# PDF text extraction + OCR
+pypdf==5.1.0
+pdfplumber==0.11.4
+pdf2image==1.17.0
+pytesseract==0.3.13
+Pillow==11.1.0
+
+# PDF export
+reportlab==4.2.5
