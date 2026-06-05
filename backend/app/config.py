@@ -12,8 +12,12 @@ class Settings(BaseSettings):
     openrouter_api_key: str = ""
     openrouter_model: str = "meta-llama/llama-3.3-70b-instruct"
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
-    embed_model: str = "all-MiniLM-L6-v2"
 
+    groq_api_key: str = ""
+    groq_model: str = "llama-3.1-8b-instant"
+    groq_base_url: str = "https://api.groq.com/openai/v1"
+
+    cerebras_api_key: str = ""
     # OCR backend
     ocr_provider: str = "tesseract"  # "tesseract" | "nvidia"
     nvidia_api_key: str = ""
@@ -23,8 +27,6 @@ class Settings(BaseSettings):
     data_dir: str = "data"
     gst_pdf: str = "../GST-Acts-and-Rules-Bare-Law-11-04-2025.pdf"
 
-    chunk_size: int = 900
-    chunk_overlap: int = 150
     top_k: int = 4
 
     # Max concurrent Groq calls during bulk remark generation. Caps the burst so
@@ -48,12 +50,6 @@ class Settings(BaseSettings):
     @property
     def exports_path(self) -> Path:
         p = self.data_path / "exports"
-        p.mkdir(parents=True, exist_ok=True)
-        return p
-
-    @property
-    def chroma_path(self) -> Path:
-        p = self.data_path / "chroma"
         p.mkdir(parents=True, exist_ok=True)
         return p
 

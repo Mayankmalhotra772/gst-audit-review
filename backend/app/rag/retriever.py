@@ -1,21 +1,37 @@
-"""Hybrid retrieval for audit paragraphs: dense (embeddings) + sparse (BM25),
-combined with Reciprocal Rank Fusion (RRF). Falls back to dense-only if BM25
-is unavailable. Re-uses the existing ChromaDB index — no re-ingest needed.
+"""Retrieval pipeline: BM25 first-pass → Groq reranker (optional).
+
+Stage 1 — BM25 (instant, free):
+  Score all sections by keyword overlap with the audit paragraph.
+  Uses summary + text for richer token coverage.
+  Returns top-10 candidates.
+
+Stage 2 — Groq reranker (if GROQ_API_KEY set):
+  llama-3.1-8b-instant reads 10 section summaries + query.
+  Picks the best top_k (default 4) by legal relevance.
+  ~0.5s per call, free tier.
 """
 from __future__ import annotations
 
+import json
 import re
 import threading
 from dataclasses import dataclass
 
 from ..config import settings
-from .store import get_collection
+from .store import get_all_sections, section_count
 
-RRF_K = 60  # standard RRF damping constant
+_LOCK = threading.Lock()
 
-# ChromaDB + onnxruntime are not thread-safe. Bulk generation calls retrieve()
-# from multiple worker threads, so serialize all index access behind one lock.
-_RETRIEVE_LOCK = threading.Lock()
+_bm25 = None
+_bm25_sections: list[dict] = []
+_bm25_count = -1
+
+RERANK_SYSTEM = (
+    "You are a GST audit legal expert. "
+    "Given an audit paragraph and candidate GST sections, "
+    "return the node_ids of the most legally relevant sections. "
+    'Respond ONLY with a JSON array of node_id strings, e.g. ["section_16", "rule_36"].'
+)
 
 
 @dataclass
@@ -26,123 +42,120 @@ class Hit:
     score: float
 
 
-# ----------------------------------------------------------------- BM25 index
-_bm25 = None
-_bm25_ids: list[str] = []
-_corpus: dict[str, dict] = {}
-_bm25_count = -1
-
-
 def _tokenize(text: str) -> list[str]:
-    # Keep alphanumerics so statute tokens (16, 4, 74a, rfd) survive.
     return re.findall(r"[a-z0-9]+", text.lower())
 
 
+def _bm25_corpus(section: dict) -> str:
+    """Combine summary + text excerpt for richer BM25 tokens."""
+    summary = section.get("summary") or ""
+    text = section.get("text") or ""
+    return f"{summary} {text[:600]}"
+
+
 def _ensure_bm25() -> bool:
-    """Build/refresh the in-memory BM25 index from the Chroma collection.
-    Returns False if BM25 can't be used (then caller does dense-only)."""
-    global _bm25, _bm25_ids, _corpus, _bm25_count
+    global _bm25, _bm25_sections, _bm25_count
     try:
         from rank_bm25 import BM25Okapi
     except Exception:
         return False
 
-    col = get_collection()
-    count = col.count()
+    count = section_count()
     if _bm25 is not None and count == _bm25_count:
         return True
     if count == 0:
         return False
 
-    data = col.get(include=["documents", "metadatas"])
-    ids = data.get("ids", []) or []
-    docs = data.get("documents", []) or []
-    metas = data.get("metadatas", []) or []
-
-    corpus: dict[str, dict] = {}
-    tokenized: list[list[str]] = []
-    ordered_ids: list[str] = []
-    for _id, doc, meta in zip(ids, docs, metas):
-        corpus[_id] = {
-            "text": doc,
-            "reference": (meta or {}).get("reference", "GST Acts & Rules"),
-            "source": (meta or {}).get("source", ""),
-        }
-        tokenized.append(_tokenize(doc))
-        ordered_ids.append(_id)
-
+    sections = get_all_sections()
+    tokenized = [_tokenize(_bm25_corpus(s)) for s in sections]
     _bm25 = BM25Okapi(tokenized)
-    _bm25_ids = ordered_ids
-    _corpus = corpus
+    _bm25_sections = sections
     _bm25_count = count
     return True
 
 
-# --------------------------------------------------------------- public API
+def _groq_rerank(query: str, candidates: list[dict], top_k: int) -> list[dict]:
+    """Call Groq to pick the best top_k sections from candidates."""
+    try:
+        from openai import OpenAI
+        client = OpenAI(
+            api_key=settings.groq_api_key,
+            base_url=settings.groq_base_url,
+            max_retries=2,
+            timeout=20.0,
+        )
+
+        lines = []
+        for i, s in enumerate(candidates, 1):
+            summary = s.get("summary") or s["text"][:200]
+            lines.append(f'{i}. node_id="{s["node_id"]}" | {s["title"]}: {summary}')
+
+        user_prompt = (
+            f"Audit paragraph:\n{query}\n\n"
+            f"Candidate sections:\n" + "\n".join(lines) +
+            f"\n\nReturn the {top_k} most relevant node_ids as a JSON array."
+        )
+
+        resp = client.chat.completions.create(
+            model=settings.groq_model,
+            messages=[
+                {"role": "system", "content": RERANK_SYSTEM},
+                {"role": "user", "content": user_prompt},
+            ],
+            temperature=0.0,
+            max_tokens=100,
+        )
+        raw = resp.choices[0].message.content or "[]"
+        # Extract JSON array from response.
+        match = re.search(r"\[.*?\]", raw, re.DOTALL)
+        chosen_ids: list[str] = json.loads(match.group()) if match else []
+
+        # Return sections in the chosen order.
+        id_map = {s["node_id"]: s for s in candidates}
+        reranked = [id_map[nid] for nid in chosen_ids if nid in id_map]
+        # Append any unchosen that weren't picked (in case reranker returns < top_k).
+        seen = set(chosen_ids)
+        for s in candidates:
+            if len(reranked) >= top_k:
+                break
+            if s["node_id"] not in seen:
+                reranked.append(s)
+        return reranked[:top_k]
+
+    except Exception as exc:
+        print(f"[retriever] Groq rerank failed: {exc} — using BM25 order")
+        return candidates[:top_k]
+
+
 def retrieve(query: str, top_k: int | None = None) -> list[Hit]:
-    # Serialize all index access — ChromaDB/onnxruntime/BM25 globals aren't
-    # thread-safe and bulk generation calls this from worker threads.
-    with _RETRIEVE_LOCK:
+    with _LOCK:
         return _retrieve_locked(query, top_k)
 
 
 def _retrieve_locked(query: str, top_k: int | None = None) -> list[Hit]:
     top_k = top_k or settings.top_k
-    col = get_collection()
-    if col.count() == 0:
+
+    if not _ensure_bm25():
         return []
 
-    pool = max(top_k * 3, 10)  # candidates per retriever before fusion
+    # Stage 1: BM25 — get top-10 candidates.
+    bm25_pool = max(top_k * 3, 10)
+    scores = _bm25.get_scores(_tokenize(query))  # type: ignore[union-attr]
+    ranked = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)
+    candidates = [_bm25_sections[i] for i in ranked[:bm25_pool]]
 
-    # Dense candidates.
-    res = col.query(
-        query_texts=[query],
-        n_results=pool,
-        include=["documents", "metadatas", "distances"],
-    )
-    dense_ids = (res.get("ids") or [[]])[0]
-    dense_docs = (res.get("documents") or [[]])[0]
-    dense_metas = (res.get("metadatas") or [[]])[0]
-
-    # Keep a meta map so we can render any fused id even without BM25.
-    info: dict[str, dict] = {}
-    for _id, doc, meta in zip(dense_ids, dense_docs, dense_metas):
-        info[_id] = {
-            "text": doc,
-            "reference": (meta or {}).get("reference", "GST Acts & Rules"),
-            "source": (meta or {}).get("source", ""),
-        }
-
-    # Sparse candidates (BM25). Dense-only fallback if unavailable.
-    sparse_ids: list[str] = []
-    if _ensure_bm25():
-        scores = _bm25.get_scores(_tokenize(query))  # type: ignore[union-attr]
-        ranked = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)
-        sparse_ids = [_bm25_ids[i] for i in ranked[:pool]]
-        info.update({i: _corpus[i] for i in sparse_ids if i in _corpus})
+    # Stage 2: Groq reranker (if configured) — pick best top_k.
+    if settings.groq_api_key and len(candidates) > top_k:
+        final = _groq_rerank(query, candidates, top_k)
     else:
-        # No BM25 -> pure dense, preserve original behaviour.
-        return [
-            Hit(text=info[i]["text"], reference=info[i]["reference"],
-                source=info[i]["source"], score=round(1.0 - float(d), 4))
-            for i, d in zip(dense_ids, (res.get("distances") or [[]])[0])
-        ][:top_k]
+        final = candidates[:top_k]
 
-    # Reciprocal Rank Fusion.
-    fused: dict[str, float] = {}
-    for rank, _id in enumerate(dense_ids):
-        fused[_id] = fused.get(_id, 0.0) + 1.0 / (RRF_K + rank + 1)
-    for rank, _id in enumerate(sparse_ids):
-        fused[_id] = fused.get(_id, 0.0) + 1.0 / (RRF_K + rank + 1)
-
-    order = sorted(fused, key=lambda i: fused[i], reverse=True)[:top_k]
-    hits: list[Hit] = []
-    for _id in order:
-        meta = info.get(_id) or _corpus.get(_id)
-        if not meta:
-            continue
-        hits.append(
-            Hit(text=meta["text"], reference=meta["reference"],
-                source=meta["source"], score=round(fused[_id], 5))
+    return [
+        Hit(
+            text=s["text"],
+            reference=s["title"],
+            source=s["source"],
+            score=round(float(scores[ranked[i]]), 4),
         )
-    return hits
+        for i, s in enumerate(final)
+    ]

@@ -21,14 +21,23 @@ SYSTEM_PROMPT = (
 )
 
 
-def _extract_json(raw: str) -> str:
-    """Return the JSON object from a model reply, tolerating stray reasoning
-    text or <think> blocks (Qwen3) around it."""
-    raw = re.sub(r"<think>.*?</think>", "", raw, flags=re.DOTALL).strip()
-    start, end = raw.find("{"), raw.rfind("}")
-    if start != -1 and end != -1 and end > start:
-        return raw[start : end + 1]
-    return raw or "{}"
+def _extract_json(raw: str) -> dict:
+    """Extract first valid JSON object from model reply, tolerating extra text."""
+    # Strip thinking blocks from various models.
+    raw = re.sub(r"<think>.*?</think>", "", raw, flags=re.DOTALL)
+    raw = re.sub(r"<thought>.*?</thought>", "", raw, flags=re.DOTALL)
+    raw = raw.strip()
+    start = raw.find("{")
+    if start == -1:
+        return {}
+    # Try progressively shorter slices until json.loads succeeds.
+    for end in range(len(raw) - 1, start, -1):
+        if raw[end] == "}":
+            try:
+                return json.loads(raw[start:end + 1])
+            except json.JSONDecodeError:
+                continue
+    return {}
 
 
 def _get_client() -> OpenAI:
@@ -88,11 +97,10 @@ def generate_remark(paragraph: str) -> dict:
                 {"role": "user", "content": user_prompt},
             ],
             temperature=0.2,
-            max_tokens=600,
-            response_format={"type": "json_object"},
+            max_tokens=2000,
         )
         raw = resp.choices[0].message.content or "{}"
-        data = json.loads(_extract_json(raw))
+        data = _extract_json(raw)
         remark = str(data.get("remark", "")).strip()
         reference = str(data.get("gst_reference", "")).strip() or top_ref
     except Exception as exc:

@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
 from .db import init_db
-from .rag.store import collection_count
+from .rag.store import section_count
 from .routers import documents, paragraphs, rag
 
 app = FastAPI(title="GST Audit Review API", version="1.0.0")
@@ -30,7 +30,7 @@ def health():
         "status": "ok",
         "llm_model": settings.openrouter_model,
         "llm_configured": bool(settings.openrouter_api_key),
-        "indexed_chunks": collection_count(),
+        "indexed_chunks": section_count(),
     }
 
 

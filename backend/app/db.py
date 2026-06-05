@@ -5,6 +5,19 @@ from datetime import datetime, timezone
 from .config import settings
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS gst_sections (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    node_id TEXT UNIQUE NOT NULL,
+    title TEXT NOT NULL,
+    parent_node_id TEXT,
+    level TEXT NOT NULL,
+    page_num INTEGER DEFAULT 0,
+    text TEXT NOT NULL,
+    source TEXT NOT NULL DEFAULT ''
+);
+
+CREATE INDEX IF NOT EXISTS idx_gst_sections_level ON gst_sections(level);
+
 CREATE TABLE IF NOT EXISTS documents (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     original_name TEXT NOT NULL,
@@ -60,6 +73,10 @@ def _migrate(conn) -> None:
     cols = {r["name"] for r in conn.execute("PRAGMA table_info(paragraphs)")}
     if "report_note" not in cols:
         conn.execute("ALTER TABLE paragraphs ADD COLUMN report_note TEXT DEFAULT ''")
+
+    gst_cols = {r["name"] for r in conn.execute("PRAGMA table_info(gst_sections)")}
+    if "summary" not in gst_cols:
+        conn.execute("ALTER TABLE gst_sections ADD COLUMN summary TEXT DEFAULT ''")
 
 
 @contextmanager

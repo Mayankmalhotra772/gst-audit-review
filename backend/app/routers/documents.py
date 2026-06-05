@@ -1,10 +1,11 @@
 from __future__ import annotations
 
+import threading
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, BackgroundTasks, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 
 from .. import repo
@@ -50,8 +51,22 @@ def get_document(document_id: int):
     return {"document": doc, "paragraphs": repo.get_paragraphs(document_id)}
 
 
+def _run_generation(document_id: int, todo: list[dict]) -> None:
+    """Background task: generate remarks concurrently, write each as it completes."""
+    workers = max(1, min(settings.gen_concurrency, len(todo)))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = {pool.submit(generate_remark, p["original_text"]): p["id"] for p in todo}
+        for fut in as_completed(futures):
+            pid = futures[fut]
+            try:
+                gen = fut.result()
+            except Exception as exc:
+                gen = {"remark": f"[Generation error: {exc}]", "gst_reference": ""}
+            repo.update_remark(pid, gen["remark"], gen["gst_reference"], source="ai")
+
+
 @router.post("/{document_id}/generate")
-def generate_remarks(document_id: int, force: bool = False):
+def generate_remarks(document_id: int, background_tasks: BackgroundTasks, force: bool = False):
     doc = repo.get_document(document_id)
     if not doc:
         raise HTTPException(404, "Document not found.")
@@ -59,32 +74,16 @@ def generate_remarks(document_id: int, force: bool = False):
     paragraphs = repo.get_paragraphs(document_id)
     todo = [p for p in paragraphs if force or not p["remark"]]
 
-    # Run the Groq calls concurrently but capped (settings.gen_concurrency) so we
-    # never burst all paragraphs at once. generate_remark never raises (it returns
-    # an error remark on failure), so one bad call won't sink the batch. DB writes
-    # are done serially afterwards to avoid SQLite write contention.
-    results: dict[int, dict] = {}
-    if todo:
-        workers = max(1, min(settings.gen_concurrency, len(todo)))
-        with ThreadPoolExecutor(max_workers=workers) as pool:
-            futures = {pool.submit(generate_remark, p["original_text"]): p["id"] for p in todo}
-            for fut in as_completed(futures):
-                pid = futures[fut]
-                try:
-                    results[pid] = fut.result()
-                except Exception as exc:  # one bad paragraph must not 500 the batch
-                    results[pid] = {"remark": f"[Generation error: {exc}]", "gst_reference": ""}
+    # Clear remarks first so frontend poll sees 0→N progress from the start.
+    if force and todo:
+        for p in todo:
+            repo.update_remark(p["id"], "", "", source="ai")
 
-    updated = []
-    for p in paragraphs:
-        if p["id"] in results:
-            gen = results[p["id"]]
-            updated.append(
-                repo.update_remark(p["id"], gen["remark"], gen["gst_reference"], source="ai")
-            )
-        else:
-            updated.append(p)
-    return {"document": repo.get_document(document_id), "paragraphs": updated}
+    if todo:
+        background_tasks.add_task(_run_generation, document_id, todo)
+
+    # Return immediately — frontend polls /documents/{id} for progress.
+    return {"document": repo.get_document(document_id), "paragraphs": repo.get_paragraphs(document_id)}
 
 
 @router.post("/{document_id}/submit")
