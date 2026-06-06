@@ -34,30 +34,49 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   health: () => req<Record<string, unknown>>("/api/health"),
   ragStatus: () => req<RagStatus>("/api/rag/status"),
-  refLookup: (ref: string, context = "") =>
+  refLookup: (ref: string, context = "", asOf?: string) =>
     req<{ reference: string; mode: string; passages: { text: string; reference: string; source: string }[] }>(
-      `/api/rag/reference?ref=${encodeURIComponent(ref)}&context=${encodeURIComponent(context.slice(0, 400))}`
+      `/api/rag/reference?ref=${encodeURIComponent(ref)}&context=${encodeURIComponent(context.slice(0, 400))}` +
+        (asOf ? `&as_of=${encodeURIComponent(asOf)}` : "")
     ),
-  ragIngest: () => req<{ chunks: number; collection_count: number }>("/api/rag/ingest", { method: "POST" }),
+  ragIngest: () =>
+    req<{ processed: string[]; skipped: string[]; new_sections: number; total: number }>(
+      "/api/rag/ingest",
+      { method: "POST" }
+    ),
 
   listDocuments: () => req<DocumentMeta[]>("/api/documents"),
   getDocument: (id: number) => req<DocumentDetail>(`/api/documents/${id}`),
   deleteDocument: (id: number) => req<void>(`/api/documents/${id}`, { method: "DELETE" }),
 
-  upload: (file: File) => {
+  upload: (file: File, taxPeriodStart?: string, taxPeriodEnd?: string) => {
     const fd = new FormData();
     fd.append("file", file);
+    // Tax period scopes remarks to the GST law in force in that audit period.
+    if (taxPeriodStart) fd.append("tax_period_start", taxPeriodStart);
+    if (taxPeriodEnd) fd.append("tax_period_end", taxPeriodEnd);
     return req<DocumentDetail>("/api/documents", { method: "POST", body: fd });
   },
 
-  generate: (id: number) =>
-    req<DocumentDetail>(`/api/documents/${id}/generate`, { method: "POST" }),
+  generate: (id: number, force = false) =>
+    req<DocumentDetail>(`/api/documents/${id}/generate${force ? "?force=true" : ""}`, { method: "POST" }),
 
   submit: (id: number) =>
     req<{ document: DocumentMeta; export: string }>(`/api/documents/${id}/submit`, { method: "POST" }),
 
   exportUrl: (id: number) => `/api/documents/${id}/export`,
   audit: (id: number) => req<AuditEvent[]>(`/api/documents/${id}/audit`),
+
+  listContext: (id: number) => req<{ source: string; chunks: number }[]>(`/api/documents/${id}/context`),
+  addContext: (id: number, file: File) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    return req<{ document_id: number; source: string; chunks: number; context_chunks: number }>(
+      `/api/documents/${id}/context`,
+      { method: "POST", body: fd }
+    );
+  },
+  clearContext: (id: number) => req<void>(`/api/documents/${id}/context`, { method: "DELETE" }),
 
   editRemark: (pid: number, remark: string, gst_reference: string) =>
     req<Paragraph>(`/api/paragraphs/${pid}`, {

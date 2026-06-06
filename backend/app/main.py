@@ -26,10 +26,12 @@ def _startup():
 
 @app.get("/api/health")
 def health():
+    from .providers.registry import get_generator
+    gen = get_generator()
     return {
         "status": "ok",
-        "llm_model": settings.openrouter_model,
-        "llm_configured": bool(settings.openrouter_api_key),
+        "llm_model": gen.model,
+        "llm_configured": gen.configured,
         "indexed_chunks": section_count(),
     }
 

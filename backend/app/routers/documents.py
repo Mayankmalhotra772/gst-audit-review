@@ -5,11 +5,13 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-from fastapi import APIRouter, BackgroundTasks, File, HTTPException, UploadFile
+from fastapi import APIRouter, BackgroundTasks, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 
 from .. import repo
 from ..config import settings
+from ..rag.ingest import ingest_context_pdf
+from ..rag.store import count_scope as context_count, delete_scope
 from ..services.export_pdf import build_export_pdf
 from ..services.pdf_extract import extract_pdf
 from ..services.remarks import generate_remark
@@ -24,7 +26,11 @@ def list_documents():
 
 
 @router.post("", status_code=201)
-async def upload_document(file: UploadFile = File(...)):
+async def upload_document(
+    file: UploadFile = File(...),
+    tax_period_start: str | None = Form(None),
+    tax_period_end: str | None = Form(None),
+):
     if not file.filename or not file.filename.lower().endswith(".pdf"):
         raise HTTPException(400, "Only PDF files are accepted.")
 
@@ -37,7 +43,11 @@ async def upload_document(file: UploadFile = File(...)):
     if not paras:
         raise HTTPException(422, "No readable text found in the PDF (even after OCR).")
 
-    doc_id = repo.create_document(file.filename, stored, result.method, result.page_count)
+    doc_id = repo.create_document(
+        file.filename, stored, result.method, result.page_count,
+        tax_period_start=tax_period_start or None,
+        tax_period_end=tax_period_end or None,
+    )
     repo.add_paragraphs(doc_id, paras)
 
     return {"document": repo.get_document(doc_id), "paragraphs": repo.get_paragraphs(doc_id)}
@@ -53,9 +63,13 @@ def get_document(document_id: int):
 
 def _run_generation(document_id: int, todo: list[dict]) -> None:
     """Background task: generate remarks concurrently, write each as it completes."""
+    as_of = repo.doc_as_of_date(document_id)  # law in force in the audit period
+    scope = f"doc:{document_id}"               # include this case's own context
     workers = max(1, min(settings.gen_concurrency, len(todo)))
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        futures = {pool.submit(generate_remark, p["original_text"]): p["id"] for p in todo}
+        futures = {
+            pool.submit(generate_remark, p["original_text"], as_of, scope): p["id"] for p in todo
+        }
         for fut in as_completed(futures):
             pid = futures[fut]
             try:
@@ -119,6 +133,32 @@ def get_audit(document_id: int):
     return repo.get_audit(document_id)
 
 
+# --- P4: per-case context PDFs (DESIGN.md §7) ---
+
+@router.post("/{document_id}/context", status_code=201)
+async def add_context(document_id: int, file: UploadFile = File(...)):
+    if not repo.get_document(document_id):
+        raise HTTPException(404, "Document not found.")
+    if not file.filename or not file.filename.lower().endswith(".pdf"):
+        raise HTTPException(400, "Only PDF files are accepted.")
+    stored = f"ctx_{document_id}_{uuid.uuid4().hex}.pdf"
+    dest = settings.uploads_path / stored
+    dest.write_bytes(await file.read())
+    result = ingest_context_pdf(dest, scope=f"doc:{document_id}")
+    return {"document_id": document_id, **result, "context_chunks": context_count(f"doc:{document_id}")}
+
+
+@router.get("/{document_id}/context")
+def list_context(document_id: int):
+    return repo.list_context(f"doc:{document_id}")
+
+
+@router.delete("/{document_id}/context", status_code=204)
+def clear_context(document_id: int):
+    delete_scope(f"doc:{document_id}")
+
+
 @router.delete("/{document_id}", status_code=204)
 def delete_document(document_id: int):
+    delete_scope(f"doc:{document_id}")  # remove this case's context chunks/vectors
     repo.delete_document(document_id)

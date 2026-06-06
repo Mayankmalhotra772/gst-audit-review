@@ -1,0 +1,67 @@
+"""Build provider singletons from settings (DESIGN.md §3).
+
+P1 scope: embedder + lexical/vector indexes. Generator/Reranker/Parser are added
+in P0-rest. Kept tiny and lazy so importing this never triggers heavy deps.
+"""
+from __future__ import annotations
+
+from functools import lru_cache
+
+from ..config import settings
+
+
+@lru_cache(maxsize=1)
+def get_embedder():
+    if settings.embedder == "local":
+        from .embeddings.local_embedder import LocalEmbedder
+        return LocalEmbedder(settings.embed_model, settings.embed_dim, settings.embed_device)
+    raise ValueError(f"Unknown embedder: {settings.embedder}")
+
+
+@lru_cache(maxsize=1)
+def get_lexical_index():
+    if settings.lexical_index == "fts5":
+        from .index.fts5 import Fts5Index
+        return Fts5Index()
+    raise ValueError(f"Unknown lexical_index: {settings.lexical_index}")
+
+
+@lru_cache(maxsize=1)
+def get_vector_index():
+    if settings.vector_index == "sqlite_vec":
+        from .index.sqlite_vec import SqliteVecIndex
+        return SqliteVecIndex()
+    raise ValueError(f"Unknown vector_index: {settings.vector_index}")
+
+
+@lru_cache(maxsize=1)
+def get_generator():
+    """LLM for remark generation (role: generator → NVIDIA NIM in the demo)."""
+    from .generate.openai_compat import OpenAICompatGenerator
+    cfg = settings.generator
+    return OpenAICompatGenerator(
+        cfg["api_key"], cfg["model"], cfg["base_url"],
+        default_headers={"HTTP-Referer": "http://localhost:3000", "X-Title": "GST Audit Review"},
+    )
+
+
+@lru_cache(maxsize=1)
+def get_summarizer():
+    """LLM for section summaries (role: summarizer → Cerebras in the demo)."""
+    from .generate.openai_compat import OpenAICompatGenerator
+    cfg = settings.summarizer
+    return OpenAICompatGenerator(cfg["api_key"], cfg["model"], cfg["base_url"], timeout=60.0)
+
+
+@lru_cache(maxsize=1)
+def get_reranker():
+    """Reranker (role: reranker → Google AI Studio LLM-as-judge in the demo)."""
+    if settings.reranker_kind == "cross_encoder":
+        from .rerank.cross_encoder import CrossEncoderReranker
+        return CrossEncoderReranker(settings.reranker_model, settings.embed_device)
+    from .generate.openai_compat import OpenAICompatGenerator
+    from .rerank.llm_reranker import LLMReranker
+    cfg = settings.reranker
+    gen = OpenAICompatGenerator(cfg["api_key"], cfg["model"], cfg["base_url"],
+                                max_retries=2, timeout=20.0)
+    return LLMReranker(gen)

@@ -17,12 +17,27 @@ MAX_PARA_CHARS = 900      # hard cap before forcing a sentence split
 # stays whole; long ones are still size-split by _group_sentences.
 _BOUNDARY = re.compile(
     r"\s+(?="
-    r"Observation\s+\d+"           # "Observation 1 — ..."
+    # A heading: "Observation 1:" / "Observation 2 Reverse Charge" / "Observation Input…".
+    # NOT a mid-sentence cross-ref ("…under Observation 2; and") — there the number is
+    # followed by ";"/","/lowercase, which none of these branches accept.
+    r"Observation\s+(?:\d+\s*[:.—–-]|\d+\s+[A-Z]|[A-Z][a-z]{2,})"
     r"|Reply to\b"
+    r"|Prayer and Conclusion\b"
     r"|In light of\b"
     r"|Point\s+\d+[\s.:—-]"
     r"|Para(?:graph)?\s+\d+[\s.:—-]"
     r")"
+)
+
+# A short, capitalized, punctuation-free line is a heading — it leads the NEXT
+# paragraph rather than dangling at the end of the previous one.
+_HEADING = re.compile(r"^[A-Z][A-Za-z][A-Za-z &/-]{2,48}$")
+
+# Abbreviations whose trailing period is NOT a sentence end — don't split after these.
+_ABBREV = re.compile(
+    r"(?:\b(?:No|Nos|Rs|Sl|Mr|Mrs|Ms|Dr|Pvt|Ltd|Co|Vol|Sr|Smt|Hon|Art|Sec|Notif"
+    r"|Cir|vs|v|etc|Fig|Annexure| No)\.|\b[A-Z]\.)\s*$",
+    re.I,
 )
 
 
@@ -51,20 +66,42 @@ def segment_paragraphs(text: str) -> list[str]:
         else:
             paras.extend(_group_sentences(block))
 
-    # 3) Merge tiny dangling fragments into the previous paragraph.
+    # 3) Tidy fragments: a short heading line leads the NEXT paragraph; any other
+    #    short dangling fragment merges into the PREVIOUS one.
     merged: list[str] = []
+    pending = ""  # a carried heading waiting to prefix the next block
     for p in paras:
-        if len(p) < MIN_PARA_CHARS and merged:
-            merged[-1] = f"{merged[-1]} {p}"
+        if pending:
+            p, pending = f"{pending} {p}", ""
+        if len(p) < MIN_PARA_CHARS:
+            if _HEADING.match(p):
+                pending = p
+            elif merged:
+                merged[-1] = f"{merged[-1]} {p}"
+            else:
+                pending = p
         else:
             merged.append(p)
+    if pending:
+        if merged:
+            merged[-1] = f"{merged[-1]} {pending}"
+        else:
+            merged.append(pending)
 
     return [p for p in merged if len(p) >= MIN_PARA_CHARS] or paras
 
 
 def _group_sentences(block: str) -> list[str]:
     """Group sentences into paragraphs around TARGET_PARA_CHARS."""
-    sentences = re.split(r"(?<=[.!?])\s+", block)
+    raw = re.split(r"(?<=[.!?])\s+", block)
+    # Re-join splits that landed after an abbreviation ("…Circular No." | "78/52…")
+    # so citations and amounts (Rs., Sl., No., v.) stay on one sentence.
+    sentences: list[str] = []
+    for s in raw:
+        if sentences and _ABBREV.search(sentences[-1]):
+            sentences[-1] = f"{sentences[-1]} {s}"
+        else:
+            sentences.append(s)
     chunks: list[str] = []
     cur = ""
     for s in sentences:

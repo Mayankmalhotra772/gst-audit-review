@@ -5,6 +5,12 @@ const nextConfig = {
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${API}/api/:path*` }];
   },
+  httpAgentOptions: {
+    keepAlive: true,
+  },
+  experimental: {
+    proxyTimeout: 120000,
+  },
 };
 
 export default nextConfig;

@@ -1,4 +1,7 @@
-"""SQLite-backed GST section store (replaces ChromaDB — no vectors, no embeddings)."""
+"""SQLite-backed GST section store + hybrid index helpers.
+
+Sections live in gst_sections; the lexical (FTS5) and vector (sqlite-vec)
+indexes are kept in the same DB and rebuilt from here (DESIGN.md §4)."""
 from __future__ import annotations
 
 from ..db import get_conn
@@ -7,14 +10,22 @@ from ..db import get_conn
 def upsert_sections(sections: list[dict]) -> None:
     """Insert or replace sections. Each dict must have:
     node_id, title, parent_node_id, level, page_num, text, source.
-    Optional: summary."""
+    Optional: summary, doc_type, version, effective_from, effective_to, notification_ref."""
     for s in sections:
         s.setdefault("summary", "")
+        s.setdefault("doc_type", "act")
+        s.setdefault("scope", "global")
+        s.setdefault("version", 1)
+        s.setdefault("effective_from", None)
+        s.setdefault("effective_to", None)
+        s.setdefault("notification_ref", "")
     with get_conn() as conn:
         conn.executemany(
             "INSERT OR REPLACE INTO gst_sections"
-            " (node_id, title, parent_node_id, level, page_num, text, source, summary)"
-            " VALUES (:node_id, :title, :parent_node_id, :level, :page_num, :text, :source, :summary)",
+            " (node_id, title, parent_node_id, level, page_num, text, source, summary,"
+            "  doc_type, scope, version, effective_from, effective_to, notification_ref)"
+            " VALUES (:node_id, :title, :parent_node_id, :level, :page_num, :text, :source,"
+            "  :summary, :doc_type, :scope, :version, :effective_from, :effective_to, :notification_ref)",
             sections,
         )
 
@@ -33,6 +44,33 @@ def get_all_sections() -> list[dict]:
         return [dict(r) for r in rows]
 
 
+def get_sections_by_ids(ids: list[int]) -> dict[int, dict]:
+    """Fetch sections by primary-key id. Returns {id: section_dict} for the
+    hybrid retriever to join fused (id, score) results back to full rows."""
+    if not ids:
+        return {}
+    placeholders = ",".join("?" for _ in ids)
+    with get_conn() as conn:
+        rows = conn.execute(
+            f"SELECT * FROM gst_sections WHERE id IN ({placeholders})", ids
+        ).fetchall()
+    return {r["id"]: dict(r) for r in rows}
+
+
+def citation_exists(citation: str, exclude_source: str) -> bool:
+    """True if a judgment with this Taxmann neutral citation is already in the global
+    corpus under a DIFFERENT filename — used to skip duplicate judgments at ingest.
+    Matches the stored identity key (notification_ref) or the citation in the body."""
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT 1 FROM gst_sections"
+            " WHERE doc_type='judgment' AND scope='global' AND source != ?"
+            "   AND (notification_ref = ? OR text LIKE ?) LIMIT 1",
+            (exclude_source, citation, f"%{citation}%"),
+        ).fetchone()
+    return row is not None
+
+
 def section_count() -> int:
     try:
         with get_conn() as conn:
@@ -42,17 +80,121 @@ def section_count() -> int:
 
 
 def reset_sections() -> None:
+    """Clear sections, the source registry, and both hybrid indexes."""
     with get_conn() as conn:
         conn.execute("DELETE FROM gst_sections")
+        conn.execute("DELETE FROM law_sources")
+        # External-content FTS: 'rebuild' resyncs it to the (now empty) table.
+        try:
+            conn.execute("INSERT INTO gst_fts(gst_fts) VALUES('rebuild')")
+        except Exception as exc:
+            print(f"[store] fts reset skipped: {exc}")
+        try:
+            conn.execute("DELETE FROM gst_vec")
+        except Exception as exc:
+            print(f"[store] vec reset skipped: {exc}")
 
 
-def get_by_reference(reference: str, limit: int = 3) -> list[dict]:
+# --- P3: incremental ingest source registry (DESIGN.md §6) ---
+
+def get_source(filename: str) -> dict | None:
+    """Latest registry record for a source file (highest generation), or None."""
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT * FROM law_sources WHERE filename=? ORDER BY generation DESC LIMIT 1",
+            (filename,),
+        ).fetchone()
+    return dict(row) if row else None
+
+
+def record_source(filename: str, sha256: str, doc_type: str, effective_from: str | None,
+                  generation: int, sections: int) -> None:
+    from ..db import now
+    with get_conn() as conn:
+        conn.execute(
+            "INSERT OR REPLACE INTO law_sources"
+            " (filename, sha256, doc_type, effective_from, generation, sections, ingested_at)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (filename, sha256, doc_type, effective_from, generation, sections, now()),
+        )
+
+
+def supersede_source(filename: str, effective_to: str) -> int:
+    """Close the in-force sections of a file's previous generation (set
+    effective_to) so an updated generation takes over from its effective date."""
+    with get_conn() as conn:
+        cur = conn.execute(
+            "UPDATE gst_sections SET effective_to=?"
+            " WHERE source=? AND effective_to IS NULL",
+            (effective_to, filename),
+        )
+        return cur.rowcount
+
+
+def rebuild_fts() -> None:
+    """Repopulate the FTS5 index from gst_sections (full rebuild — batch ingest)."""
+    with get_conn() as conn:
+        conn.execute("INSERT INTO gst_fts(gst_fts) VALUES('rebuild')")
+
+
+def delete_scope(scope: str) -> int:
+    """Remove all chunks for a scope (e.g. a case's context) from sections,
+    the vector index, and the lexical index (DESIGN.md §7 lifecycle)."""
+    with get_conn() as conn:
+        ids = [r[0] for r in conn.execute(
+            "SELECT id FROM gst_sections WHERE scope=?", (scope,)
+        ).fetchall()]
+        if not ids:
+            return 0
+        placeholders = ",".join("?" for _ in ids)
+        conn.execute(f"DELETE FROM gst_vec WHERE rowid IN ({placeholders})", ids)
+        conn.execute(f"DELETE FROM gst_sections WHERE id IN ({placeholders})", ids)
+        # Defensive: drop any vector rows orphaned from sections (keeps vec aligned).
+        conn.execute("DELETE FROM gst_vec WHERE rowid NOT IN (SELECT id FROM gst_sections)")
+        conn.execute("INSERT INTO gst_fts(gst_fts) VALUES('rebuild')")
+    return len(ids)
+
+
+def count_scope(scope: str) -> int:
+    with get_conn() as conn:
+        return conn.execute("SELECT COUNT(*) FROM gst_sections WHERE scope=?", (scope,)).fetchone()[0]
+
+
+def sections_for_embedding(only_missing: bool = True) -> list[dict]:
+    """Rows the vector index needs: id + the text we embed. With only_missing
+    (default), returns only sections not yet in gst_vec — enables incremental
+    ingest to embed just new/changed chunks (DESIGN.md §6)."""
+    where = "WHERE id NOT IN (SELECT rowid FROM gst_vec)" if only_missing else ""
+    with get_conn() as conn:
+        rows = conn.execute(
+            f"SELECT id, title, summary, text FROM gst_sections {where} ORDER BY id"
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def upsert_embeddings(items: list[tuple[int, list[float]]]) -> None:
+    """Write (section_id, vector) pairs into the sqlite-vec index."""
+    if not items:
+        return
+    import sqlite_vec
+    with get_conn() as conn:
+        conn.executemany(
+            "INSERT OR REPLACE INTO gst_vec(rowid, embedding) VALUES (?, ?)",
+            [(cid, sqlite_vec.serialize_float32(vec)) for cid, vec in items],
+        )
+
+
+def get_by_reference(reference: str, limit: int = 3, as_of: str | None = None) -> list[dict]:
     """Find sections matching a reference label.
 
     Tries progressively looser matches:
     1. Exact title match: "Rule 138(9)"
     2. Base title match (strip sub-section): "Rule 138"
     3. Full-text body search: text contains "Rule 88D" (amended sub-rules)
+
+    When as_of (ISO date) is given, only the version in force on that date is
+    returned, so the lookup shows the law as it stood in the audit period
+    (DESIGN.md §5). ISO dates compare correctly as strings.
     """
     import re as _re
     ref = reference.strip()
@@ -64,17 +206,25 @@ def get_by_reference(reference: str, limit: int = 3) -> list[dict]:
     base = _re.sub(r"\([^)]*\).*$", "", ref).strip()      # strip "(9)" and anything after
     base = _re.sub(r"\s+of\s+.*", "", base, flags=_re.I)  # strip "of CGST Act" etc.
 
+    # Effective-date filter shared by every match strategy.
+    if as_of:
+        date_sql = (" AND (effective_from IS NULL OR effective_from <= ?)"
+                    " AND (effective_to IS NULL OR effective_to >= ?)")
+        date_params = (as_of, as_of)
+    else:
+        date_sql, date_params = "", ()
+
     def _title_match(conn, term: str, lim: int):
         """Case-insensitive title match with word boundary after the term number.
         'Section 16' matches 'Section 16.' and 'Section 16 ...' but NOT 'Section 160'.
         """
         rows = conn.execute(
             "SELECT * FROM gst_sections"
-            " WHERE LOWER(title) = LOWER(?)"
+            " WHERE (LOWER(title) = LOWER(?)"
             " OR LOWER(title) LIKE LOWER(?)"
-            " OR LOWER(title) LIKE LOWER(?)"
+            " OR LOWER(title) LIKE LOWER(?))" + date_sql +
             " ORDER BY length(title) LIMIT ?",
-            (term, f"{term} %", f"{term}.%", lim),
+            (term, f"{term} %", f"{term}.%", *date_params, lim),
         ).fetchall()
         return rows
 
@@ -89,8 +239,8 @@ def get_by_reference(reference: str, limit: int = 3) -> list[dict]:
         # 3. Full-text body search (amended sub-rules like Rule 88D inside Rule 88).
         if not rows:
             rows = conn.execute(
-                "SELECT * FROM gst_sections WHERE text LIKE ? LIMIT ?",
-                (f"%{ref}%", limit),
+                "SELECT * FROM gst_sections WHERE text LIKE ?" + date_sql + " LIMIT ?",
+                (f"%{ref}%", *date_params, limit),
             ).fetchall()
 
     return [{"text": r["text"], "reference": r["title"], "source": r["source"]} for r in rows]

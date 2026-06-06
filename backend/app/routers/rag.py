@@ -5,7 +5,7 @@ import re
 from fastapi import APIRouter, HTTPException
 
 from ..config import settings
-from ..rag.ingest import ingest_pdfs
+from ..rag.ingest import gather_dataset_pdfs, ingest_pdfs
 from ..rag.retriever import retrieve
 from ..rag.store import get_by_reference, section_count
 
@@ -16,17 +16,19 @@ router = APIRouter(prefix="/api/rag", tags=["rag"])
 def status():
     return {
         "indexed_chunks": section_count(),
-        "gst_pdf": settings.gst_pdf_path.name,
-        "gst_pdf_present": settings.gst_pdf_path.exists(),
-        "index_type": "bm25-tree",
+        "dataset_dir": str(settings.dataset_path),
+        "dataset_present": settings.dataset_path.is_dir(),
+        "index_type": f"hybrid ({settings.lexical_index} + {settings.vector_index})",
     }
 
 
 @router.post("/ingest")
-def ingest():
-    if not settings.gst_pdf_path.exists():
-        raise HTTPException(400, f"GST PDF not found at {settings.gst_pdf_path}")
-    return ingest_pdfs()
+def ingest(reset: bool = False):
+    """Incremental by default (skips unchanged files). reset=True rebuilds all."""
+    pdfs = gather_dataset_pdfs()
+    if not pdfs or not pdfs[0].exists():
+        raise HTTPException(400, f"No PDFs found in {settings.dataset_path}")
+    return ingest_pdfs(pdfs, reset=reset)
 
 
 @router.get("/search")
@@ -69,14 +71,38 @@ def _dedupe(passages: list[dict]) -> list[dict]:
     return out
 
 
+# Split a compound citation ("Section 17(1) and Rule 42", "Rule 42 r/w Section 17(2)")
+# into its individual provisions so each is looked up — otherwise everything after
+# the first "(" / connector is dropped and the second provision is lost.
+_REF_SPLIT = re.compile(r"\s+(?:and|r/?w|read with|along with)\s+|\s*;\s*", re.I)
+
+
+def _split_refs(ref: str) -> list[str]:
+    parts = [p.strip(" ,.") for p in _REF_SPLIT.split(ref) if p.strip(" ,.")]
+    # Only treat as compound when 2+ parts actually name a provision.
+    prov = [p for p in parts if re.match(r"(?i)^(section|rule|schedule|notification)\b", p)]
+    return prov if len(prov) > 1 else [ref]
+
+
 @router.get("/reference")
-def reference(ref: str, context: str = "", k: int = 2):  # noqa: ARG001
-    exact = get_by_reference(ref, limit=k + 2)
+def reference(ref: str, context: str = "", k: int = 2, as_of: str | None = None):  # noqa: ARG001
+    # as_of (the audit's tax-period end) scopes the lookup to the law in force
+    # then, so the popup shows the version the remark was grounded in (DESIGN.md §5).
+    parts = _split_refs(ref)
+    if len(parts) > 1:
+        merged: list[dict] = []
+        for part in parts:
+            merged.extend(get_by_reference(part, limit=2, as_of=as_of))
+        if merged:
+            return {"reference": ref, "mode": "exact",
+                    "passages": _dedupe(merged)[:max(k, len(parts))]}
+
+    exact = get_by_reference(ref, limit=k + 2, as_of=as_of)
     if exact:
         return {"reference": ref, "mode": "exact", "passages": _dedupe(exact)[:k]}
 
     # Always search by the reference label, not the full context paragraph —
     # the context could pull unrelated sections via keyword overlap.
-    hits = retrieve(ref, top_k=k + 2)
+    hits = retrieve(ref, top_k=k + 2, as_of_date=as_of)
     passages = [{"text": h.text, "reference": h.reference, "source": h.source} for h in hits]
     return {"reference": ref, "mode": "bm25", "passages": _dedupe(passages)[:k]}

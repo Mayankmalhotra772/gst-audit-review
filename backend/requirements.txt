@@ -5,10 +5,12 @@ pydantic==2.10.4
 pydantic-settings==2.7.1
 python-dotenv==1.0.1
 
-# LLM (cloud, OpenRouter via OpenAI-compatible SDK) + RAG (local)
+# LLM (OpenAI-compatible SDK; base_url points at NVIDIA NIM / Google AI Studio / etc.)
 openai==1.59.6
-chromadb==0.6.3
-rank-bm25==0.2.2
+# Hybrid RAG (local, offline): FTS5 (stdlib sqlite) for lexical, sqlite-vec for vectors,
+# sentence-transformers (bge-small) for local CPU/MPS embeddings.
+sqlite-vec==0.1.6
+sentence-transformers==3.3.1
 
 # NVIDIA hosted OCR (cloud) uses plain HTTP
 requests==2.32.3

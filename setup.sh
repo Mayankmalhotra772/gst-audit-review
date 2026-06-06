@@ -17,7 +17,7 @@ fi
 step "Installing system dependencies (python@3.12, tesseract, poppler)"
 brew list python@3.12 >/dev/null 2>&1 || brew install python@3.12
 brew list tesseract   >/dev/null 2>&1 || brew install tesseract
-brew list poppler     >/dev/null 2>&1 || brew install poppler   # pdf2image needs pdftoppm
+brew list poppler     >/dev/null 2>&1 || brew install poppler
 
 if ! command -v $PY >/dev/null 2>&1; then
   PY="$(brew --prefix python@3.12)/bin/python3.12"
@@ -28,18 +28,17 @@ echo -e "${GREEN}Using Python:${NC} $($PY --version)"
 step "Setting up Python backend (venv + requirements)"
 cd "$ROOT/backend"
 [ -d .venv ] || $PY -m venv .venv
-# shellcheck disable=SC1091
-source .venv/bin/activate
-python -m pip install --upgrade pip wheel >/dev/null
-pip install -r requirements.txt
+.venv/bin/pip install --upgrade pip wheel >/dev/null
+.venv/bin/pip install -r requirements.txt
 [ -f .env ] || cp .env.example .env
 
 step "Generating sample audit-response PDFs"
-python scripts/make_sample_pdfs.py
+.venv/bin/python scripts/make_sample_pdfs.py
 
-step "Indexing the GST PDF into ChromaDB (downloads embedding model once)"
-python scripts/ingest_gst.py
-deactivate
+step "Indexing dataset into SQLite (hybrid: FTS5 + sqlite-vec embeddings)"
+# Fast first-time index: skip LLM summaries (they need SUMMARIZER_* in .env).
+# Add them later with:  .venv/bin/python scripts/ingest_gst.py --summaries-only
+.venv/bin/python scripts/ingest_gst.py --no-summary
 
 # -------------------------------------------------------------------- Frontend
 step "Installing Next.js frontend dependencies"
@@ -49,6 +48,6 @@ npm install
 
 echo -e "\n${GREEN}Setup complete.${NC}"
 echo -e "${YELLOW}Run it with two terminals (or ./run.sh):${NC}"
-echo "  1) cd backend && source .venv/bin/activate && uvicorn app.main:app --port 8000 --reload"
+echo "  1) cd backend && .venv/bin/uvicorn app.main:app --port 8000 --reload"
 echo "  2) cd frontend && npm run dev"
 echo "  Open http://localhost:3000"
