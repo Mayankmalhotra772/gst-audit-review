@@ -16,14 +16,26 @@ class SqliteVecIndex:
             return []
         import sqlite_vec
         packed = sqlite_vec.serialize_float32(query_vec)
+        # Multi-vector: a section can match via its primary OR a body-window child
+        # vector, so pull a wider raw pool then collapse to the nearest hit per
+        # section. A child rowid resolves to its parent via gst_vec_map; a primary
+        # rowid (= section id) self-maps.
         with get_conn() as conn:
             try:
                 rows = conn.execute(
                     "SELECT rowid, distance FROM gst_vec"
                     " WHERE embedding MATCH ? AND k = ? ORDER BY distance",
-                    (packed, limit),
+                    (packed, limit * 4),
                 ).fetchall()
             except Exception as exc:
                 print(f"[sqlite_vec] search failed: {exc}")
                 return []
-        return [(int(r["rowid"]), float(r["distance"])) for r in rows]
+            child_map = dict(conn.execute("SELECT vec_rowid, section_id FROM gst_vec_map").fetchall())
+        best: dict[int, float] = {}
+        for r in rows:
+            sid = child_map.get(int(r["rowid"]), int(r["rowid"]))
+            d = float(r["distance"])
+            if sid not in best or d < best[sid]:
+                best[sid] = d
+        ranked = sorted(best.items(), key=lambda kv: kv[1])[:limit]
+        return [(sid, d) for sid, d in ranked]
