@@ -148,9 +148,18 @@ def delete_scope(scope: str) -> int:
             return 0
         placeholders = ",".join("?" for _ in ids)
         conn.execute(f"DELETE FROM gst_vec WHERE rowid IN ({placeholders})", ids)
+        # Child (body-window) vectors of the removed sections + their map rows.
+        conn.execute(
+            f"DELETE FROM gst_vec WHERE rowid IN"
+            f" (SELECT vec_rowid FROM gst_vec_map WHERE section_id IN ({placeholders}))", ids)
+        conn.execute(f"DELETE FROM gst_vec_map WHERE section_id IN ({placeholders})", ids)
         conn.execute(f"DELETE FROM gst_sections WHERE id IN ({placeholders})", ids)
-        # Defensive: drop any vector rows orphaned from sections (keeps vec aligned).
-        conn.execute("DELETE FROM gst_vec WHERE rowid NOT IN (SELECT id FROM gst_sections)")
+        # Defensive: drop primary vector rows orphaned from sections (keeps vec
+        # aligned). Child vectors (rowid >= CHILD_VEC_BASE) are kept — they map
+        # via gst_vec_map, not by rowid == section id.
+        conn.execute(
+            "DELETE FROM gst_vec WHERE rowid < ? AND rowid NOT IN (SELECT id FROM gst_sections)",
+            (CHILD_VEC_BASE,))
         conn.execute("INSERT INTO gst_fts(gst_fts) VALUES('rebuild')")
     return len(ids)
 
@@ -181,6 +190,34 @@ def upsert_embeddings(items: list[tuple[int, list[float]]]) -> None:
         conn.executemany(
             "INSERT OR REPLACE INTO gst_vec(rowid, embedding) VALUES (?, ?)",
             [(cid, sqlite_vec.serialize_float32(vec)) for cid, vec in items],
+        )
+
+
+# Child (body-window) vectors live at rowids offset from section ids so they
+# never collide with primary vectors (rowid = section id).
+CHILD_VEC_BASE = 10_000_000
+
+
+def reset_child_vectors() -> None:
+    """Drop all child (multi-vector) rows and the map — primary vectors stay."""
+    with get_conn() as conn:
+        conn.execute("DELETE FROM gst_vec WHERE rowid >= ?", (CHILD_VEC_BASE,))
+        conn.execute("DELETE FROM gst_vec_map")
+
+
+def upsert_child_embeddings(items: list[tuple[int, int, list[float]]]) -> None:
+    """Write (vec_rowid, section_id, vector) child vectors + their parent map."""
+    if not items:
+        return
+    import sqlite_vec
+    with get_conn() as conn:
+        conn.executemany(
+            "INSERT OR REPLACE INTO gst_vec(rowid, embedding) VALUES (?, ?)",
+            [(vid, sqlite_vec.serialize_float32(vec)) for vid, _sid, vec in items],
+        )
+        conn.executemany(
+            "INSERT OR REPLACE INTO gst_vec_map(vec_rowid, section_id) VALUES (?, ?)",
+            [(vid, sid) for vid, sid, _vec in items],
         )
 
 

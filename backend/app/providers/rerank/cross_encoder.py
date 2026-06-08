@@ -49,7 +49,11 @@ class CrossEncoderReranker:
             return candidates[:top_k]
         try:
             model = self._get_model()
-            pairs = [[query, (c.get("summary") or c["text"])[:512]] for c in candidates]
+            # Score on title + body (summary as a lead-in), not a 512-char summary
+            # slice — whole-section chunks need the body to rank correctly. The model
+            # truncates to its own token limit internally.
+            pairs = [[query, f"{c['title']}. {c.get('summary') or ''} {c['text']}"[:2000]]
+                     for c in candidates]
             scores = model.predict(pairs)
             ranked = sorted(zip(candidates, scores), key=lambda cs: cs[1], reverse=True)
             return [c for c, _ in ranked[:top_k]]

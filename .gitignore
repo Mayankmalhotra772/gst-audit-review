@@ -4,6 +4,8 @@
 !.env.example
 !.env.local.example
 *.key
+ssh_key
+
 
 # ───────────────────────── Python (backend) ──────────────────────
 __pycache__/

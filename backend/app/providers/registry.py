@@ -15,6 +15,9 @@ def get_embedder():
     if settings.embedder == "local":
         from .embeddings.local_embedder import LocalEmbedder
         return LocalEmbedder(settings.embed_model, settings.embed_dim, settings.embed_device)
+    if settings.embedder == "voyage":
+        from .embeddings.voyage_embedder import VoyageEmbedder
+        return VoyageEmbedder(settings.embed_model, settings.embed_dim, settings.voyage_api_key)
     raise ValueError(f"Unknown embedder: {settings.embedder}")
 
 

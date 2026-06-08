@@ -28,19 +28,34 @@ from .store import (
 HEADING_RE = re.compile(
     # Optional leading "* " / bullet marks the headings in Taxmann-style bare-law
     # exports ("* Section 1. Short title...") — without this acts don't segment.
+    # NOTE (Phase 3 / Change 1): the old bare-number branch ("9. Levy...") was
+    # removed — it mis-captured footnotes ("1. Inserted vide Notification...") and
+    # table rows ("2. For every 100 km...") as fake provisions, the #1 retrieval
+    # noise source. Statute uses real "Section/Rule N" headings; numbered tables and
+    # amendment footnotes now stay inside their parent provision's body.
     r"(?m)^\s*[*•]?\s*((?:Section|Rule)\s+\d+[A-Z]?\s*[.\-—]?"
-    r"|(?:Chapter|Schedule)\s+(?:[IVXLCDM]+|\d+)\b[^\n]{0,80}"
-    r"|\b(\d+[A-Z]?)\.\s+[A-Z][^\n]{10,80}(?=\n))",  # bare "9. Levy and collection..."
+    r"|(?:Chapter|Schedule)\s+(?:[IVXLCDM]+|\d+)\b[^\n]{0,80})",
     re.IGNORECASE,
 )
 
+# Phase 3 / Change 3: the summary is the chunk's RETRIEVAL surface — it must carry
+# the operational vocabulary that audit paragraphs actually use (which statute text
+# omits), so paraphrased queries match. Empirically, baseline misses were ITC
+# mismatch (GSTR-2B vs 3B), 180-day reversal, "opportunity of hearing" — all real
+# scenarios whose words never appear in the bare provision.
 SUMMARY_SYSTEM = (
-    "You are a GST law expert. Given a section of the GST Acts & Rules, "
-    "write a 4-5 sentence summary covering: what it governs, key conditions, "
-    "thresholds/limits mentioned, important legal terms, cross-references to "
-    "other sections/rules, and practical implications for taxpayers. "
-    "Include specific numbers, percentages, and time limits if present. "
-    "Be precise and use GST terminology."
+    "You are a GST law expert writing a retrieval index entry for one provision of "
+    "the GST Acts & Rules. Write 4-6 sentences, plain prose, that will help match a "
+    "tax auditor's plain-language query to this provision. Cover: (1) its common name "
+    "and what it governs; (2) the real-world taxpayer/audit scenarios it applies to, "
+    "using the everyday terms officers use — e.g. ITC mismatch between GSTR-2B and "
+    "GSTR-3B, supplier not filing GSTR-1, reversal for non-payment within 180 days, "
+    "reverse charge (RCM) on GTA/legal services, e-way bill value mismatch, "
+    "voluntary payment via DRC-03, opportunity of personal hearing, cancellation for "
+    "non-filing of returns — whenever they fit this provision; (3) key conditions, "
+    "thresholds, percentages, time limits and FORM numbers, stated exactly; "
+    "(4) cross-references to related sections/rules. "
+    "Do NOT invent scenarios that do not fit. Be precise and use GST terminology."
 )
 
 # Judgments aren't statute — summarize the ruling, not "thresholds/limits".
@@ -53,8 +68,8 @@ SUMMARY_SYSTEM_JUDGMENT = (
 # Batched summarization tuned to a 15 RPM / unlimited-TPM endpoint (e.g. Gemma on
 # Google AI Studio): pack many chunks per request so request count — not tokens —
 # stays well under the daily cap.
-_SUMMARY_BATCH = 15          # chunks per request (OpenRouter Llama-3.3-70B: 16K out, 131K ctx)
-_SUMMARY_MIN_INTERVAL = 1.0  # seconds between requests (paid endpoint; latency dominates)
+_SUMMARY_BATCH = 8           # chunks per request — smaller = more reliable JSON from a local 7B
+_SUMMARY_MIN_INTERVAL = 0.0  # local Ollama (qwen2.5:7b on Metal): no RPM cap, run flat out
 _SUMMARY_EXCERPT = 1800      # chars per chunk inside a batch (bounds request size)
 
 
@@ -87,8 +102,12 @@ def _page_at(offset: int, page_map: list[tuple[int, int]]) -> int:
     return page
 
 
-_SECTION_MAX = 2400   # keep a section whole up to this; split only if larger
-_WINDOW = 1800        # target size of each window for very long sections
+# Phase 3 / Change 2: whole-section anchoring. Each Section/Rule stays ONE chunk
+# (all sub-sections, provisos, explanations, footnotes) → one clean citation and
+# no "(cont. N)" fragments competing in the pool. Long-section vector recall is
+# restored separately by multi-vector embedding (Change 3), not by splitting.
+_SECTION_MAX = 100_000   # effectively never split a statutory provision
+_WINDOW = 1800           # (unused once _SECTION_MAX is this high; kept for safety)
 
 
 def _chunk_section(section: dict) -> list[dict]:
@@ -260,11 +279,23 @@ def _chunk_unstructured(full_text: str, source: str, page_map: list[tuple[int, i
     return chunks
 
 
+_XREF_RE = re.compile(r"\s*Related (?:sections?|provisions?)\b.*$", re.IGNORECASE | re.DOTALL)
+
+
+def _strip_xref(summary: str | None) -> str:
+    """Drop the trailing 'Related sections/provisions include …' sentence so the
+    embedded summary doesn't leak other sections' numbers into this vector."""
+    return _XREF_RE.sub("", summary or "").strip()
+
+
 def _build_indexes() -> None:
     """Populate the hybrid indexes from gst_sections: rebuild FTS5 and embed all
     sections into sqlite-vec (local bge-small on Mac GPU/CPU — no API quota)."""
     from ..providers.registry import get_embedder
-    from .store import rebuild_fts, sections_for_embedding, upsert_embeddings
+    from .store import (
+        CHILD_VEC_BASE, rebuild_fts, reset_child_vectors, sections_for_embedding,
+        upsert_child_embeddings, upsert_embeddings,
+    )
 
     rebuild_fts()
     print("[ingest] FTS5 rebuilt.")
@@ -278,18 +309,61 @@ def _build_indexes() -> None:
     BATCH = 64
     for i in range(0, len(rows), BATCH):
         batch = rows[i:i + BATCH]
-        # Lead with the title (boosts statutory-reference recall) then the
-        # summary if present, then the section body (model truncates to its
-        # context window). Whole-section chunks make this meaningful.
+        # Primary vector: title (boosts statutory-reference recall) + summary
+        # (operational vocab for paraphrased recall) + body head. Strip the
+        # trailing "Related sections/provisions include …" sentence — those
+        # cross-refs pollute the vector (a query for "Section 49" matches every
+        # section that merely lists 49 as related), diluting precision.
         texts = [
-            f"{r['title']}. {r['title']}. {r['summary'] or ''} {r['text'][:1500]}".strip()
+            f"{r['title']}. {r['title']}. {_strip_xref(r['summary'])} {r['text'][:1500]}".strip()
             for r in batch
         ]
         vecs = embedder.embed(texts)
         upsert_embeddings([(r["id"], v) for r, v in zip(batch, vecs)])
         if (i // BATCH) % 5 == 0:
             print(f"[ingest]   embedded {min(i + BATCH, len(rows))}/{len(rows)}")
+    print("[ingest] Primary vectors built.")
+
+    # Multi-vector: body-window child vectors so long sections are retrievable on
+    # text past the primary's body head (~1500 chars) and on specific operative
+    # phrasing. Each window resolves back to its parent section at search time.
+    reset_child_vectors()
+    children: list[tuple[int, int, str]] = []  # (vec_rowid, section_id, text)
+    vid = CHILD_VEC_BASE
+    for r in rows:
+        for win in _body_windows(r["text"]):
+            children.append((vid, r["id"], f"{r['title']}. {win}"))
+            vid += 1
+    if children:
+        print(f"[ingest] Embedding {len(children)} body-window child vectors...")
+        for i in range(0, len(children), BATCH):
+            batch = children[i:i + BATCH]
+            cvecs = embedder.embed([t for _, _, t in batch])
+            upsert_child_embeddings([(vr, sid, v) for (vr, sid, _), v in zip(batch, cvecs)])
+            if (i // BATCH) % 5 == 0:
+                print(f"[ingest]   child-embedded {min(i + BATCH, len(children))}/{len(children)}")
     print("[ingest] Vector index built.")
+
+
+_WIN_SIZE = 1200
+_WIN_OVERLAP = 200
+_WIN_START = 1500  # primary already covers text[:1500]; window the remainder
+_WIN_MAX = 6
+
+
+def _body_windows(text: str) -> list[str]:
+    """Overlapping windows over the body past the primary's head, so long
+    whole-section chunks stay retrievable on their tail content. Short sections
+    (fully covered by the primary) yield no children."""
+    body = (text or "").strip()
+    if len(body) <= _WIN_START:
+        return []
+    out: list[str] = []
+    pos = _WIN_START - _WIN_OVERLAP
+    while pos < len(body) and len(out) < _WIN_MAX:
+        out.append(body[pos:pos + _WIN_SIZE])
+        pos += _WIN_SIZE - _WIN_OVERLAP
+    return out
 
 
 def gather_dataset_pdfs() -> list[Path]:

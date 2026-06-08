@@ -50,10 +50,11 @@ class Settings(BaseSettings):
 
     # --- Retrieval providers (DESIGN.md §3) ---
     # Embedder: "local" (sentence-transformers, CPU/MPS, no API) — default for demo.
-    embedder: str = "local"
+    embedder: str = "local"      # "local" | "voyage"
     embed_model: str = "BAAI/bge-small-en-v1.5"
     embed_dim: int = 384
     embed_device: str = "auto"   # "auto" | "mps" | "cuda" | "cpu"
+    voyage_api_key: str = ""     # for embedder=voyage (voyage-law-2, 1024-dim)
     # Index engines: demo defaults are embedded-in-SQLite (no server, no quota).
     lexical_index: str = "fts5"        # "fts5" | "opensearch"
     vector_index: str = "sqlite_vec"   # "sqlite_vec" | "qdrant"

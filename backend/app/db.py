@@ -117,6 +117,14 @@ def _init_indexes(conn) -> None:
         f" embedding float[{settings.embed_dim}]"
         f")"
     )
+    # Multi-vector map: a section gets one primary vector (gst_vec.rowid =
+    # section id, preserved for incremental/orphan logic) plus body-window child
+    # vectors at offset rowids (>= CHILD_VEC_BASE). This table maps those child
+    # rowids back to their parent section id; primary rowids self-map implicitly.
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS gst_vec_map ("
+        " vec_rowid INTEGER PRIMARY KEY, section_id INTEGER NOT NULL)"
+    )
 
 
 # GST came into force 1 July 2017 — the earliest possible effective date.
