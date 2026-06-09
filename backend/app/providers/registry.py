@@ -62,6 +62,9 @@ def get_reranker():
     if settings.reranker_kind == "cross_encoder":
         from .rerank.cross_encoder import CrossEncoderReranker
         return CrossEncoderReranker(settings.reranker_model, settings.embed_device)
+    if settings.reranker_kind == "cohere":
+        from .rerank.cohere_reranker import CohereReranker
+        return CohereReranker(settings.cohere_api_key, settings.cohere_rerank_model)
     from .generate.openai_compat import OpenAICompatGenerator
     from .rerank.llm_reranker import LLMReranker
     cfg = settings.reranker

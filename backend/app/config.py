@@ -60,8 +60,10 @@ class Settings(BaseSettings):
     vector_index: str = "sqlite_vec"   # "sqlite_vec" | "qdrant"
     # Cross-encoder (local, no rate-limit, higher quality) is the default; the
     # LLM-as-judge remains available for hosted-only setups.
-    reranker_kind: str = "cross_encoder"   # "cross_encoder" | "llm"
+    reranker_kind: str = "cross_encoder"   # "cross_encoder" | "llm" | "cohere"
     reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    cohere_api_key: str = ""               # for reranker_kind=cohere
+    cohere_rerank_model: str = "rerank-v3.5"
 
     # Max concurrent Groq calls during bulk remark generation. Caps the burst so
     # we don't fire all paragraphs at once; retries absorb any rate-limit hits.

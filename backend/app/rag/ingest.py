@@ -44,32 +44,35 @@ HEADING_RE = re.compile(
 # mismatch (GSTR-2B vs 3B), 180-day reversal, "opportunity of hearing" — all real
 # scenarios whose words never appear in the bare provision.
 SUMMARY_SYSTEM = (
-    "You are a GST law expert writing a retrieval index entry for one provision of "
-    "the GST Acts & Rules. Write 4-6 sentences, plain prose, that will help match a "
-    "tax auditor's plain-language query to this provision. Cover: (1) its common name "
-    "and what it governs; (2) the real-world taxpayer/audit scenarios it applies to, "
-    "using the everyday terms officers use — e.g. ITC mismatch between GSTR-2B and "
-    "GSTR-3B, supplier not filing GSTR-1, reversal for non-payment within 180 days, "
-    "reverse charge (RCM) on GTA/legal services, e-way bill value mismatch, "
-    "voluntary payment via DRC-03, opportunity of personal hearing, cancellation for "
-    "non-filing of returns — whenever they fit this provision; (3) key conditions, "
-    "thresholds, percentages, time limits and FORM numbers, stated exactly; "
-    "(4) cross-references to related sections/rules. "
-    "Do NOT invent scenarios that do not fit. Be precise and use GST terminology."
+    "/no_think You are a GST law expert writing a retrieval index entry for ONE provision "
+    "of the GST Acts & Rules. Respond immediately with the summary only — no reasoning, no "
+    "<thought> blocks. Write 3-5 sentences, plain prose, to match a tax auditor's "
+    "plain-language query to this provision. Cover: (1) what it governs and its common name; "
+    "(2) the real-world audit scenarios in officers' everyday terms — ITC mismatch between "
+    "GSTR-2B and GSTR-3B, supplier not filing GSTR-1, reversal for non-payment within 180 "
+    "days, reverse charge (RCM) on GTA/legal services, e-way bill value mismatch, voluntary "
+    "payment via DRC-03, opportunity of personal hearing, cancellation for non-filing — only "
+    "when they genuinely fit this provision; (3) key conditions, thresholds, percentages, "
+    "time limits and FORM numbers, stated EXACTLY as in the text. "
+    "STRICT RULE: do NOT mention, cite, or guess ANY section or rule number that is not "
+    "literally present in the provided text. Never invent cross-references. If unsure, omit "
+    "it. Be precise and use GST terminology."
 )
 
 # Judgments aren't statute — summarize the ruling, not "thresholds/limits".
 SUMMARY_SYSTEM_JUDGMENT = (
-    "You are a GST law expert summarizing court judgments. For each case excerpt, "
-    "write a 3-4 sentence summary: the issue in dispute, the court's holding/ratio, "
-    "and which GST sections/rules it turned on. Be precise; use the case's own terms."
+    "/no_think You are a GST law expert summarizing court judgments. Respond immediately with "
+    "the summary only — no reasoning, no <thought> blocks. For each case excerpt, write a 3-4 "
+    "sentence summary: the issue in dispute, the court's holding/ratio, and which GST "
+    "sections/rules it turned on. Cite only section/rule numbers literally present in the "
+    "excerpt. Be precise; use the case's own terms."
 )
 
 # Batched summarization tuned to a 15 RPM / unlimited-TPM endpoint (e.g. Gemma on
 # Google AI Studio): pack many chunks per request so request count — not tokens —
 # stays well under the daily cap.
-_SUMMARY_BATCH = 8           # chunks per request — smaller = more reliable JSON from a local 7B
-_SUMMARY_MIN_INTERVAL = 0.0  # local Ollama (qwen2.5:7b on Metal): no RPM cap, run flat out
+_SUMMARY_BATCH = 8           # chunks per request — smaller = more reliable JSON
+_SUMMARY_MIN_INTERVAL = 4.0  # Gemma 4 31B on Google AI Studio: 15 RPM → 1 req / 4s
 _SUMMARY_EXCERPT = 1800      # chars per chunk inside a batch (bounds request size)
 
 
