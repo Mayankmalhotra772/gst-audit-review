@@ -11,7 +11,8 @@ from ...db import get_conn
 class SqliteVecIndex:
     """Vector search returning (chunk_id, distance) ranked nearest-first."""
 
-    def search(self, query_vec: list[float], limit: int) -> list[tuple[int, float]]:
+    def search(self, query_vec: list[float], limit: int,
+               judgments: bool | None = None) -> list[tuple[int, float]]:
         if not query_vec:
             return []
         import sqlite_vec
@@ -37,5 +38,16 @@ class SqliteVecIndex:
             d = float(r["distance"])
             if sid not in best or d < best[sid]:
                 best[sid] = d
+        # T8.5 typed dense: keep statute / judgment lanes separate (parity with
+        # QdrantIndex). Demo-scale only; a doc_type lookup over the small pool.
+        if judgments is not None and best:
+            with get_conn() as conn:
+                ph = ",".join("?" for _ in best)
+                dts = dict(conn.execute(
+                    f"SELECT id, doc_type FROM gst_sections WHERE id IN ({ph})",
+                    list(best)).fetchall())
+            want = "judgment"
+            best = {s: d for s, d in best.items()
+                    if (dts.get(s) == want) == bool(judgments)}
         ranked = sorted(best.items(), key=lambda kv: kv[1])[:limit]
         return [(sid, d) for sid, d in ranked]

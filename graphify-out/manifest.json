@@ -10,9 +10,9 @@
     "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
   },
   "backend/app/config.py": {
-    "mtime": 1780665389.3469872,
-    "ast_hash": "60b17cd494eaca39718ff1c753b499d0",
-    "semantic_hash": "60b17cd494eaca39718ff1c753b499d0"
+    "mtime": 1780744657.5018013,
+    "ast_hash": "ab18a750088bc96949514cedd0fd7f1c",
+    "semantic_hash": "ab18a750088bc96949514cedd0fd7f1c"
   },
   "backend/app/db.py": {
     "mtime": 1780664188.2330406,
@@ -75,9 +75,9 @@
     "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
   },
   "backend/app/providers/rerank/cross_encoder.py": {
-    "mtime": 1780664477.3771746,
-    "ast_hash": "572c1f1c158754fefb22421b074b61a8",
-    "semantic_hash": "572c1f1c158754fefb22421b074b61a8"
+    "mtime": 1780769485.0725636,
+    "ast_hash": "12fd8df8b6bc8a8c20a1eb9842897d4b",
+    "semantic_hash": "12fd8df8b6bc8a8c20a1eb9842897d4b"
   },
   "backend/app/providers/rerank/llm_reranker.py": {
     "mtime": 1780642929.9937623,
@@ -90,9 +90,9 @@
     "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
   },
   "backend/app/rag/ingest.py": {
-    "mtime": 1780737428.6285903,
-    "ast_hash": "df1d684b7d05c757adca6dea511cabda",
-    "semantic_hash": "df1d684b7d05c757adca6dea511cabda"
+    "mtime": 1780756413.4812474,
+    "ast_hash": "3a51f2e69ddf8db70fecff1ddc89bf3c",
+    "semantic_hash": "3a51f2e69ddf8db70fecff1ddc89bf3c"
   },
   "backend/app/rag/retriever.py": {
     "mtime": 1780681796.1184108,
@@ -155,9 +155,9 @@
     "semantic_hash": "cbb8a6ea35aea40cffd444153a730a4c"
   },
   "backend/app/services/segment.py": {
-    "mtime": 1780742034.1844351,
-    "ast_hash": "bd68974e8d2adce3f77829eb5e3f9b94",
-    "semantic_hash": "bd68974e8d2adce3f77829eb5e3f9b94"
+    "mtime": 1780744051.0368907,
+    "ast_hash": "6b09ab815317350ac93563191cd6b51a",
+    "semantic_hash": "6b09ab815317350ac93563191cd6b51a"
   },
   "backend/scripts/eval_retrieval.py": {
     "mtime": 1780664536.6668134,
@@ -328,5 +328,100 @@
     "mtime": 1780737980.2995536,
     "ast_hash": "4880e88639079f989f690d6d4e1ce6c7",
     "semantic_hash": "4880e88639079f989f690d6d4e1ce6c7"
+  },
+  "backend/scripts/run_eval.py": {
+    "mtime": 1780752492.5170057,
+    "ast_hash": "4e4ea1cc6a09681074d6859b1dd45051",
+    "semantic_hash": "4e4ea1cc6a09681074d6859b1dd45051"
+  },
+  "backend/scripts/test_tunnel.py": {
+    "mtime": 1780767856.7575195,
+    "ast_hash": "dade9aa6a45d6e1e65b66679cddc0e30",
+    "semantic_hash": "dade9aa6a45d6e1e65b66679cddc0e30"
+  },
+  "eval/baseline_results.json": {
+    "mtime": 1780752643.897023,
+    "ast_hash": "a3c2a4f6cdb3b9f9115dd5583bf8a8e7",
+    "semantic_hash": "a3c2a4f6cdb3b9f9115dd5583bf8a8e7"
+  },
+  "eval/golden.json": {
+    "mtime": 1780752445.4249551,
+    "ast_hash": "125fc7da62b4f8fd1d4d8005bff2e20c",
+    "semantic_hash": "125fc7da62b4f8fd1d4d8005bff2e20c"
+  },
+  "eval/phase3_ce_results.json": {
+    "mtime": 1780769584.5718038,
+    "ast_hash": "01fb96601757a8ab17c684b32587bb2c",
+    "semantic_hash": "01fb96601757a8ab17c684b32587bb2c"
+  },
+  "eval/phase3_nosummary_results.json": {
+    "mtime": 1780756659.4054775,
+    "ast_hash": "89c4dc35a943765923cef396b71a3335",
+    "semantic_hash": "89c4dc35a943765923cef396b71a3335"
+  },
+  "eval/phase3_results.json": {
+    "mtime": 1780769424.2808583,
+    "ast_hash": "123da0c90360fdff4b44175c5d388150",
+    "semantic_hash": "123da0c90360fdff4b44175c5d388150"
+  },
+  "DESIGN.md": {
+    "mtime": 1780737605.4183614,
+    "ast_hash": "78fe15df911b1412cd53929b8a7fb2d4",
+    "semantic_hash": "78fe15df911b1412cd53929b8a7fb2d4"
+  },
+  "README.md": {
+    "mtime": 1780465522.9375858,
+    "ast_hash": "886c2bdd6fe250a91e0d3eb844571b9b",
+    "semantic_hash": "886c2bdd6fe250a91e0d3eb844571b9b"
+  },
+  "backend/requirements.txt": {
+    "mtime": 1780641914.765736,
+    "ast_hash": "1c5bc3297752654ab0892644f0f90838",
+    "semantic_hash": "1c5bc3297752654ab0892644f0f90838"
+  },
+  "dataset/2026_05_30T12_43__2026__186_taxmann_com_1234__Allahabad__29_05_2026__Ashish_Tyagi_vs__Director_General_of_GST_Intelli.pdf": {
+    "mtime": 1780682966.1508017,
+    "ast_hash": "c3815f696a66798295ce83dc96d52e82",
+    "semantic_hash": "c3815f696a66798295ce83dc96d52e82"
+  },
+  "dataset/GST-Acts-and-Rules-Bare-Law-11-04-2025.pdf": {
+    "mtime": 1776270496.0,
+    "ast_hash": "0e5522ddce2b365d0a1c954bb8486643",
+    "semantic_hash": "0e5522ddce2b365d0a1c954bb8486643"
+  },
+  "dataset/GST-Refunds-Clarification-212020.pdf": {
+    "mtime": 1780549472.0,
+    "ast_hash": "85afd84ddb3a14b85ceb42409cf90f05",
+    "semantic_hash": "85afd84ddb3a14b85ceb42409cf90f05"
+  },
+  "dataset/ins-gst-no-03-2025.pdf": {
+    "mtime": 1780549472.0,
+    "ast_hash": "904d493f7c0ba5d759d050c7f75abdbb",
+    "semantic_hash": "904d493f7c0ba5d759d050c7f75abdbb"
+  },
+  "dataset/ins-gst-no-04-2023.pdf": {
+    "mtime": 1780549472.0,
+    "ast_hash": "39e9ce29c31919633f326f3a63584524",
+    "semantic_hash": "39e9ce29c31919633f326f3a63584524"
+  },
+  "dataset/ins-gst-no-04-2025.pdf": {
+    "mtime": 1780549472.0,
+    "ast_hash": "c55e259fe0be2f8a9769c1672dc80ddf",
+    "semantic_hash": "c55e259fe0be2f8a9769c1672dc80ddf"
+  },
+  "dataset/ins-gst-no-05-2023.pdf": {
+    "mtime": 1780549472.0,
+    "ast_hash": "7830c019211f25dbfedbfcee7e090cf4",
+    "semantic_hash": "7830c019211f25dbfedbfcee7e090cf4"
+  },
+  "dataset/instruction-no-022022-gst-dated-22032022.pdf": {
+    "mtime": 1780549473.0,
+    "ast_hash": "b1ebb679e9498b0f60f5822de78bf788",
+    "semantic_hash": "b1ebb679e9498b0f60f5822de78bf788"
+  },
+  "dataset/letter-dated-31012025.pdf": {
+    "mtime": 1780549473.0,
+    "ast_hash": "ee75943cd4d6d77d4f6e163f21d72544",
+    "semantic_hash": "ee75943cd4d6d77d4f6e163f21d72544"
   }
 }

@@ -34,6 +34,9 @@ def get_vector_index():
     if settings.vector_index == "sqlite_vec":
         from .index.sqlite_vec import SqliteVecIndex
         return SqliteVecIndex()
+    if settings.vector_index == "qdrant":
+        from .index.qdrant import QdrantIndex
+        return QdrantIndex()
     raise ValueError(f"Unknown vector_index: {settings.vector_index}")
 
 
@@ -41,11 +44,29 @@ def get_vector_index():
 def get_generator():
     """LLM for remark generation (role: generator → NVIDIA NIM in the demo)."""
     from .generate.openai_compat import OpenAICompatGenerator
+    
+    # Check if local/tunneled vLLM is active on port 8001
+    import socket
+    import sys
+    vllm_active = False
+    try:
+        with socket.create_connection(("127.0.0.1", 8001), timeout=0.2):
+            vllm_active = True
+    except Exception:
+        pass
+
+    if vllm_active:
+        print("[generator] Active local vLLM tunnel detected on port 8001 — using Qwen/Qwen2.5-14B-Instruct-AWQ", file=sys.stderr)
+        return OpenAICompatGenerator(
+            "dummy", "Qwen/Qwen2.5-14B-Instruct-AWQ", "http://localhost:8001/v1"
+        )
+
     cfg = settings.generator
     return OpenAICompatGenerator(
         cfg["api_key"], cfg["model"], cfg["base_url"],
         default_headers={"HTTP-Referer": "http://localhost:3000", "X-Title": "GST Audit Review"},
     )
+
 
 
 @lru_cache(maxsize=1)

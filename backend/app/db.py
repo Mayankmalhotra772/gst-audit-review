@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS gst_sections (
     doc_type TEXT NOT NULL DEFAULT 'act',
     scope TEXT NOT NULL DEFAULT 'global',
     summary TEXT DEFAULT '',
+    expansion_text TEXT DEFAULT '',
     effective_from TEXT,
     effective_to TEXT,
     superseded_by INTEGER,
@@ -91,6 +92,10 @@ def init_db() -> None:
         conn.executescript(SCHEMA)
         _migrate(conn)
         _init_indexes(conn)
+        # T2 citation graph (citation_edges, judgment_meta) — DDL lives with
+        # its logic in rag.citations; safe additive CREATE IF NOT EXISTS.
+        from .rag.citations import ensure_schema
+        ensure_schema(conn)
         # Effective-date index — created after migration so the column exists
         # on both fresh and upgraded databases.
         conn.execute(
@@ -107,10 +112,11 @@ def _init_indexes(conn) -> None:
     """
     conn.execute(
         "CREATE VIRTUAL TABLE IF NOT EXISTS gst_fts USING fts5("
-        " title, summary, text,"
+        " title, summary, text, expansion_text,"
         " content='gst_sections', content_rowid='id'"
         ")"
     )
+    _migrate_fts_expansion(conn)
     # vec0 dimension is fixed at creation; must match settings.embed_dim.
     conn.execute(
         f"CREATE VIRTUAL TABLE IF NOT EXISTS gst_vec USING vec0("
@@ -127,6 +133,29 @@ def _init_indexes(conn) -> None:
     )
 
 
+def _migrate_fts_expansion(conn) -> None:
+    """T5d: add the expansion_text column to an existing gst_fts and rebuild.
+
+    FTS5 columns can't be ALTERed, so an older index (title, summary, text) is
+    dropped and recreated with expansion_text, then rebuilt from gst_sections
+    (external content). Rebuild is O(corpus) but cheap at this scale and makes
+    the doc2query phrasings searchable in the lexical leg. No-op once migrated.
+    """
+    try:
+        fts_cols = {r["name"] for r in conn.execute("PRAGMA table_info(gst_fts)")}
+    except Exception:
+        return
+    if not fts_cols or "expansion_text" in fts_cols:
+        return
+    conn.execute("DROP TABLE IF EXISTS gst_fts")
+    conn.execute(
+        "CREATE VIRTUAL TABLE gst_fts USING fts5("
+        " title, summary, text, expansion_text,"
+        " content='gst_sections', content_rowid='id')"
+    )
+    conn.execute("INSERT INTO gst_fts(gst_fts) VALUES('rebuild')")
+
+
 # GST came into force 1 July 2017 — the earliest possible effective date.
 GST_START = "2017-07-01"
 
@@ -141,6 +170,12 @@ def _migrate(conn) -> None:
     if gst_cols and "summary" not in gst_cols:
         conn.execute("ALTER TABLE gst_sections ADD COLUMN summary TEXT DEFAULT ''")
         gst_cols.add("summary")
+
+    # T5: doc2query expansion phrasings, appended to the CE input (F0.2) and
+    # later to the FTS/embed legs. Additive, defaults empty (no-op until loaded).
+    if gst_cols and "expansion_text" not in gst_cols:
+        conn.execute("ALTER TABLE gst_sections ADD COLUMN expansion_text TEXT DEFAULT ''")
+        gst_cols.add("expansion_text")
 
     # P2: rebuild gst_sections to the versioned schema (can't ALTER a UNIQUE
     # constraint in SQLite). Existing rows become version 1, in force since

@@ -37,12 +37,13 @@ def _is_bad_text(txt: str) -> bool:
 
 def _ocr_pages(pdf_path: Path, page_indexes: list[int]) -> dict[int, str]:
     """OCR the given 0-based page indexes using the configured provider
-    (NVIDIA hosted, falling back to local Tesseract). Imports are local so the
+    (NVIDIA hosted, local Nemotron, falling back to local Tesseract). Imports are local so the
     app still runs for text PDFs even if poppler/tesseract are missing."""
     from pdf2image import convert_from_path
 
-    use_nvidia = settings.ocr_provider == "nvidia" and settings.nvidia_api_key
-    dpi = settings.ocr_dpi if use_nvidia else 300
+    use_nemotron = settings.ocr_provider == "nemotron"
+    use_nvidia = (settings.ocr_provider == "nvidia" or use_nemotron) and settings.nvidia_api_key
+    dpi = settings.ocr_dpi if (settings.ocr_provider == "nvidia" or use_nemotron) else 300
 
     out: dict[int, str] = {}
     for i in page_indexes:
@@ -50,14 +51,28 @@ def _ocr_pages(pdf_path: Path, page_indexes: list[int]) -> dict[int, str]:
         if not images:
             continue
         img = images[0]
+        
+        # 1. Try local GPU Nemotron OCR (if configured)
+        if use_nemotron:
+            try:
+                from .ocr_nemotron import ocr_image as nemotron_ocr
+                out[i] = nemotron_ocr(img)
+                continue
+            except Exception as exc:
+                print(f"[pdf_extract] Nemotron OCR failed on page {i + 1}, "
+                      f"attempting fallback: {exc}")
+        
+        # 2. Try NVIDIA API (either directly selected, or as a fallback for Nemotron)
         if use_nvidia:
             try:
-                from .ocr_nvidia import ocr_image
-                out[i] = ocr_image(img)
+                from .ocr_nvidia import ocr_image as nvidia_ocr
+                out[i] = nvidia_ocr(img)
                 continue
             except Exception as exc:
                 print(f"[pdf_extract] NVIDIA OCR failed on page {i + 1}, "
                       f"falling back to Tesseract: {exc}")
+                      
+        # 3. Last resort fallback to local offline Tesseract
         import pytesseract
         out[i] = pytesseract.image_to_string(img, lang="eng")
     return out

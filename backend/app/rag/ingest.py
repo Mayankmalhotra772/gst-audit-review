@@ -303,6 +303,11 @@ def _build_indexes() -> None:
     rebuild_fts()
     print("[ingest] FTS5 rebuilt.")
 
+    from ..config import settings
+    if settings.vector_index == "qdrant":
+        print("[ingest] vector_index is 'qdrant' — skipping local sqlite-vec embedding.")
+        return
+
     rows = sections_for_embedding()
     if not rows:
         return
@@ -440,6 +445,16 @@ def _classify_source(filename: str, full_text: str) -> tuple[str, str]:
     if _looks_like_judgment(name, body):
         return "judgment", _judgment_date(full_text, filename) or GST_START
 
+    # Guidance named in the filename wins over content heuristics: guidance
+    # quotes the title of the Rules/Act it interprets, which fools the head
+    # test below (Guidelines_on_Rule_86A.pdf was classified 'rule').
+    if "circular" in name:
+        return "circular", _parse_date_from_name(filename) or GST_START
+    if "guideline" in name:
+        return "guideline", _parse_date_from_name(filename) or GST_START
+    if "notification" in name or re.search(r"notification\s+no\.?\s*\d", head):
+        return "notification", _parse_date_from_name(filename) or GST_START
+
     # Rules vs Act — decided by the title block first (an Act cites rules and vice
     # versa, so body keywords are unreliable), then by line-start heading density.
     sec = len(re.findall(r"(?im)^\s*[*•]?\s*section\s+\d+", full_text))
@@ -559,7 +574,10 @@ def _doc_label(full_text: str, source: str) -> str:
     m = re.search(r"(?im)^\s*Subject\s*[:\-]\s*(.{6,90})", head)
     if m:
         return re.sub(r"\s+", " ", m.group(1)).strip(" .-–—")
-    return source
+    # Filename fallback, prettified: "Guidelines_on_Rule_86A.pdf" →
+    # "Guidelines on Rule 86A" (references must read like citations).
+    stem = re.sub(r"\.pdf$", "", source, flags=re.I)
+    return re.sub(r"[_\-]+", " ", stem).strip()
 
 
 def _parse_date_from_name(filename: str) -> str | None:
@@ -627,7 +645,13 @@ def _parse_one(pdf_path: Path, generation: int) -> tuple[list[dict], str, str, s
     # Reference label for heading-less docs (instruction/circular/SOP): prefer the
     # "Instruction No. X" / "Subject:" line over the raw filename.
     label = _doc_label(full_text, source)
-    matches = list(HEADING_RE.finditer(full_text))
+    # Guidance quotes the provisions it interprets — heading-segmenting it shreds
+    # the memo into fake statute rows (Guidelines_on_Rule_86A.pdf became
+    # 'Rule 86'/'rule 864' chunks). Guidance is always chunked as one labeled doc.
+    if doc_type in ("circular", "instruction", "guideline"):
+        matches = []
+    else:
+        matches = list(HEADING_RE.finditer(full_text))
 
     if not matches:
         # Heading-less memo/circular/letter: chunk it instead of truncating.
@@ -760,12 +784,36 @@ def ingest_pdfs(
         new_sections += len(secs)
         processed.append(source)
 
+        # T2: citation-edge extraction (guidance/judgment chunks only; statute
+        # is the target of edges, never the source). Additive — a failure here
+        # must never break ingest, and retrieval reads none of these tables.
+        try:
+            from ..db import get_conn
+            from .citations import store_edges_for_chunks
+            with get_conn() as conn:
+                n_edges = store_edges_for_chunks(conn, secs, self_citation=citation)
+            if n_edges:
+                print(f"[ingest] {source}: {n_edges} citation edges")
+        except Exception as exc:
+            print(f"[ingest] {source}: citation extraction skipped ({exc})")
+
         if summarize:
             _generate_summaries(secs)
 
     # Rebuild FTS and embed only the new/changed chunks (incremental).
     if processed or reset:
         _build_indexes()
+        # T2: re-resolve edge targets — new chunks may satisfy previously
+        # unresolved keys (idempotent, pure SQL).
+        try:
+            from ..db import get_conn
+            from .citations import resolve_targets
+            with get_conn() as conn:
+                stats = resolve_targets(conn)
+            print(f"[ingest] citation graph: {stats['edges_total']} edges, "
+                  f"{stats['edges_unresolved']} unresolved")
+        except Exception as exc:
+            print(f"[ingest] citation resolution skipped ({exc})")
 
     return {
         "processed": processed,
@@ -853,6 +901,109 @@ def resummarize_judgments() -> dict:
             conn.execute(f"DELETE FROM gst_vec WHERE rowid IN ({ph})", ids)
         _build_indexes()  # rebuilds FTS + embeds the cleared (judgment) rows
     return {"judgments": len(groups), "chunks_updated": updated}
+
+
+def ingest_judgment_htmls(folder: str | Path, limit: int = 1000,
+                          newest_first: bool = True) -> dict:
+    """T3: ingest Taxmann judgment HTMLs from `folder` (idea.txt §3).
+
+    - GST-only filter (masthead law-family prefix); non-GST files are
+      registered so re-runs hash-skip them.
+    - Headnote + ~2,400c order chunks via rag.judgments_html; ZERO LLM calls
+      (the Taxmann headnote IS the summary).
+    - judgment_meta populated in the same pass; citation edges extracted from
+      the FULL judgment text, attached to the headnote node (§3 canonical src).
+    - Taxmann neutral-citation de-dup against the existing corpus.
+    - VECTORS ARE NOT BUILT HERE: the corpus embeds offline (Kaggle/company
+      GPU — .env note), so this prints the pending-vector count and the
+      export/import scripts handle embedding. FTS is rebuilt immediately, so
+      the lexical leg works right away.
+    `limit` counts INGESTED GST cases, not files examined.
+    """
+    from ..db import GST_START, get_conn
+    from .citations import refresh_in_degree, resolve_targets, store_edges_for_chunks
+    from .judgments_html import case_chunks
+    from .store import rebuild_fts as _rebuild_fts, sections_for_embedding
+
+    files = sorted(Path(folder).glob("*.html"),
+                   key=lambda p: p.stem, reverse=newest_first)
+    n = {"ingested": 0, "chunks": 0, "non_gst": 0, "dup": 0,
+         "unchanged": 0, "errors": 0}
+
+    for path in files:
+        if n["ingested"] >= limit:
+            break
+        source = path.name
+        sha = _file_sha256(path)
+        existing = get_source(source)
+        if existing and existing["sha256"] == sha:
+            n["unchanged"] += 1
+            continue
+        generation = (existing["generation"] + 1) if existing else 1
+
+        try:
+            rows, jmeta, full_text = case_chunks(path, generation)
+        except ValueError:
+            # non-GST / masthead-less: register so re-runs skip by hash.
+            record_source(source, sha, "non_gst", None, generation, 0)
+            n["non_gst"] += 1
+            continue
+        except Exception as exc:
+            print(f"[ingest:html] {source}: parse failed ({exc})")
+            n["errors"] += 1
+            continue
+
+        bare_citation = jmeta["neutral_citation"].split(" (")[0]
+        if bare_citation and not existing and citation_exists(bare_citation, source):
+            record_source(source, sha, "duplicate", None, generation, 0)
+            n["dup"] += 1
+            continue
+
+        eff = jmeta["decision_date"] or GST_START
+        if existing:
+            supersede_source(source, _day_before(eff))
+        for s in rows:
+            s["doc_type"] = "judgment"
+            s["version"] = generation
+            s["effective_from"] = eff
+            s["effective_to"] = None
+            s["notification_ref"] = bare_citation
+        upsert_sections(rows)
+        record_source(source, sha, "judgment", eff, generation, len(rows))
+
+        with get_conn() as conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO judgment_meta"
+                " (node_id, neutral_citation, court, court_level, bench_state,"
+                "  decision_date, outcome)"
+                " VALUES (:node_id, :neutral_citation, :court, :court_level,"
+                "  :bench_state, :decision_date, :outcome)", jmeta)
+            # §3: edges from FULL text, headnote node = canonical src.
+            store_edges_for_chunks(
+                conn,
+                [{"node_id": jmeta["node_id"], "doc_type": "judgment",
+                  "text": full_text}],
+                self_citation=bare_citation or None)
+
+        n["ingested"] += 1
+        n["chunks"] += len(rows)
+        if n["ingested"] % 100 == 0:
+            print(f"[ingest:html] {n['ingested']}/{limit} cases "
+                  f"({n['chunks']} chunks, {n['non_gst']} non-GST skipped)")
+
+    if n["ingested"]:
+        _rebuild_fts()
+        with get_conn() as conn:
+            stats = resolve_targets(conn)
+            refresh_in_degree(conn)
+        n["edges_total"] = stats["edges_total"]
+        n["edges_unresolved"] = stats["edges_unresolved"]
+    try:
+        n["pending_vectors"] = len(sections_for_embedding(only_missing=True))
+    except Exception:
+        n["pending_vectors"] = -1   # vec0 unavailable (vector-less env)
+    print(f"[ingest:html] done: {n}")
+    return n
 
 
 def ingest_context_pdf(pdf_path: str | Path, scope: str) -> dict:
