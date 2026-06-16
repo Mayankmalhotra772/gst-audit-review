@@ -45,8 +45,8 @@ export function DocSidebar({
         <div className="flex items-center gap-2 text-sm font-medium">
           <Database className="size-4 text-primary" /> GST Knowledge Base
         </div>
-        <p className="mt-1 line-clamp-1 text-xs text-muted-foreground" title={rag?.gst_pdf}>
-          {rag?.gst_pdf ?? "—"}
+        <p className="mt-1 line-clamp-1 text-xs text-muted-foreground" title={rag?.index_type}>
+          {rag?.index_type ?? "—"}
         </p>
         <div className="mt-2 flex items-center justify-between">
           <Badge variant={indexed ? "success" : "warning"}>

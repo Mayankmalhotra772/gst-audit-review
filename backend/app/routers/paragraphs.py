@@ -54,6 +54,7 @@ def regenerate(paragraph_id: int):
     p = repo.get_paragraph(paragraph_id)
     if not p:
         raise HTTPException(404, "Paragraph not found.")
-    gen = generate_remark(p["original_text"])
+    as_of = repo.doc_as_of_date(p["document_id"])
+    gen = generate_remark(p["original_text"], as_of, scope=f"doc:{p['document_id']}")
     updated = repo.update_remark(paragraph_id, gen["remark"], gen["gst_reference"], source="ai")
     return {**updated, "sources": gen.get("sources", [])}

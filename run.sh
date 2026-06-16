@@ -4,8 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 cd "$ROOT/backend"
-source .venv/bin/activate
-uvicorn app.main:app --port 8000 --reload &
+.venv/bin/uvicorn app.main:app --port 8000 --reload &
 BACK=$!
 
 cd "$ROOT/frontend"

@@ -28,6 +28,8 @@ export interface DocumentMeta {
   page_count: number;
   status: string;
   export_path?: string | null;
+  tax_period_start?: string | null;
+  tax_period_end?: string | null;
   created_at: string;
   updated_at: string;
   counts: Counts;
@@ -49,7 +51,7 @@ export interface AuditEvent {
 
 export interface RagStatus {
   indexed_chunks: number;
-  gst_pdf: string;
-  gst_pdf_present: boolean;
-  embed_model: string;
+  dataset_dir: string;
+  dataset_present: boolean;
+  index_type: string;
 }

@@ -7,12 +7,14 @@ import { api } from "@/lib/api";
 
 type Passage = { text: string; reference: string; source: string };
 
-export function GstReferenceCell({
+function RefChip({
   reference,
   context,
+  asOf,
 }: {
   reference: string;
   context: string;
+  asOf?: string | null;
 }) {
   const [open, setOpen] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
@@ -20,7 +22,8 @@ export function GstReferenceCell({
   const [mode, setMode] = React.useState<string>("");
   const [error, setError] = React.useState<string | null>(null);
 
-  if (!reference) return <span className="text-xs text-muted-foreground">—</span>;
+  const invalid = !reference || reference.toLowerCase() === "none" || reference.toLowerCase() === "manual review" || reference.toLowerCase() === "n/a";
+  if (invalid) return <span className="text-xs text-muted-foreground">—</span>;
 
   async function openPopover() {
     setOpen(true);
@@ -28,7 +31,7 @@ export function GstReferenceCell({
     setLoading(true);
     setError(null);
     try {
-      const r = await api.refLookup(reference, context);
+      const r = await api.refLookup(reference, context, asOf ?? undefined);
       setPassages(r.passages);
       setMode(r.mode);
     } catch (e) {
@@ -79,8 +82,9 @@ export function GstReferenceCell({
                   <div>
                     <h3 className="font-semibold leading-none">{reference}</h3>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      From the GST Acts &amp; Rules knowledge base
-                      {mode === "semantic" && " · closest matching passages"}
+                      {mode === "exact"
+                        ? "Exact match from the GST knowledge base"
+                        : "⚠ No exact match in corpus — closest related passages (verify against the bare act)"}
                     </p>
                   </div>
                 </div>
@@ -130,5 +134,32 @@ export function GstReferenceCell({
         )}
       </AnimatePresence>
     </>
+  );
+}
+
+// A remark can rely on several provisions — render each as its own clickable chip.
+// The backend emits them comma-separated (e.g. "Section 17(2), Rule 42, Rule 43").
+export function GstReferenceCell({
+  reference,
+  context,
+  asOf,
+}: {
+  reference: string;
+  context: string;
+  asOf?: string | null;
+}) {
+  const parts = (reference || "")
+    .split(/,|\band\b/i)
+    .map((s) => s.trim())
+    .filter((s) => s && !["none", "manual review", "n/a"].includes(s.toLowerCase()));
+
+  if (parts.length === 0) return <span className="text-xs text-muted-foreground">—</span>;
+
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {parts.map((p, i) => (
+        <RefChip key={i} reference={p} context={context} asOf={asOf} />
+      ))}
+    </div>
   );
 }

@@ -27,9 +27,13 @@ const fuzzy: FilterFn<Paragraph> = (row, _id, value) => {
 export function ReviewTable({
   paragraphs,
   onChange,
+  generating = false,
+  asOf,
 }: {
   paragraphs: Paragraph[];
   onChange: (next: Paragraph) => void;
+  generating?: boolean;
+  asOf?: string | null;
 }) {
   const [globalFilter, setGlobalFilter] = React.useState("");
 
@@ -87,6 +91,8 @@ export function ReviewTable({
                   p={row.original}
                   index={paragraphs.findIndex((x) => x.id === row.original.id)}
                   onChange={onChange}
+                  dimmed={generating && !row.original.remark}
+                  asOf={asOf}
                 />
               ))}
             </tbody>

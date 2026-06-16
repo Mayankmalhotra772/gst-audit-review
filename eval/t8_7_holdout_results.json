@@ -1,0 +1,2042 @@
+{
+  "fused": {
+    "mode": "fused",
+    "elapsed_s": 33.8,
+    "overall": {
+      "recall@1": 0.4444444444444444,
+      "P@1": 0.4444444444444444,
+      "nDCG@1": 0.4444444444444444,
+      "recall@3": 0.6444444444444445,
+      "P@3": 0.25925925925925924,
+      "nDCG@3": 0.558992194841273,
+      "recall@5": 0.6666666666666666,
+      "P@5": 0.17777777777777778,
+      "nDCG@5": 0.5685627850206818,
+      "recall@10": 0.7333333333333333,
+      "P@10": 0.10444444444444445,
+      "nDCG@10": 0.589083410694353,
+      "MRR": 0.5430511463844797,
+      "n": 45
+    },
+    "by_category": {
+      "audit_paragraph": {
+        "recall@1": 0.5333333333333333,
+        "P@1": 0.5333333333333333,
+        "nDCG@1": 0.5333333333333333,
+        "recall@3": 0.7333333333333333,
+        "P@3": 0.26666666666666666,
+        "nDCG@3": 0.6507906338095277,
+        "recall@5": 0.7333333333333333,
+        "P@5": 0.17333333333333334,
+        "nDCG@5": 0.6507906338095277,
+        "recall@10": 0.8,
+        "P@10": 0.10666666666666667,
+        "nDCG@10": 0.6700616222307202,
+        "MRR": 0.6288888888888889,
+        "n": 15
+      },
+      "judgment": {
+        "recall@1": 0.0,
+        "P@1": 0.0,
+        "nDCG@1": 0.0,
+        "recall@3": 0.0,
+        "P@3": 0.0,
+        "nDCG@3": 0.0,
+        "recall@5": 0.0,
+        "P@5": 0.0,
+        "nDCG@5": 0.0,
+        "recall@10": 0.0,
+        "P@10": 0.0,
+        "nDCG@10": 0.0,
+        "MRR": 0.0,
+        "n": 8
+      },
+      "multi_provision": {
+        "recall@1": 0.6666666666666666,
+        "P@1": 0.6666666666666666,
+        "nDCG@1": 0.6666666666666666,
+        "recall@3": 1.0,
+        "P@3": 0.4444444444444444,
+        "nDCG@3": 0.8551549589285763,
+        "recall@5": 1.0,
+        "P@5": 0.26666666666666666,
+        "nDCG@5": 0.8551549589285763,
+        "recall@10": 1.0,
+        "P@10": 0.16666666666666666,
+        "nDCG@10": 0.8551549589285763,
+        "MRR": 0.8055555555555555,
+        "n": 6
+      },
+      "us_citation": {
+        "recall@1": 0.625,
+        "P@1": 0.625,
+        "nDCG@1": 0.625,
+        "recall@3": 0.875,
+        "P@3": 0.3333333333333333,
+        "nDCG@3": 0.75,
+        "recall@5": 0.875,
+        "P@5": 0.2,
+        "nDCG@5": 0.75,
+        "recall@10": 1.0,
+        "P@10": 0.1125,
+        "nDCG@10": 0.7876287494579977,
+        "MRR": 0.7222222222222222,
+        "n": 8
+      },
+      "vocab_gap": {
+        "recall@1": 0.375,
+        "P@1": 0.375,
+        "nDCG@1": 0.375,
+        "recall@3": 0.625,
+        "P@3": 0.2916666666666667,
+        "nDCG@3": 0.5327324383928644,
+        "recall@5": 0.75,
+        "P@5": 0.275,
+        "nDCG@5": 0.5865670081520385,
+        "recall@10": 0.875,
+        "P@10": 0.15,
+        "nDCG@10": 0.6282336748187052,
+        "MRR": 0.5491071428571429,
+        "n": 8
+      }
+    },
+    "per_query": [
+      {
+        "id": 1,
+        "category": "audit_paragraph",
+        "query": "On verification of returns for FY 2020-21, it was observed that the taxpayer availed ITC of Rs. 18,42,650 in GSTR-3B for March 2021, whereas eligible credit as per GSTR-2A/2B was only Rs. 11,20,400. The excess availment of Rs. 7,22,250 is irregular and liable to be reversed along with applicable interest.",
+        "expected": [
+          "Rule 36",
+          "Section 16"
+        ],
+        "first_rank": 10,
+        "top3": [
+          "Rule 138",
+          "Rule 42",
+          "Instruction No. 0l"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 1
+        }
+      },
+      {
+        "id": 2,
+        "category": "audit_paragraph",
+        "query": "The taxpayer failed to discharge tax liability under reverse charge mechanism on legal services received from an advocate firm during FY 2021-22. Tax of Rs. 1,15,000 along with applicable interest is recoverable.",
+        "expected": [
+          "Section 9"
+        ],
+        "first_rank": null,
+        "top3": [
+          "Section 92",
+          "Section 13",
+          "Section 91"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 3,
+        "category": "audit_paragraph",
+        "query": "Scrutiny of the annual return revealed aggregate turnover of Rs. 4.2 crore whereas turnover declared in monthly returns totalled Rs. 3.9 crore; the difference of Rs. 30 lakh remained unexplained and attracts tax with interest.",
+        "expected": [
+          "Section 44",
+          "Section 73"
+        ],
+        "first_rank": null,
+        "top3": [
+          "section 52",
+          "section 9",
+          "Schedule II, and"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 4,
+        "category": "audit_paragraph",
+        "query": "The taxpayer did not furnish returns for six consecutive months despite reminders; the registration is liable for cancellation under the Act.",
+        "expected": [
+          "Section 29"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Rule 21",
+          "Section 29",
+          "Section 45"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 5,
+        "category": "audit_paragraph",
+        "query": "ITC was availed on goods and services used for construction of immovable property for the taxpayer's own office premises; such credit is blocked and inadmissible.",
+        "expected": [
+          "Section 17"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Chief Commissioner of Central GST v. Safari Retreats (P.) Ltd (Authority For Advance Ruling , Tamilnadu, 2025)",
+          "Section 17",
+          "rule 12"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 6,
+        "category": "audit_paragraph",
+        "query": "Goods were transported without a valid e-way bill; the vehicle was intercepted and goods detained. Penalty proceedings for movement in contravention of the rules are warranted.",
+        "expected": [
+          "Section 129",
+          "Rule 138"
+        ],
+        "first_rank": 3,
+        "top3": [
+          "Lalitpur Power Generation Company Ltd v. State of U.P (High Court Of Allahabad, 2025) (cont. 5)",
+          "CHAPTER XVI E-WAY RULES",
+          "Section 129"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 7,
+        "category": "audit_paragraph",
+        "query": "The taxpayer issued tax invoices without actual supply of goods, enabling the recipients to avail ineligible input tax credit. Penal action is warranted for issuing invoices without supply.",
+        "expected": [
+          "Section 122",
+          "Section 132"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 122",
+          "Rule 37",
+          "Section 16"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 2
+        }
+      },
+      {
+        "id": 8,
+        "category": "audit_paragraph",
+        "query": "Refund of accumulated input tax credit on account of export of services without payment of tax under LUT was claimed; deficiencies were noticed in reconciliation of foreign inward remittance certificates with the refund claim.",
+        "expected": [
+          "Section 54",
+          "Rule 89"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 89",
+          "Section 54",
+          "Rule 96A"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 9,
+        "category": "audit_paragraph",
+        "query": "Tax liability for April 2021 was discharged in June 2021 by debiting the electronic cash ledger; however, interest for the period of delay was not deposited.",
+        "expected": [
+          "Section 50"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 50",
+          "Rule 85",
+          "Administrative instructions for recovery of interest on net cash tax liability"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 10,
+        "category": "audit_paragraph",
+        "query": "The taxpayer opted for the composition levy but effected inter-State outward supplies during the period, violating the conditions of the composition scheme.",
+        "expected": [
+          "Section 10"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 10",
+          "Rule 6",
+          "Rule 7"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 11,
+        "category": "audit_paragraph",
+        "query": "Show cause notice was issued for FY 2019-20 invoking the extended period of limitation alleging suppression of facts with intent to evade payment of tax.",
+        "expected": [
+          "Section 74"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 74",
+          "Section 73",
+          "Rule 76"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 12,
+        "category": "audit_paragraph",
+        "query": "The adjudicating authority passed the order without granting an adjournment despite a written request from the noticee; the order suffers from violation of principles of natural justice.",
+        "expected": [
+          "Section 75"
+        ],
+        "first_rank": null,
+        "top3": [
+          "Avshesh Kumar v. Union of India (High Court Of Allahabad, 2024) (cont. 2)",
+          "Section 101",
+          "Section 160"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 13,
+        "category": "audit_paragraph",
+        "query": "The Government department failed to deduct tax at source on payments exceeding the prescribed threshold made to the works contractor.",
+        "expected": [
+          "Section 51"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 51",
+          "section 73",
+          "Rule 12"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 14,
+        "category": "audit_paragraph",
+        "query": "Outward supplies made to a related party were undervalued compared to open market value; the value of supply requires re-determination as per the prescribed valuation rules.",
+        "expected": [
+          "Section 15",
+          "Rule 28"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 28",
+          "Rule 27",
+          "Rule 29"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 2
+        }
+      },
+      {
+        "id": 15,
+        "category": "audit_paragraph",
+        "query": "During physical verification of stock at the principal place of business, discrepancies were noticed between book stock and physical stock; the taxpayer failed to maintain true and correct accounts.",
+        "expected": [
+          "Section 35"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 35",
+          "Rule 56",
+          "section 9"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 16,
+        "category": "us_citation",
+        "query": "Demand u/s 73(9) of the CGST Act for FY 2019-20",
+        "expected": [
+          "Section 73"
+        ],
+        "first_rank": 9,
+        "top3": [
+          "section 47",
+          "section 65",
+          "section 75"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 1
+        }
+      },
+      {
+        "id": 17,
+        "category": "us_citation",
+        "query": "Penalty u/s 122(1)(vii) for issuing invoice without supply",
+        "expected": [
+          "Section 122"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 122",
+          "Section 31",
+          "Rule 55"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 18,
+        "category": "us_citation",
+        "query": "Interest u/s 50(3) on ITC wrongly availed and utilised",
+        "expected": [
+          "Section 50"
+        ],
+        "first_rank": 3,
+        "top3": [
+          "Section 74",
+          "Section 73",
+          "Section 50"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 19,
+        "category": "us_citation",
+        "query": "Cancellation proceedings u/s 29(2)(c) for continuous non-filing",
+        "expected": [
+          "Section 29"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 29",
+          "Rule 22",
+          "section 39"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 20,
+        "category": "us_citation",
+        "query": "Detention and release of goods u/s 129(3)",
+        "expected": [
+          "Section 129"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 129",
+          "section 73",
+          "Section 130"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 21,
+        "category": "us_citation",
+        "query": "Provisional attachment of bank account u/s 83",
+        "expected": [
+          "Section 83"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Guidelines for provisional attachment of property under section 83 of the CGST",
+          "Section 83",
+          "section 73"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 22,
+        "category": "us_citation",
+        "query": "Appeal u/s 107(1) before the Appellate Authority",
+        "expected": [
+          "Section 107"
+        ],
+        "first_rank": 3,
+        "top3": [
+          "Rule 108",
+          "Section 100",
+          "Section 107"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 23,
+        "category": "us_citation",
+        "query": "Recovery u/s 79(1)(c) by garnishee notice to the bank",
+        "expected": [
+          "Section 79"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "section 79",
+          "Rule 145",
+          "Section 129"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 24,
+        "category": "vocab_gap",
+        "query": "ASMT-10 notice was issued for discrepancies noticed on scrutiny of returns; taxpayer did not furnish satisfactory explanation.",
+        "expected": [
+          "Section 61",
+          "Rule 99"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 99",
+          "Section 61",
+          "section 65"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 25,
+        "category": "vocab_gap",
+        "query": "Voluntary payment was made through DRC-03 before issuance of show cause notice and intimation was given to the proper officer.",
+        "expected": [
+          "Section 73"
+        ],
+        "first_rank": 7,
+        "top3": [
+          "Instruction No. 01/2022-23",
+          "section 52",
+          "section 74A"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 1
+        }
+      },
+      {
+        "id": 26,
+        "category": "vocab_gap",
+        "query": "A deficiency memo in RFD-03 was issued against the refund application requiring fresh filing.",
+        "expected": [
+          "Rule 90",
+          "Section 54"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Varidhi Cotspin (P.) Ltd v. Union of India (High Court Of Gujarat, 2025) (cont. 5)",
+          "Rule 90",
+          "section 54"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 27,
+        "category": "vocab_gap",
+        "query": "The credit ledger was blocked citing fake invoice allegations without recording reasons or communicating them to the taxpayer.",
+        "expected": [
+          "Rule 86A"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "A.H.Traders v. State of Karnataka (High Court Of Karnataka, 2025)",
+          "Guidelines for disallowing debit of electronic credit ledger under Rule 86A of the",
+          "rule 36"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 28,
+        "category": "vocab_gap",
+        "query": "The e-way bill expired before delivery due to vehicle breakdown and the goods were detained in transit.",
+        "expected": [
+          "Rule 138",
+          "Section 129"
+        ],
+        "first_rank": 4,
+        "top3": [
+          "Sun Flag Iron and Steel Co. Ltd v. State of U.P (High Court Of Allahabad, 2023)",
+          "CHAPTER XVI - E-WAY RULES",
+          "CHAPTER XVI E-WAY RULES"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 29,
+        "category": "vocab_gap",
+        "query": "Liability declared in GSTR-1 was higher than tax paid through GSTR-3B; recovery of the differential self-assessed tax was initiated.",
+        "expected": [
+          "Section 75",
+          "Section 79"
+        ],
+        "first_rank": null,
+        "top3": [
+          "Instruction No. 0l",
+          "Section 51",
+          "section 10"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 30,
+        "category": "vocab_gap",
+        "query": "Order in REG-19 cancelling the registration was passed without specifying any reason in the order.",
+        "expected": [
+          "Rule 22",
+          "Section 29"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 22",
+          "Rule 21",
+          "Rule 20"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 31,
+        "category": "vocab_gap",
+        "query": "Balance lying in the electronic cash ledger was transferred between major heads using PMT-09.",
+        "expected": [
+          "Section 49",
+          "Rule 87"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 87",
+          "Rule 85",
+          "Rule 86"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 32,
+        "category": "judgment",
+        "query": "Taxpayer arrested by GST Intelligence officers sought bail contending the arrest procedure was illegal.",
+        "expected": [
+          "Ashish Tyagi"
+        ],
+        "first_rank": null,
+        "top3": [
+          "Ashrafbhai Ibrahimbhai Kalavdiya v. Union of India (High Court Of Bombay, 2025)",
+          "Section 69",
+          "Instruction No. 02/2022-23"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 33,
+        "category": "judgment",
+        "query": "Bail application in a GST evasion case pending before the Chief Judicial Magistrate.",
+        "expected": [
+          "Ashish Tyagi"
+        ],
+        "first_rank": null,
+        "top3": [
+          "Senior Intelligence Officer DGGI v. Narendra Rathi (High Court Of Madras, 2023)",
+          "Arrest under GST - Filing of Caveat in Hon\u2019ble Supreme Court-reg",
+          "Instruction No. 02/2022-23"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 34,
+        "category": "judgment",
+        "query": "Order-in-Original passed without issuing notice to the petitioner was challenged by writ petition.",
+        "expected": [
+          "PEI Industries"
+        ],
+        "first_rank": null,
+        "top3": [
+          "Reliance Integrated Services (P.) Ltd v. Commissioner of CGST & Central Excise (High Court Of Bombay, 2024) (cont. 2)",
+          "section 112",
+          "Section 104"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 35,
+        "category": "judgment",
+        "query": "Writ against an adjudication order where the department relied on material never disclosed to the noticee.",
+        "expected": [
+          "PEI Industries"
+        ],
+        "first_rank": null,
+        "top3": [
+          "Ashok Kumar Vishwakarma v. Union of India (High Court Of Bombay, 2023) (cont. 5)",
+          "Rule 112",
+          "Section 104"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 36,
+        "category": "judgment",
+        "query": "Demand confirmed on the basis of double entries in the books of account was contested by the registered person.",
+        "expected": [
+          "Sai Auto"
+        ],
+        "first_rank": null,
+        "top3": [
+          "Rule 56",
+          "Section 36",
+          "section 9"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 37,
+        "category": "judgment",
+        "query": "Registered person challenged a demand arising from duplicate accounting entries in its records.",
+        "expected": [
+          "Sai Auto"
+        ],
+        "first_rank": null,
+        "top3": [
+          "Section 36",
+          "Rule 56",
+          "Rule 76"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 38,
+        "category": "judgment",
+        "query": "Writ petition against cancellation of GST registration for non-filing of returns, seeking restoration on readiness to file all pending returns.",
+        "expected": [
+          "Bhushan Chandra Deka"
+        ],
+        "first_rank": null,
+        "top3": [
+          "NIT Traders v. Union of India (High Court Of Gauhati, 2026)",
+          "Rule 20",
+          "Rule 23"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 39,
+        "category": "judgment",
+        "query": "Restoration of cancelled registration where the taxpayer undertook to clear all pending dues and returns.",
+        "expected": [
+          "Bhushan Chandra Deka"
+        ],
+        "first_rank": null,
+        "top3": [
+          "Rule 23",
+          "Section 45",
+          "section 39"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 40,
+        "category": "multi_provision",
+        "query": "ITC was claimed on invoices issued by a supplier whose registration was cancelled retrospectively; payment to the supplier was also not made within 180 days of invoice.",
+        "expected": [
+          "Section 16",
+          "Rule 37"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Rule 138",
+          "Rule 37",
+          "Section 42"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 1,
+          "10": 2
+        }
+      },
+      {
+        "id": 41,
+        "category": "multi_provision",
+        "query": "Inputs sent to a job worker were not received back within the prescribed period and were not declared as deemed supply.",
+        "expected": [
+          "Section 143",
+          "Section 19"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 143",
+          "Rule 45",
+          "Section 19"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 42,
+        "category": "multi_provision",
+        "query": "Amounts collected as tax from customers were not deposited with the Government for a period exceeding three months.",
+        "expected": [
+          "Section 76",
+          "Section 122"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 122",
+          "Section 76",
+          "Section 52"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 43,
+        "category": "multi_provision",
+        "query": "Audit u/s 65 was conducted and findings were communicated; demand proceedings were initiated for the short payment detected during audit.",
+        "expected": [
+          "Section 65",
+          "Section 73"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 65",
+          "Rule 101",
+          "Section 66"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 2
+        }
+      },
+      {
+        "id": 44,
+        "category": "multi_provision",
+        "query": "Export of goods was effected without furnishing a Letter of Undertaking and without payment of integrated tax.",
+        "expected": [
+          "Rule 96A"
+        ],
+        "first_rank": 3,
+        "top3": [
+          "Section 3",
+          "Section 16",
+          "Rule 96A"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 45,
+        "category": "multi_provision",
+        "query": "Benefit of reduction in the rate of tax was not passed on to consumers by way of commensurate reduction in prices.",
+        "expected": [
+          "Section 171"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 171",
+          "Rule 127",
+          "Rule 133"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      }
+    ]
+  },
+  "cross_encoder": {
+    "mode": "cross_encoder",
+    "elapsed_s": 115.0,
+    "overall": {
+      "recall@1": 0.4222222222222222,
+      "P@1": 0.4222222222222222,
+      "nDCG@1": 0.4222222222222222,
+      "recall@3": 0.6666666666666666,
+      "P@3": 0.26666666666666666,
+      "nDCG@3": 0.5735399452381016,
+      "recall@5": 0.6888888888888889,
+      "P@5": 0.18666666666666668,
+      "nDCG@5": 0.5831105354175103,
+      "recall@10": 0.7111111111111111,
+      "P@10": 0.10222222222222223,
+      "nDCG@10": 0.5895341982245745,
+      "MRR": 0.5485185185185185,
+      "n": 45
+    },
+    "by_category": {
+      "audit_paragraph": {
+        "recall@1": 0.5333333333333333,
+        "P@1": 0.5333333333333333,
+        "nDCG@1": 0.5333333333333333,
+        "recall@3": 0.7333333333333333,
+        "P@3": 0.26666666666666666,
+        "nDCG@3": 0.6595192840476248,
+        "recall@5": 0.8,
+        "P@5": 0.18666666666666668,
+        "nDCG@5": 0.688231054585851,
+        "recall@10": 0.8,
+        "P@10": 0.10666666666666667,
+        "nDCG@10": 0.688231054585851,
+        "MRR": 0.65,
+        "n": 15
+      },
+      "judgment": {
+        "recall@1": 0.0,
+        "P@1": 0.0,
+        "nDCG@1": 0.0,
+        "recall@3": 0.0,
+        "P@3": 0.0,
+        "nDCG@3": 0.0,
+        "recall@5": 0.0,
+        "P@5": 0.0,
+        "nDCG@5": 0.0,
+        "recall@10": 0.0,
+        "P@10": 0.0,
+        "nDCG@10": 0.0,
+        "MRR": 0.0,
+        "n": 8
+      },
+      "multi_provision": {
+        "recall@1": 0.6666666666666666,
+        "P@1": 0.6666666666666666,
+        "nDCG@1": 0.6666666666666666,
+        "recall@3": 1.0,
+        "P@3": 0.4444444444444444,
+        "nDCG@3": 0.8769765845238192,
+        "recall@5": 1.0,
+        "P@5": 0.3,
+        "nDCG@5": 0.8769765845238192,
+        "recall@10": 1.0,
+        "P@10": 0.16666666666666666,
+        "nDCG@10": 0.8769765845238192,
+        "MRR": 0.8333333333333334,
+        "n": 6
+      },
+      "us_citation": {
+        "recall@1": 0.5,
+        "P@1": 0.5,
+        "nDCG@1": 0.5,
+        "recall@3": 0.875,
+        "P@3": 0.3333333333333333,
+        "nDCG@3": 0.7365986575892965,
+        "recall@5": 0.875,
+        "P@5": 0.2,
+        "nDCG@5": 0.7365986575892965,
+        "recall@10": 0.875,
+        "P@10": 0.1,
+        "nDCG@10": 0.7365986575892965,
+        "MRR": 0.6875,
+        "n": 8
+      },
+      "vocab_gap": {
+        "recall@1": 0.375,
+        "P@1": 0.375,
+        "nDCG@1": 0.375,
+        "recall@3": 0.75,
+        "P@3": 0.3333333333333333,
+        "nDCG@3": 0.5952324383928644,
+        "recall@5": 0.75,
+        "P@5": 0.275,
+        "nDCG@5": 0.5952324383928644,
+        "recall@10": 0.875,
+        "P@10": 0.15,
+        "nDCG@10": 0.6313655416826004,
+        "MRR": 0.5541666666666667,
+        "n": 8
+      }
+    },
+    "per_query": [
+      {
+        "id": 1,
+        "category": "audit_paragraph",
+        "query": "On verification of returns for FY 2020-21, it was observed that the taxpayer availed ITC of Rs. 18,42,650 in GSTR-3B for March 2021, whereas eligible credit as per GSTR-2A/2B was only Rs. 11,20,400. The excess availment of Rs. 7,22,250 is irregular and liable to be reversed along with applicable interest.",
+        "expected": [
+          "Rule 36",
+          "Section 16"
+        ],
+        "first_rank": 4,
+        "top3": [
+          "Rule 138",
+          "Rule 42",
+          "Rule 37"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 2,
+        "category": "audit_paragraph",
+        "query": "The taxpayer failed to discharge tax liability under reverse charge mechanism on legal services received from an advocate firm during FY 2021-22. Tax of Rs. 1,15,000 along with applicable interest is recoverable.",
+        "expected": [
+          "Section 9"
+        ],
+        "first_rank": null,
+        "top3": [
+          "Rule 77",
+          "Section 92",
+          "Section 91"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 3,
+        "category": "audit_paragraph",
+        "query": "Scrutiny of the annual return revealed aggregate turnover of Rs. 4.2 crore whereas turnover declared in monthly returns totalled Rs. 3.9 crore; the difference of Rs. 30 lakh remained unexplained and attracts tax with interest.",
+        "expected": [
+          "Section 44",
+          "Section 73"
+        ],
+        "first_rank": null,
+        "top3": [
+          "section 52",
+          "section 9",
+          "Section 10"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 4,
+        "category": "audit_paragraph",
+        "query": "The taxpayer did not furnish returns for six consecutive months despite reminders; the registration is liable for cancellation under the Act.",
+        "expected": [
+          "Section 29"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Rule 21",
+          "Section 29",
+          "Section 45"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 5,
+        "category": "audit_paragraph",
+        "query": "ITC was availed on goods and services used for construction of immovable property for the taxpayer's own office premises; such credit is blocked and inadmissible.",
+        "expected": [
+          "Section 17"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Chief Commissioner of Central GST v. Safari Retreats (P.) Ltd (Authority For Advance Ruling , Tamilnadu, 2025)",
+          "Section 17",
+          "rule 12"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 6,
+        "category": "audit_paragraph",
+        "query": "Goods were transported without a valid e-way bill; the vehicle was intercepted and goods detained. Penalty proceedings for movement in contravention of the rules are warranted.",
+        "expected": [
+          "Section 129",
+          "Rule 138"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Lalitpur Power Generation Company Ltd v. State of U.P (High Court Of Allahabad, 2025) (cont. 5)",
+          "Section 129",
+          "CHAPTER XVI E-WAY RULES"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 1,
+          "10": 2
+        }
+      },
+      {
+        "id": 7,
+        "category": "audit_paragraph",
+        "query": "The taxpayer issued tax invoices without actual supply of goods, enabling the recipients to avail ineligible input tax credit. Penal action is warranted for issuing invoices without supply.",
+        "expected": [
+          "Section 122",
+          "Section 132"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 122",
+          "Rule 37",
+          "Section 16"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 8,
+        "category": "audit_paragraph",
+        "query": "Refund of accumulated input tax credit on account of export of services without payment of tax under LUT was claimed; deficiencies were noticed in reconciliation of foreign inward remittance certificates with the refund claim.",
+        "expected": [
+          "Section 54",
+          "Rule 89"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 89",
+          "Section 54",
+          "Rule 96A"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 9,
+        "category": "audit_paragraph",
+        "query": "Tax liability for April 2021 was discharged in June 2021 by debiting the electronic cash ledger; however, interest for the period of delay was not deposited.",
+        "expected": [
+          "Section 50"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 50",
+          "Rule 85",
+          "section 25"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 10,
+        "category": "audit_paragraph",
+        "query": "The taxpayer opted for the composition levy but effected inter-State outward supplies during the period, violating the conditions of the composition scheme.",
+        "expected": [
+          "Section 10"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 10",
+          "Rule 5",
+          "Rule 7"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 11,
+        "category": "audit_paragraph",
+        "query": "Show cause notice was issued for FY 2019-20 invoking the extended period of limitation alleging suppression of facts with intent to evade payment of tax.",
+        "expected": [
+          "Section 74"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 74",
+          "Section 73",
+          "Section 75"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 12,
+        "category": "audit_paragraph",
+        "query": "The adjudicating authority passed the order without granting an adjournment despite a written request from the noticee; the order suffers from violation of principles of natural justice.",
+        "expected": [
+          "Section 75"
+        ],
+        "first_rank": null,
+        "top3": [
+          "Avshesh Kumar v. Union of India (High Court Of Allahabad, 2024) (cont. 2)",
+          "Section 101",
+          "Section 113"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 13,
+        "category": "audit_paragraph",
+        "query": "The Government department failed to deduct tax at source on payments exceeding the prescribed threshold made to the works contractor.",
+        "expected": [
+          "Section 51"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 51",
+          "section 73",
+          "section 42"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 14,
+        "category": "audit_paragraph",
+        "query": "Outward supplies made to a related party were undervalued compared to open market value; the value of supply requires re-determination as per the prescribed valuation rules.",
+        "expected": [
+          "Section 15",
+          "Rule 28"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 28",
+          "Rule 29",
+          "Rule 27"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 2
+        }
+      },
+      {
+        "id": 15,
+        "category": "audit_paragraph",
+        "query": "During physical verification of stock at the principal place of business, discrepancies were noticed between book stock and physical stock; the taxpayer failed to maintain true and correct accounts.",
+        "expected": [
+          "Section 35"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 35",
+          "Instruction No. 03/2025-GST",
+          "Rule 25"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 16,
+        "category": "us_citation",
+        "query": "Demand u/s 73(9) of the CGST Act for FY 2019-20",
+        "expected": [
+          "Section 73"
+        ],
+        "first_rank": null,
+        "top3": [
+          "section 65",
+          "section 47",
+          "Instruction No. 02/2021-22"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 17,
+        "category": "us_citation",
+        "query": "Penalty u/s 122(1)(vii) for issuing invoice without supply",
+        "expected": [
+          "Section 122"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 122",
+          "Section 31",
+          "Rule 55"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 18,
+        "category": "us_citation",
+        "query": "Interest u/s 50(3) on ITC wrongly availed and utilised",
+        "expected": [
+          "Section 50"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Section 74",
+          "section 50",
+          "Section 73"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 19,
+        "category": "us_citation",
+        "query": "Cancellation proceedings u/s 29(2)(c) for continuous non-filing",
+        "expected": [
+          "Section 29"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 29",
+          "Rule 22",
+          "section 39"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 20,
+        "category": "us_citation",
+        "query": "Detention and release of goods u/s 129(3)",
+        "expected": [
+          "Section 129"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 129",
+          "section 73",
+          "Section 130"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 21,
+        "category": "us_citation",
+        "query": "Provisional attachment of bank account u/s 83",
+        "expected": [
+          "Section 83"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Guidelines for provisional attachment of property under section 83 of the CGST",
+          "Section 83",
+          "Rule 159"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 22,
+        "category": "us_citation",
+        "query": "Appeal u/s 107(1) before the Appellate Authority",
+        "expected": [
+          "Section 107"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Rule 108",
+          "Section 107",
+          "Section 100"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 23,
+        "category": "us_citation",
+        "query": "Recovery u/s 79(1)(c) by garnishee notice to the bank",
+        "expected": [
+          "Section 79"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Rule 145",
+          "Section 79",
+          "CHAPTER XVIII - DEMANDS AND RECOVERY"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 24,
+        "category": "vocab_gap",
+        "query": "ASMT-10 notice was issued for discrepancies noticed on scrutiny of returns; taxpayer did not furnish satisfactory explanation.",
+        "expected": [
+          "Section 61",
+          "Rule 99"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 99",
+          "Section 61",
+          "section 65"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 25,
+        "category": "vocab_gap",
+        "query": "Voluntary payment was made through DRC-03 before issuance of show cause notice and intimation was given to the proper officer.",
+        "expected": [
+          "Section 73"
+        ],
+        "first_rank": 10,
+        "top3": [
+          "Instruction No. 01/2022-23",
+          "section 52",
+          "section 74A"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 1
+        }
+      },
+      {
+        "id": 26,
+        "category": "vocab_gap",
+        "query": "A deficiency memo in RFD-03 was issued against the refund application requiring fresh filing.",
+        "expected": [
+          "Rule 90",
+          "Section 54"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Varidhi Cotspin (P.) Ltd v. Union of India (High Court Of Gujarat, 2025) (cont. 5)",
+          "Rule 90",
+          "section 54"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 27,
+        "category": "vocab_gap",
+        "query": "The credit ledger was blocked citing fake invoice allegations without recording reasons or communicating them to the taxpayer.",
+        "expected": [
+          "Rule 86A"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "A.H.Traders v. State of Karnataka (High Court Of Karnataka, 2025)",
+          "Guidelines for disallowing debit of electronic credit ledger under Rule 86A of the",
+          "rule 36"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 28,
+        "category": "vocab_gap",
+        "query": "The e-way bill expired before delivery due to vehicle breakdown and the goods were detained in transit.",
+        "expected": [
+          "Rule 138",
+          "Section 129"
+        ],
+        "first_rank": 3,
+        "top3": [
+          "Sun Flag Iron and Steel Co. Ltd v. State of U.P (High Court Of Allahabad, 2023)",
+          "CHAPTER XVI E-WAY RULES",
+          "Section 129"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 29,
+        "category": "vocab_gap",
+        "query": "Liability declared in GSTR-1 was higher than tax paid through GSTR-3B; recovery of the differential self-assessed tax was initiated.",
+        "expected": [
+          "Section 75",
+          "Section 79"
+        ],
+        "first_rank": null,
+        "top3": [
+          "Instruction No. 0l",
+          "Section 51",
+          "Rule 138"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 30,
+        "category": "vocab_gap",
+        "query": "Order in REG-19 cancelling the registration was passed without specifying any reason in the order.",
+        "expected": [
+          "Rule 22",
+          "Section 29"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 22",
+          "Rule 23",
+          "Rule 20"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 31,
+        "category": "vocab_gap",
+        "query": "Balance lying in the electronic cash ledger was transferred between major heads using PMT-09.",
+        "expected": [
+          "Section 49",
+          "Rule 87"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 87",
+          "Rule 86",
+          "Rule 85"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 32,
+        "category": "judgment",
+        "query": "Taxpayer arrested by GST Intelligence officers sought bail contending the arrest procedure was illegal.",
+        "expected": [
+          "Ashish Tyagi"
+        ],
+        "first_rank": null,
+        "top3": [
+          "Ashrafbhai Ibrahimbhai Kalavdiya v. Union of India (High Court Of Bombay, 2025)",
+          "Section 69",
+          "Instruction No. 02/2022-23"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 33,
+        "category": "judgment",
+        "query": "Bail application in a GST evasion case pending before the Chief Judicial Magistrate.",
+        "expected": [
+          "Ashish Tyagi"
+        ],
+        "first_rank": null,
+        "top3": [
+          "Senior Intelligence Officer DGGI v. Narendra Rathi (High Court Of Madras, 2023)",
+          "Arrest under GST - Filing of Caveat in Hon\u2019ble Supreme Court-reg",
+          "Directions of Hon\u2019ble Supreme Court in the matter of SLP Nos"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 34,
+        "category": "judgment",
+        "query": "Order-in-Original passed without issuing notice to the petitioner was challenged by writ petition.",
+        "expected": [
+          "PEI Industries"
+        ],
+        "first_rank": null,
+        "top3": [
+          "Reliance Integrated Services (P.) Ltd v. Commissioner of CGST & Central Excise (High Court Of Bombay, 2024) (cont. 2)",
+          "Section 101",
+          "section 112"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 35,
+        "category": "judgment",
+        "query": "Writ against an adjudication order where the department relied on material never disclosed to the noticee.",
+        "expected": [
+          "PEI Industries"
+        ],
+        "first_rank": null,
+        "top3": [
+          "Ashok Kumar Vishwakarma v. Union of India (High Court Of Bombay, 2023) (cont. 5)",
+          "Section 160",
+          "Rule 112"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 36,
+        "category": "judgment",
+        "query": "Demand confirmed on the basis of double entries in the books of account was contested by the registered person.",
+        "expected": [
+          "Sai Auto"
+        ],
+        "first_rank": null,
+        "top3": [
+          "section 36",
+          "section 9",
+          "Rule 56"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 37,
+        "category": "judgment",
+        "query": "Registered person challenged a demand arising from duplicate accounting entries in its records.",
+        "expected": [
+          "Sai Auto"
+        ],
+        "first_rank": null,
+        "top3": [
+          "Rule 57",
+          "Rule 56",
+          "section 36"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 38,
+        "category": "judgment",
+        "query": "Writ petition against cancellation of GST registration for non-filing of returns, seeking restoration on readiness to file all pending returns.",
+        "expected": [
+          "Bhushan Chandra Deka"
+        ],
+        "first_rank": null,
+        "top3": [
+          "NIT Traders v. Union of India (High Court Of Gauhati, 2026)",
+          "Rule 20",
+          "Rule 23"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 39,
+        "category": "judgment",
+        "query": "Restoration of cancelled registration where the taxpayer undertook to clear all pending dues and returns.",
+        "expected": [
+          "Bhushan Chandra Deka"
+        ],
+        "first_rank": null,
+        "top3": [
+          "Rule 23",
+          "Section 45",
+          "section 39"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 40,
+        "category": "multi_provision",
+        "query": "ITC was claimed on invoices issued by a supplier whose registration was cancelled retrospectively; payment to the supplier was also not made within 180 days of invoice.",
+        "expected": [
+          "Section 16",
+          "Rule 37"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Rule 138",
+          "Rule 37",
+          "Rule 21"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 41,
+        "category": "multi_provision",
+        "query": "Inputs sent to a job worker were not received back within the prescribed period and were not declared as deemed supply.",
+        "expected": [
+          "Section 143",
+          "Section 19"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 143",
+          "Section 19",
+          "Section 141"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 42,
+        "category": "multi_provision",
+        "query": "Amounts collected as tax from customers were not deposited with the Government for a period exceeding three months.",
+        "expected": [
+          "Section 76",
+          "Section 122"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 122",
+          "Section 76",
+          "Section 52"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 43,
+        "category": "multi_provision",
+        "query": "Audit u/s 65 was conducted and findings were communicated; demand proceedings were initiated for the short payment detected during audit.",
+        "expected": [
+          "Section 65",
+          "Section 73"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Rule 101",
+          "Section 65",
+          "Section 66"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 1,
+          "10": 2
+        }
+      },
+      {
+        "id": 44,
+        "category": "multi_provision",
+        "query": "Export of goods was effected without furnishing a Letter of Undertaking and without payment of integrated tax.",
+        "expected": [
+          "Rule 96A"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 96A",
+          "Section 3",
+          "Section 16"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 45,
+        "category": "multi_provision",
+        "query": "Benefit of reduction in the rate of tax was not passed on to consumers by way of commensurate reduction in prices.",
+        "expected": [
+          "Section 171"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 171",
+          "Rule 127",
+          "Rule 133"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      }
+    ]
+  }
+}

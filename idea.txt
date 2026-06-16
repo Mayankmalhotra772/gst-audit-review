@@ -1,0 +1,1664 @@
+# Retrieval Architecture Recommendation — GST Audit-Remark Grounding
+# (response to the 6-deliverable prompt; grounded in eval/PHASE3_REPORT.md,
+#  eval/PHASE2_BOTTLENECKS.md, the benchmark history in memory, and the live
+#  code in backend/app/rag/{retriever,store,ingest}.py)
+
+================================================================================
+1. ARCHITECTURE DECISION
+================================================================================
+
+RECOMMENDATION: Enhanced flat hybrid + a citation-edge layer stored in SQLite
+("graph-lite") + a dedicated precedent-remark stage. Do NOT build full Graph RAG.
+
+Justification, point by point against the evidence:
+
+(a) Judgment citation density argues for EDGES, not GraphRAG machinery.
+    Citations in this corpus are explicit and machine-parseable: "Section 69,
+    read with sections 132 and 168", "Circular No. 2/2022-2023 dated
+    11.03.2025", "D.K. Basu v. State of West Bengal [1997 SCC (Cri) 92]".
+    Full Graph RAG (LLM entity extraction → entity resolution → community
+    detection → community summaries) exists for corpora where relationships
+    are IMPLICIT and must be inferred. Here a regex pass yields the complete,
+    precise edge set for free. Paying LLM cost + hallucination risk to
+    rediscover what the text states explicitly is negative ROI.
+
+(b) The paraphrased gap (R@5 ≈ 0.60) is a REPRESENTATION problem, not a
+    topology problem. It was invariant across bge-small / bge-large / bge-m3,
+    summaries on/off, multi-vector, and FTS boosts — a proven embedder
+    vocabulary gap (PHASE2_BOTTLENECKS Bottleneck B; PHASE3_REPORT §4.1).
+    No graph traversal fixes a query that never lands near the right node.
+    Two things DO bridge it:
+      (i)  vocabulary injection at ingest (deliverable 5), and
+      (ii) the SAMPLE-REMARK BRIDGE: officer remarks are written in the same
+           operational register as incoming paragraphs ("GSTR-2B mismatch",
+           "no personal hearing") AND carry explicit statute refs. Matching
+           paragraph → past-paragraph is SAME-REGISTER similarity — the
+           vocabulary gap that blocks paragraph → statute does not exist on
+           that path. The remark's citations then deliver the statute hop as
+           an exact ID join, bypassing both the embedder and the reranker.
+           This is the single strongest use of graph structure in this
+           corpus: it converts the hardest retrieval problem into an easy
+           similarity match plus a JOIN.
+
+(c) The R@5 = 0.887 ceiling is a similarity-scoring ceiling: the right section
+    reaches top-10 (R@10 = 0.932) but the cross-encoder cannot lift it into
+    top-5 (PHASE3_REPORT §3, "the cross_encoder ceiling"). Citation expansion
+    injects candidates by ID join — deterministic, score-free — and slot
+    composition (deliverable 4) guarantees judgment/precedent representation
+    in the final context regardless of CE score. We sidestep the ceiling
+    instead of trying to out-rank it.
+
+(d) The sample-remark requirement itself is near-duplicate paragraph matching:
+    flat KNN + threshold on a dedicated index. No graph needed for the match;
+    its parsed refs feed the same citation_edges table. One mechanism, two
+    payoffs.
+
+Scale check — REVISED for the real corpus (20k+ judgments + a large
+historical-remark archive, not the current 49-file demo set):
+  - Chunks: 20k judgments × (1 headnote + ~3-6 body windows) ≈ 100–200k chunks,
+    plus statute (~1.2k) and remarks (potentially 10k–100k+ pairs).
+  - citation_edges: 20k judgments × ~10 citations ≈ 200–400k rows. STILL
+    SQLite territory — indexed joins on sub-million-row tables are
+    microseconds. The graph layer does not move. Neo4j remains unjustified.
+  - VECTORS DO MOVE: sqlite-vec is a brute-force scan (no ANN). At 150k ×
+    1024-dim that is ~600MB scanned per query — seconds, not milliseconds.
+    (The repo's own commit history already flagged this: "not scalable for
+    25k+ records".) Adopt Qdrant — open-source, self-hostable, HNSW — via the
+    provider seam that ALREADY EXISTS in config.py (vector_index:
+    "sqlite_vec" | "qdrant", built in P0 for exactly this). This is a config
+    flip + re-index, not a rewrite. Keep sqlite-vec as the small-corpus /
+    demo fallback.
+  - FTS5 is fine into the millions of rows; keep it. The lexical seam
+    (lexical_index: "fts5" | "opensearch") exists if that ever changes.
+
+================================================================================
+2. SQLITE DDL — CITATION GRAPH + SAMPLE REMARKS
+================================================================================
+
+-- ============ Citation graph ============
+-- One row per (citing chunk → cited legal object). Sources: judgments,
+-- circulars/instructions, officer remarks, commentary. Regex-extracted at
+-- ingest from FULL document text (not per-chunk windows).
+
+CREATE TABLE IF NOT EXISTS citation_edges (
+    id             INTEGER PRIMARY KEY,
+    src_node_id    TEXT NOT NULL,    -- gst_sections.node_id of the citing chunk,
+                                     -- or 'remark::{sample_remarks.id}'
+    src_doc_type   TEXT NOT NULL,    -- judgment | circular | instruction
+                                     -- | sample_remark | guideline
+    edge_type      TEXT NOT NULL,    -- cites_section | cites_rule | cites_circular
+                                     -- | cites_notification | cites_case | explains
+    target_key     TEXT NOT NULL,    -- NORMALIZED: 'CGST:S:69' | 'CGST:R:36'
+                                     -- | 'CIR:2/2022-2023' | 'NTF:94/2020-CT'
+                                     -- | 'CASE:[1997] SCC (Cri) 92'
+    target_node_id TEXT,             -- resolved gst_sections.node_id when the
+                                     -- target exists in corpus; NULL otherwise
+                                     -- (D.K. Basu is not a GST doc — edge still
+                                     -- useful as display metadata)
+    weight         REAL DEFAULT 1.0, -- mention count within the source doc
+    span           TEXT,             -- raw matched text, for audit/debug
+    UNIQUE(src_node_id, edge_type, target_key)
+);
+CREATE INDEX IF NOT EXISTS idx_edges_src        ON citation_edges(src_node_id);
+CREATE INDEX IF NOT EXISTS idx_edges_target_key ON citation_edges(target_key);
+CREATE INDEX IF NOT EXISTS idx_edges_target_nid ON citation_edges(target_node_id);
+
+-- ============ Judgment metadata (required at 20k-judgment scale) ============
+-- Side table keyed by node_id (same pattern as citation_edges; avoids another
+-- gst_sections migration). Populated by regex from the Taxmann masthead.
+-- Purpose: authority-ranked expansion and slot composition — with 20k
+-- judgments, "which judgments cite Section 16" returns THOUSANDS; ranking by
+-- court level + recency is what makes the reverse hop usable.
+
+CREATE TABLE IF NOT EXISTS judgment_meta (
+    node_id          TEXT PRIMARY KEY,  -- headnote chunk's gst_sections.node_id
+    neutral_citation TEXT NOT NULL,     -- '[2026] 186 taxmann.com 1234 (Allahabad)'
+    court            TEXT,              -- 'High Court of Allahabad'
+    court_level      INTEGER DEFAULT 2, -- 0=Supreme Court, 1=High Court,
+                                        -- 2=Tribunal/CESTAT, 3=AAR/other
+    bench_state      TEXT,              -- for same-state jurisdictional boost
+    decision_date    TEXT,              -- ISO date
+    outcome          TEXT,              -- 'assessee' | 'revenue' | 'partial' | NULL
+    in_degree        INTEGER DEFAULT 0  -- how many OTHER judgments cite this one
+                                        -- (computed from cites_case edges; a cheap
+                                        -- PageRank proxy for landmark cases like
+                                        -- D.K. Basu)
+);
+CREATE INDEX IF NOT EXISTS idx_jmeta_citation ON judgment_meta(neutral_citation);
+
+Design note — why target_key is separate from target_node_id: citations
+routinely point at objects not (yet) ingested. Extraction must not depend on
+ingest order, so edges are written against the normalized key and a separate
+RESOLUTION PASS (idempotent, re-runnable — fits the existing hash-skip
+incremental ingest) fills target_node_id wherever a matching row exists.
+Unresolved edges double as a corpus-gap report: the Rule 86A missing-body
+problem (q69 — heading stub only, operative text un-ingested) shows up
+automatically as N edges pointing at 'CGST:R:86A' with no resolvable body.
+
+-- ============ Officer precedent remarks ============
+-- Deliberately NOT in gst_sections: remarks are precedent, not law. They must
+-- never compete inside the statute retrieval pool; a dedicated stage returns
+-- them (deliverable 4, Stage 0).
+
+CREATE TABLE IF NOT EXISTS sample_remarks (
+    id              INTEGER PRIMARY KEY,
+    para_text       TEXT NOT NULL,    -- past taxpayer paragraph (the match key)
+    remark_text     TEXT NOT NULL,    -- officer-verified remark (the payload)
+    gst_refs        TEXT DEFAULT '[]',-- JSON array of normalized refs parsed
+                                      -- from the remark: ["CGST:S:16","CGST:R:36"]
+    source_doc      TEXT,             -- originating audited PDF
+    source_para_idx INTEGER,
+    reviewed_at     TEXT,             -- ISO date
+    quality         INTEGER DEFAULT 1 -- 1 = officer accepted as-is
+                                      -- 2 = officer edited then accepted
+                                      -- 0 = unverified
+);
+
+-- Separate vector table. paragraph↔paragraph matching is a symmetric,
+-- same-register task with its own similarity threshold; mixing these vectors
+-- into gst_vec would pollute the statute KNN pool and make both thresholds
+-- impossible to calibrate independently.
+CREATE VIRTUAL TABLE IF NOT EXISTS remark_vec USING vec0(embedding float[1024]);
+
+-- Lexical mirror. Past and new paragraphs share exact rare tokens (GSTR-3B,
+-- GSTR-2B, DRC-03, section refs, amounts) — the BM25 leg is strong here.
+CREATE VIRTUAL TABLE IF NOT EXISTS remark_fts USING fts5(
+    para_text, remark_text, content='sample_remarks', content_rowid='id'
+);
+
+No schema change to gst_sections is required for the graph. (Deliverable 5
+adds one optional column, expansion_text.)
+
+The quality column is the feedback loop: every remark the live app's auditor
+ACCEPTS (existing /accept endpoint) can be written back as a new
+sample_remarks row. The precedent corpus then grows with every reviewed
+document — the only component of this system that improves with use.
+
+================================================================================
+3. CHUNKING STRATEGY PER DOC_TYPE
+================================================================================
+
+JUDGMENT — SOURCE FORMAT: the production corpus is already on disk at
+cases/ — 17,662 Taxmann judgments as .html files (this is the 20k-scale
+corpus). HTML is strictly better than PDF here: no OCR, no pdfplumber, no
+layout reconstruction — strip <script>/<style> and tags (BeautifulSoup or
+regex), html.unescape, whitespace-normalize, and the text matches the PDF
+pipeline's input exactly (verified on cases/101010000000173264.html: headnote
+abstract, then «■■■», then neutral citation / court / parties / order). Add
+an HTML branch to ingest's gather/parse step that feeds the SAME
+_judgment_* pipeline; the «■■■» marker is a reliable headnote/body separator.
+ONE FILTER REQUIRED: the archive includes pre-GST cases (the verified sample
+is a 2017 MP VAT matter) — either skip non-GST judgments at ingest (masthead
+prefix: "GST:" vs "CST & VAT:" / "ST:" etc.) or tag a law_family column and
+filter at retrieval; skipping at ingest is simpler and keeps the index lean
+unless legacy-law precedent is wanted later.
+
+Chunking — two-part. (1) HEADNOTE chunk: the Taxmann masthead block —
+the «GST: …» abstract plus the HELD paragraph (in Ashish Tyagi: from "GST:
+Where petitioner was arrested" through "[In favour of assessee]"). This block
+is the densest retrieval surface in the corpus: operational language, outcome,
+and every key citation in ~1,500 chars. It becomes the judgment's primary
+embedded chunk. (2) ORDER chunks: the numbered-paragraph body split at ~2,400c
+windows on paragraph boundaries (existing "(cont. N)" convention). title =
+"Ashish Tyagi v. DGGI (Allahabad HC, 2026)" (existing _judgment_title);
+summary = headnote text for display/LLM context only — NOT embedded (bgem3
+finding: with-summary R@5 0.872 < no-summary 0.887). Citation edges extracted
+from the FULL judgment text and attached to the headnote node as canonical
+src. Keep the existing taxmann-citation dedup (citation_exists).
+    AT 20k-JUDGMENT SCALE this chunking is what makes ingest feasible: the
+Taxmann headnote IS a professional summary, so judgments need ZERO LLM
+summarization — the entire judgment path is regex + embedding, no API calls,
+no rate limits. (20k docs × 25s/LLM-summary would be weeks; headnote
+extraction is free.) Also populate judgment_meta (court, court_level,
+decision_date, outcome) from the masthead in the same regex pass. Embedding
+throughput: ~150k chunks × bge-m3 on one T4/company GPU ≈ a few hours,
+embarrassingly parallel, incremental thereafter (hash-skip already exists).
+
+SECTION / RULE (commentary PDFs) — statute text: whole legal unit, current
+_chunk_section behavior unchanged (>2,400c → cont. windows, shared clean
+title). NEW: parse each PDF's Table-of-Contents into a canonical
+{Section N → official title} map FIRST and normalize all titles against it —
+this kills the residual garbage-title class ("8. Coral, unworked…", "2. For
+every 100 km…") behind the q61/q74/q130 e-way-bill misses. The explanatory
+commentary under each provision: ingest as SEPARATE chunks, doc_type=
+'guideline' (existing authority tier 2), title = "Commentary — Section 16
+(Eligibility for ITC)", plus an 'explains' edge commentary→section.
+Commentary is where operational vocabulary lives (GSTR forms, scenarios,
+worked examples) — it attacks the paraphrased gap through BOTH legs, while
+the explains edge lets the pipeline swap a commentary hit for its canonical
+statute parent at grounding time (deliverable 4, Stage 4).
+
+CIRCULAR / INSTRUCTION — keep current unstructured ~2,400c chunking and
+_doc_label titles. Add: citation-edge extraction (these cite sections/rules
+densely — the CBIC OM in the corpus cites Instruction No. 01/2020-21) and
+effective_from = issue date parsed from the masthead ("Dated the 11th June,
+2020") under the existing conservative-date policy (ambiguous → GST_START,
+never a wrong date).
+
+BARE LAW — the canonical statute source (consolidated, "Updated upto Finance
+Act 2025"). DEDUP DECISION: keep BOTH bare-law rows and commentary-PDF statute
+rows at ingest; collapse duplicates at RETRIEVAL via the existing
+_dedupe_authority (verbatim-hash, authority tiers, act=0 wins). Reasons:
+(i) already implemented and verified; (ii) ingest-time deletion is destructive
+and fights incremental ingest — when one source later updates (a new bare-law
+edition), rows deleted from the other source cannot resurrect; (iii) the two
+sources are NOT verbatim-identical everywhere (amendment footnotes,
+formatting) — hash collapse handles exactly the true-duplicate subset and
+keep-both preserves the rest, acceptable noise at ~1.2k chunks.
+
+SAMPLE REMARKS — one row per (paragraph, remark) pair in sample_remarks. No
+chunking; they are already paragraph-sized. Embed para_text ONLY — it is the
+match key; remark_text is payload, embedding it would blur the match signal.
+Parse gst_refs from the remark text at ingest and ALSO write them as
+citation_edges rows (src = 'remark::{id}') so the expansion stage treats
+officer citations identically to judgment citations. Initial source: the
+annotated past-audit pages in the bare-law book; ongoing source: the live
+app's accept/edit loop (quality=1/2).
+
+================================================================================
+4. QUERY-TIME PIPELINE
+================================================================================
+
+Input: paragraph_text; optional scope='doc:{id}' (case-context, existing P4);
+as_of_date = tax_period_end (existing P2).
+
+STAGE 0 — PRECEDENT MATCH (new; runs first).
+  - Embed the paragraph with bge-m3 locally (single-query MPS is fast).
+  - ANN top-5 on the remark vector index + BM25 top-5 on remark_fts(para_text);
+    union, score by max normalized similarity. At a large remark archive
+    (10k–100k+ pairs) the remark vectors live in their own Qdrant collection
+    (HNSW), same instance as the statute/judgment vectors; remark_fts (FTS5)
+    stays in SQLite — FTS5 is comfortable at this size and keeps the
+    lexical leg dependency-free.
+  - cosine ≥ 0.92  → STRONG precedent: remark returned as the top context
+                     block; generation prompt says "adapt this remark".
+    0.82 – 0.92    → RELATED precedent: included as a context block.
+    < 0.82         → no precedent block.
+    (Starting values. Calibrate on the first ~50 real pairs by inspecting the
+    similarity histogram — same-observation vs merely-topical pairs separate
+    cleanly in same-register text. Until calibrated, log scores, don't gate.)
+  - Collect gst_refs from every matched remark for Stage 2a.
+
+STAGE 1 — HYBRID STATUTE RETRIEVAL (existing; parameters unchanged).
+  - FTS5 top-60 + sqlite-vec top-60 → RRF(k=60) → fused ids
+    (current _POOL=60, _RRF_K=60 in retriever.py).
+  - Existing filters in existing order: scope ∈ {global, doc:{id}},
+    _in_force(as_of_date), _dedupe_authority. Keep fused top-40
+    (current _RERANK_POOL).
+
+STAGE 2 — CITATION EXPANSION (new; pure SQL, zero model calls).
+  (a) Remark refs: resolve Stage-0 gst_refs → target_node_id → fetch those
+      statute rows; add to pool tagged via='precedent_citation'. These are
+      officer-chosen provisions for a matching observation — the highest-
+      precision candidates anywhere in the pipeline, and they arrive by exact
+      join, immune to the vocabulary gap.
+  (b) Judgment → law: for each judgment in the fused top-40:
+        SELECT target_node_id FROM citation_edges
+        WHERE src_node_id=? AND target_node_id IS NOT NULL;
+      add the cited sections/rules/circulars.
+  (c) Law → judgments (reverse), AUTHORITY-RANKED — at 20k judgments a bare
+      reverse lookup returns thousands of rows for Section 16; ranking is what
+      makes this hop usable. For each act/rule chunk in the fused TOP-5 only:
+        SELECT e.src_node_id FROM citation_edges e
+        JOIN judgment_meta j ON j.node_id = e.src_node_id
+        WHERE e.target_node_id=? AND e.src_doc_type='judgment'
+        ORDER BY j.court_level ASC,          -- SC before HC before tribunal
+                 j.in_degree DESC,           -- landmark cases first
+                 j.decision_date DESC,       -- recent law
+                 e.weight DESC
+        LIMIT 3;
+      Optional same-state boost: prefer bench_state matching the taxpayer's
+      state before other High Courts. This is how Ashish Tyagi surfaces for
+      an arrest-procedure paragraph that retrieved Section 69 but whose
+      wording never matched the judgment text — and how it WINS the slot over
+      thousands of other Section-69-citing judgments.
+  - Cap expansion at 20 added rows; run the SAME scope / as-of / dedup
+    filters over additions. Pool now ≤ 60.
+
+STAGE 3 — RERANK (existing cross-encoder; body-scoring).
+  - ms-marco-MiniLM-L-6-v2 over the ≤60 pool. Input per candidate:
+    "{title} — {text[:1500]}" (the kept phase3_ce win: R@5 0.835→0.880).
+  - Expanded candidates are scored identically — expansion grants pool ENTRY,
+    never rank. A cited section that is genuinely irrelevant to this
+    paragraph ranks low and falls out naturally.
+  - Production upgrade path: bge-reranker-v2-m3 on the company CUDA box ONLY
+    (pathologically slow on MPS; and it scored LOWER than MiniLM — 0.667 vs
+    0.750 — in the earlier 12-query eval, so benchmark before adopting).
+
+STAGE 4 — SLOT COMPOSITION (new; replaces naive top-k).
+  Do NOT multiply CE scores by doc_type weights — that distorts a calibrated
+  ranking, and this project's LLM-reranker history (a silent no-op for weeks)
+  shows score-fiddling fails quietly. Compose the final context
+    1. [max 1] Precedent remark block (if Stage 0 fired): remark verbatim +
+       its refs + similarity score.
+    2. [max 2] Judgments: best-ranked; prefer the headnote chunk — if a body
+       chunk ranked, swap in its headnote sibling.
+    3. [max 1, conditional] Case-local context: if the case has scope chunks
+       and any scored in the top-30, force-include the best one. Local state
+       regulations must not silently lose to central law.
+    4. [fill to k=8] Statute (rules before sections only as tie-break):
+       commentary hits swap to their canonical statute parent via the
+       'explains' edge; the commentary text rides along in the summary field.
+    5. [max 1] Circular/instruction if any ranked top-10.
+
+STAGE 5 — LLM PAYLOAD.
+  Labeled blocks in priority order:
+    [OFFICER PRECEDENT]  [JUDGMENT]  [CASE-LOCAL REGULATION]
+    [STATUTE — as in force on {as_of_date}]  [CIRCULAR]
+  Prompt rule: "If OFFICER PRECEDENT matches the observation, adapt its
+  language and cite its references; otherwise ground on judgment + statute."
+  k=8 blocks fits a 32k-ctx local model (Ollama/vLLM at company handoff) —
+  do not grow k against the 128k NIM context now and break the local target.
+
+Latency: Stage 0 = one local embed + two tiny index probes; Stage 2 = indexed
+joins. Added cost is negligible next to the CE rerank, which already
+dominates (~117s/133 queries ≈ 0.9s/query on MPS).
+
+================================================================================
+5. PARAPHRASED GAP FIX (one concrete change)
+================================================================================
+
+CHANGE: doc2query-style DOCUMENT EXPANSION generated at ingest by a local LLM,
+indexed into both retrieval legs.
+
+  Model:  Qwen2.5-14B-Instruct (Apache-2.0) via Ollama, fully local — the same
+          14B family already proven to run for the phase3_14b summaries.
+  Method: at ingest, for every act/rule chunk generate 6–8 one-line "audit
+          objection phrasings" — the operational form an officer/auditor would
+          write, explicitly naming return forms and procedure:
+            Rule 36(4)   → "ITC claimed in GSTR-3B exceeds credit auto-
+                            populated in GSTR-2B"
+            Section 75(4)→ "no opportunity of personal hearing before passing
+                            adverse order"
+            Section 50   → "interest demanded on gross tax liability instead
+                            of net cash liability"
+          Store in a new gst_sections.expansion_text column; add it as a
+          weighted FTS5 column; append it to the embed input
+          (title + body + expansion_text). Same guardrail discipline as the
+          Gemma summarizer: the prompt FORBIDS naming other sections/rules —
+          the phase3_14b factual-drift finding (Section 73 polluted with
+          180-day/fraud language) applies verbatim here.
+  Data:   the corpus itself + the commentary PDFs (which already carry
+          operational vocabulary to seed prompts) + accumulated sample_remarks
+          vocabulary once pairs exist. Validate on the golden paraphrased
+          subset (20 queries) before/after; accept only if paraphrased R@5
+          rises without overall regression.
+
+Why this beats the alternatives:
+  - The stable paraphrased misses are TOKEN-ABSENCE cases: q92/q94 need
+    "GSTR-2B/-3B" tokens that Rule 36's statute text simply lacks; q108 needs
+    "personal hearing" near Section 75; q107 needs "gross vs net". Three
+    embedders (bge-small / bge-large / bge-m3) failed these IDENTICALLY —
+    model size cannot supply missing vocabulary. Expansion inserts the
+    vocabulary into both legs at one-time ingest cost: zero query latency,
+    deterministic at query time, auditable (the column is inspectable), and
+    reversible (drop the column, re-embed).
+  - HyDE / query-time rewriting pays LLM latency on EVERY query and is
+    nondeterministic.
+  - Embedder fine-tuning (GPL-style synthetic pairs + LoRA on bge-m3) is the
+    legitimate second step — but only if expansion + the precedent bridge
+    measurably under-deliver. Note Stage 2a already routes the most common
+    real-world paraphrased queries through officer citations, which need no
+    embedding similarity at all.
+
+Target: paraphrased R@5 0.60 → ≥0.75 is realistic: 5 of the 7–8 stable
+paraphrased misses are pure vocabulary-absence; converting 3 = 0.75.
+
+================================================================================
+6. WHAT NOT TO BUILD
+================================================================================
+
+ 1. Full Graph RAG (LLM entity extraction, entity resolution, community
+    detection, community summaries). Citations here are explicit; communities
+    answer corpus-level sensemaking questions, not known-item statute
+    retrieval. All cost, no recall.
+ 2. Neo4j or any external GRAPH DB. Even at 200–400k citation edges, indexed
+    SQLite joins (+ recursive CTEs if ever multi-hop) cover it — graph
+    workload here is one-hop lookups, not traversal analytics. Likewise
+    Elasticsearch: FTS5 is not the bottleneck (exact_citation R@5 = 1.0) and
+    handles millions of rows. NOTE the one reversal at 20k-judgment scale:
+    Qdrant moves OFF this list and into the architecture (deliverable 1) —
+    sqlite-vec's brute-force scan does not survive ~150k × 1024-dim. The
+    P0 provider seam makes that a config flip, not a build.
+ 3. Multi-vector child windows. Tested (phase3_mv): NULL result. The misses
+    are vocabulary gaps, not granularity gaps. Scaffolding stays dormant.
+ 4. FTS title field-boost. Tested (phase3_fts): null through the reranker —
+    pool-internal rank changes don't survive reranking.
+ 5. A bigger dense embedder as "the fix". bge-large tested: WORSE than bge-m3
+    (R@5 0.865 vs 0.887). Parameter count does not supply missing vocabulary.
+ 6. Summaries in embed text. Tested: hurts under bge-m3 (0.872 vs 0.887).
+    Summaries stay in the DB for display/LLM grounding only.
+ 7. LLM-as-judge reranker in production. Nondeterministic, rate-limited, and
+    historically a silent no-op in this exact codebase.
+ 8. Re-fragmenting the corpus to chase the baseline's 0.902. Known metric
+    artifact (title multiplicity inflates known-item recall); whole-section
+    grounding is strictly better product behavior (PHASE3_REPORT §2).
+ 9. HyDE / query-time LLM query rewriting. Per-query latency and
+    nondeterminism; deliverable 5 achieves the same bridge once, at ingest.
+10. bge-reranker-v2-m3 on Mac MPS. Known pathology (XLM-RoBERTa op fallback).
+    CUDA box only, and benchmark first — it LOST to MiniLM (0.667 vs 0.750)
+    in the earlier eval.
+11. Agentic / iterative LLM retrieval loops. The link structure is explicit
+    and one hop deep (remark→law, judgment→law, law→judgment). Deterministic
+    SQL expansion covers it; an agent loop adds latency and failure modes
+    with no identified miss class it would fix.
+
+--------------------------------------------------------------------------------
+TWO CLOSING OBLIGATIONS (not architecture, but they gate the numbers)
+
+A. Corpus fix that no retriever can compensate for: ingest the missing
+   operative bodies. Rule 86A exists only as a 74-char heading stub
+   ("download (2).pdf"); its operative text sits un-ingested in
+   Guidelines_on_Rule_86A.pdf. q69 fails in EVERY configuration for this
+   reason. The unresolved-edges report (deliverable 2) finds this class
+   automatically.
+
+B. Eval evolution. The golden set measures known-item title recall and is
+   blind to grounding quality (PHASE3_REPORT §5 caveat) — and it cannot see
+   the precedent stage at all. Before trusting future numbers: add (i) an
+   answer-grounding eval (does the returned context contain the spans needed
+   to justify the remark?) and (ii) a precedent-match eval set (paragraph
+   pairs labeled same-observation / related / unrelated) once ~50 real
+   remark pairs exist, to calibrate the Stage-0 thresholds.
+
+C. Scale plan for the real corpus (17,662 judgment HTMLs in cases/, large
+   remark archive). Ingest path is LLM-free for judgments (headnote =
+   summary, regex metadata, citation regex) — and OCR/PDF-free too: the
+   cases/ corpus is HTML, so per-document cost is tag-strip + bge-m3
+   embedding (~150k chunks ≈ hours on one GPU, incremental thereafter). LLM cost concentrates where it pays: doc2query expansion over
+   the ~1.2k statute chunks only (deliverable 5). Vector serving moves to
+   self-hosted Qdrant via the existing P0 seam; citation graph, FTS5,
+   remarks, and app state stay in SQLite. The pipeline's bounded pools
+   (rerank ≤60, slots k=8) mean query latency is INDEPENDENT of corpus size
+   once ANN serving is in place — the architecture scales by index, not by
+   pipeline change.
+
+   DECISION (2026-06-10): doc2query expansion model = Gemma 4 31B via free
+   Google AI Studio API (replaces Qwen2.5-14B/Ollama in deliverable 5 for
+   dev). One-time job over ~1.2k statute chunks; batch 4-6 chunks/request
+   ≈ 250 requests, fits 15 RPM / 1.5K RPD easily. Same guardrail prompt.
+   On-prem handoff still needs a local model (Ollama) — API is dev-only.
+
+================================================================================
+EXECUTION LOG (strict one-task-at-a-time; updated after every task)
+================================================================================
+
+EVALUATION FRAMEWORK (fixed at Task 0; applies to every task)
+
+Dimensions — each reported separately, never collapsed into one number:
+  1. Quality      overall R@1/3/5/10, MRR, nDCG@5 (eval/golden.json, 133 q)
+  2. Robustness   per-category R@5 + named miss list (paraphrased = weak axis)
+  3. Latency      per-query mean, fused vs cross_encoder split
+  4. Cost         API calls per query / per ingest run
+  5. Reliability  eval harness errors, zero-hit queries
+  6. Coverage     known corpus holes (unresolved-edge report once T2 lands)
+
+Regression gate (vs Task-0 baseline, cross_encoder mode) — EVERY task:
+  PASS requires: task-specific target met AND
+    overall R@5 ≥ 0.877  (baseline 0.887 − 0.01 tolerance)
+    overall MRR ≥ 0.732  (baseline 0.742 − 0.01)
+    exact_citation R@5 = 1.000  (hard floor, deterministic class)
+    no category R@5 drops > 0.05 from baseline
+    CE latency ≤ 1.9 s/query (baseline 1.58 + 20%)
+    eval errors = 0
+  HARD FAIL (stop + rollback): overall R@5 < 0.85, or exact_citation < 1.0,
+    or any harness exception.
+  Anti-gaming: a task that lifts its target dimension by regressing another
+  past tolerance FAILS. New retrieval stages (precedent, expansion) get their
+  OWN eval sets — golden-set numbers must not be the only gate for them.
+  Canonical baseline artifact: eval/task0_baseline_results.json (+ .md).
+
+TASK LIST (dependency-ordered; one at a time, approval between tasks)
+  T0  Baseline benchmarks on live system ............................ DONE
+  T1  Corpus fix: Rule 86A operative body (Guidelines PDF) .......... DONE
+  T1.5 Slot-composition lite: title-dedup + guidance cap
+      (inserted on T1 evidence F1.2, user-approved option A) ........ DONE
+  T2  Citation graph: DDL + regex extractor + resolution pass
+      + unresolved-edges report (no retrieval change) ............... pending
+  T3  Judgment HTML ingest pilot (~1k GST cases from cases/),
+      headnote/order chunking, judgment_meta, GST-only filter ....... pending
+  T4  Stage 2 citation expansion in retriever (2a/2b/2c + cap) ...... pending
+  T5  doc2query expansion_text via Gemma 4 API (statute only),
+      FTS column + embed append + re-embed; paraphrased target ...... pending
+  T6  sample_remarks schema + Stage 0 precedent match (log-only
+      thresholds until calibration data exists) ..................... pending
+  T7  Stage 4 slot composition + Stage 5 labeled payload ............ pending
+  T8  Qdrant provider + full 17,662-judgment ingest + scale bench ... pending
+  T9  Eval evolution: answer-grounding eval + precedent-pair set .... pending
+  Order rationale: T1 cheapest, exercises regression harness end-to-end.
+  T2 is pure infrastructure (metrics must not move — clean regression test).
+  T3 needs T2 (edges/meta written at ingest). T4 needs T2+T3. T5 independent
+  but sequenced after T4 so expansion is measured on top of the full
+  retrieval stack. T6/T7 need T4 outputs. T8 after pilot proves chunking.
+  T9 before trusting T6/T7 numbers in any report.
+
+--------------------------------------------------------------------------------
+TASK 0 — BASELINE BENCHMARKS                                  STATUS: COMPLETE
+Date: 2026-06-10. Config measured: live app.db — 1132 whole-section chunks
+(800 act / 238 rule / 80 instruction / 11 judgment / 3 guideline, all global),
+bge-m3 1024-dim (vec rows = sections = 1132, aligned), summaries in DB but
+NOT in embed text, cross-encoder ms-marco-MiniLM-L-6-v2 on MPS.
+This exact config (destub + bge-m3) was never in the phase-3 table — new
+ground truth. Artifacts: eval/task0_baseline_results.{json,md}.
+
+Results (133 golden queries, TOP_K=10):
+  mode           R@1    R@3    R@5    R@10   MRR    nDCG@5  s/query
+  fused          0.541  0.789  0.865  0.932  0.679  0.719   0.21
+  cross_encoder  0.632  0.842  0.887  0.932  0.742  0.774   1.58
+  Per-category R@5 (CE): date_sensitive 1.000, exact_citation 1.000,
+  judgment 1.000, notification 0.923, paraphrased 0.650, semantic 0.908.
+  Reliability: 0 errors, 0 zero-hit queries. Cost: 0 API calls (all local).
+
+Findings:
+  F0.1  Live config exactly reproduces phase3_bgem3_nosum (R@5 0.887,
+        MRR 0.742) — destub (1218→1132) cost nothing under bge-m3.
+        Confirms live DB = best known whole-section config.
+  F0.2  NEW: paraphrased fused R@5 = 0.800 vs CE 0.650. Retrieval FINDS
+        paraphrased sections; the cross-encoder DEMOTES them out of top-5.
+        Implication for T5: expansion_text must reach the CE input too
+        (title+text[:1500] today), not just FTS/embed — else CE keeps
+        demoting. T5 design updated accordingly.
+  F0.3  CE latency now 1.58 s/q (210.7s/133) vs 0.9 s/q in phase-3 notes —
+        measure-don't-assume confirmed; 1.58 is the baseline number.
+  F0.4  Stable misses in BOTH modes: q3 (motor-vehicle ITC → S17),
+        q66 (Rule 89 inverted-duty refund), q94 (GSTR-2B/3B → Rule 36),
+        q108 (personal hearing → S75). q69 (Rule 86A) missed in fused,
+        top-10 only in CE — T1 targets it directly. CE-only misses:
+        q10, q22, q54, q105, q107; fused-only: q69, q71, q100, q111, q118.
+  F0.5  Eval gaps (scheduled, not blocking): no grounding-quality eval, no
+        precedent eval (Stage 0 not built), judgment category n=4 too thin
+        for T3/T4 — T3 must add judgment-retrieval probes; T9 owns the rest.
+
+TASK 0 ADDENDUM — BIAS AUDIT OF GOLDEN SET + HELD-OUT SET   (2026-06-10)
+
+Bias verdict on eval/golden.json — biased on four axes, KEPT as dev set only:
+  B1 Selection-overfit: 13 configs were chosen using it; no longer neutral.
+  B2 Distribution mismatch: median query 44 chars vs production input =
+     full audit paragraphs; zero "u/s" citation style, zero rupee amounts,
+     zero return-form register in 133 queries.
+  B3 Category imbalance: semantic = 57% of micro-average.
+  B4 judgment n=4, all trivially 1.000 — no discriminative power.
+
+Fix: eval/holdout.json — 45 production-shaped queries, balanced categories
+(audit_paragraph 15, us_citation 8, vocab_gap 8, judgment 8 fact-based
+probes, multi_provision 6), 5 with as_of. Written from GST-practice
+register, NOT from corpus wording. DISCIPLINE: gate-only — never tune
+against it. q27 (Rule 86A) = intentional canary, fails until T1.
+NO code change needed: run_eval.py --golden already accepts any set.
+
+Holdout baseline (artifacts: eval/task0_holdout_results.{json,md}):
+  mode           R@1    R@3    R@5    R@10   MRR    s/query
+  fused          0.578  0.778  0.822  0.844  0.680  0.43
+  cross_encoder  0.600  0.756  0.822  0.889  0.691  1.40
+  Per-category R@5 (CE): judgment 1.000, multi_provision 1.000,
+  us_citation 0.875, audit_paragraph 0.733, vocab_gap 0.625.
+  CE misses (5): q2 RCM→S9, q3 annual-return gap→S44/73, q12 adjournment→
+  S75, q27 Rule 86A (canary), q29 GSTR-1 vs 3B→S75/79.
+
+Findings:
+  F0.6  Golden→holdout drop: R@5 0.887→0.822 (−0.065), MRR 0.742→0.691.
+        Moderate overfit/distribution gap CONFIRMED — golden numbers are
+        ~0.06 optimistic for production-shaped input. Holdout is now the
+        primary quality gate; golden remains the dev/regression set.
+  F0.7  audit_paragraph 0.733 + vocab_gap 0.625 = the true production
+        baseline. Exactly the classes T5 (expansion) and T6 (precedent
+        bridge) target — the architecture bet is aimed at the right gap.
+  F0.8  us_citation: fused 1.000 → CE 0.875. CE demotion pattern (F0.2)
+        reproduces on unseen queries, including EXACT citation style.
+  F0.9  Judgment fact-probes 1.000 — but only 4 cases in corpus; re-gate
+        at T3 (1k-judgment pilot) where confusion becomes possible.
+
+Regression gate EXTENDED (applies T1 onward, both sets, CE mode):
+  golden:  R@5 ≥ 0.877, MRR ≥ 0.732, exact_citation = 1.000
+  holdout: R@5 ≥ 0.812, MRR ≥ 0.681, judgment ≥ 0.875, no cat drop > 0.05
+  q27 flips to HIT at T1 (canary working as designed).
+
+--------------------------------------------------------------------------------
+TASK 1 — RULE 86A CORPUS FIX            STATUS: IMPLEMENTED — GATE FAIL (soft),
+                                                 AWAITING ACCEPT/ROLLBACK DECISION
+Date: 2026-06-10. Artifacts: eval/t1_rule86a_results.{json,md},
+eval/t1_rule86a_holdout_results.{json,md}; DB backup data/app.db.pre_t1.
+
+ROOT CAUSES FOUND (deeper than idea.txt assumed — file was NOT un-ingested):
+  R1 _classify_source: Guidelines_on_Rule_86A.pdf quoted "…Goods and Services
+     Tax Rules, 2017" in its first line → head test classified it 'rule'
+     (canonical!) before the filename 'guideline' check ever ran.
+  R2 _parse_one: guidance docs were heading-segmented when HEADING_RE matched
+     quoted provisions → the memo shredded into fake statute rows titled
+     'Rule 86'/'rule 864' (plus OCR noise "86,4" in the PDF text layer).
+  R3 Eval titles never matched 'Rule 86A' → permanent q69 miss while the
+     CONTENT was in the index all along, mislabeled.
+
+FIXES (backend/app/rag/ingest.py, 3 minimal edits):
+  1. Filename circular/guideline classification before content heuristics.
+  2. Guidance doc_types always chunk unstructured under _doc_label — never
+     heading-segmented (matches idea.txt §3 design).
+  3. _doc_label filename fallback prettified (underscores → spaces).
+  Re-ingest: purged 3 mangled rows, +5 clean guideline chunks (Subject-line
+  title contains "Rule 86A", bodies 1.9–2.7k chars), child vectors dropped
+  for uniform index topology. DB: 1134 sections = 1134 vectors.
+
+RESULTS vs gates (CE mode):
+  TARGETS: q69 golden CE rank None→1 HIT. q27 holdout fused None→1 HIT,
+           but CE demotes it to rank 8 (top-10, not top-5) — canary half-flip.
+  golden:  R@5 0.887→0.872 (gate ≥0.877 FAIL), MRR 0.742→0.731 (FAIL by .001),
+           paraphrased 0.650→0.550 (−0.100, FAIL), exact_citation 1.000 PASS.
+  holdout: R@5 0.822 (PASS), MRR 0.690 (PASS), judgment 1.000, vocab_gap
+           0.625 unchanged. Holdout FUSED improved: R@5 0.822→0.867,
+           vocab_gap 0.625→0.750, audit_paragraph 0.733→0.800.
+  Latency 1.30 s/q PASS, errors 0 PASS. Fused golden also gained: q94
+  (GSTR-2B/3B, stable miss since phase 2) None→1.
+
+LOSS ATTRIBUTION (per-query diff, both sets):
+  CE losses q100 (5→6), q109 (5→None); fused losses q19/q98/q105/q107.
+  ZERO of the losers have the new Guidelines chunks in their top-3 — they
+  lost to OTHER guidance docs (Instruction No. 01/2022-23, Administrative
+  instructions) or rank-boundary jitter from index-statistics shift
+  (+5/−3 docs moves FTS IDF + KNN neighborhoods). Two findings:
+  F1.1 GATE CALIBRATION ERROR (Task 0): ±0.01 tolerance ≈ 1.3 queries is
+       TIGHTER than the measured sensitivity of a 133-query set to a 0.4%
+       corpus change (±2 queries flipped in unrelated areas). Every future
+       task changes the corpus; tolerance below the jitter floor = standing
+       false alarm. Calibration fix needed: overall tolerance ±0.02 with
+       hard per-category floors + named stable-miss tracking.
+  F1.2 GUIDANCE-VS-STATUTE COMPETITION is the real regression mechanism:
+       MiniLM CE systematically prefers operational-language guidance docs
+       over the expected statute section (q105/q107/q109/q111/q118 pattern,
+       now 3rd independent observation after F0.2/F0.8). Architecture
+       already has the answer — Stage 4 slot composition (statute slots
+       guaranteed, guidance capped) — currently scheduled at T7.
+
+DECISION: Option A approved by user (2026-06-10) → T1 ACCEPTED. Status: DONE.
+
+--------------------------------------------------------------------------------
+GATES v2 (recalibrated per F1.1, user-approved; vs Task-0 baseline, CE mode)
+  Tolerance widened to the measured jitter floor (±0.02 ≈ 2.6 queries);
+  per-category HARD FLOORS added; small-n categories (n<10) tracked by the
+  named-miss ledger instead of floors. From T1.5 onward:
+    golden:  R@5 ≥ 0.867, MRR ≥ 0.722, exact_citation = 1.000 (hard),
+             notification ≥ 0.873, paraphrased ≥ 0.600, semantic ≥ 0.858
+    holdout: R@5 ≥ 0.802, MRR ≥ 0.671, judgment ≥ 0.875, vocab_gap ≥ 0.625
+    latency CE ≤ 1.9 s/q; harness errors = 0
+  Named-miss ledger (every task reports flips): q69 must stay HIT.
+
+--------------------------------------------------------------------------------
+TASK 1.5 — SLOT-COMPOSITION LITE                              STATUS: COMPLETE
+Date: 2026-06-10. Inserted on T1 evidence (F1.2), user-approved option A.
+Artifacts: eval/t1_5_slotlite_results.{json,md}, eval/t1_5_slotlite_holdout_*.
+
+CHANGE (retriever.py + cross_encoder.py, deterministic, no score-fiddling):
+  1. Reranker now returns the FULL scored order (early-return in
+     cross_encoder.py only when ≤1 candidate — it previously skipped scoring
+     whenever len(candidates) <= top_k).
+  2. _compose() builds final top_k from that order: one slot per legal
+     object (title normalized: case + "(cont. N)" stripped — cont.-chunks
+     and cross-edition duplicates compete for one slot, best rank wins) +
+     guidance (instruction/circular/guideline) capped at 2, deferred
+     guidance re-admitted only as backfill. Case-scoped chunks never capped.
+
+RE-GATE T1+T1.5 vs Task-0 baseline — ALL GATES PASS:
+  golden CE:  R@5 0.895 (baseline 0.887, NEW BEST whole-section; gate 0.867)
+              MRR 0.740 (0.742, within), exact_citation 1.000,
+              notification 0.923, paraphrased 0.600 (at floor; was 0.550
+              after T1, 0.650 at baseline), semantic 0.934 (+0.026),
+              latency 1.46 s/q, errors 0.
+  holdout CE: R@5 0.822 (=baseline), MRR 0.701 (+0.010), judgment 1.000,
+              vocab_gap 0.625 (floor). HOLDOUT FUSED: R@5 0.822→0.889,
+              vocab_gap 0.625→0.875, audit_paragraph 0.733→0.800.
+  Ledger: GAINED q12, q73 (Rule 89 family); LOST q109 (S65, rank 9 — CE
+  still prefers audit-instruction memos; T5/T7 territory). q69 rank 1 WITH
+  REAL CONTENT (baseline "hit" was the empty 74-char stub — grounding
+  blindness made the old number flattering). q27 CE 8→6 (fused rank 1).
+  NOTE: P@5 0.400→0.195 is a metric-semantics change, not a loss — title
+  dedup removed duplicate rows that previously double-counted as hits.
+
+Findings:
+  F1.5.1 Whole-section + slot composition now BEATS the old fragmented
+         baseline artifact on semantic (0.934) and nearly matches its
+         overall R@5 (0.895 vs 0.902) with strictly better grounding.
+  F1.5.2 Residual CE-demotion (q27 rank 6, q109 rank 9): the cross-encoder
+         itself under-scores guidance bodies for paragraph queries. Slot
+         composition can't fix scoring — that is T5 (expansion text in CE
+         input) and T7 (typed slots) work, confirmed twice now.
+
+NEXT: T2 (citation graph: DDL + regex extractor + resolution pass +
+unresolved-edges report) awaiting approval.
+
+--------------------------------------------------------------------------------
+T5-PREP — DOC2QUERY GENERATION (offline artifact only)        STATUS: SCRIPT READY
+Date: 2026-06-11. DECISION (user-approved): expansion model = Qwen2.5-14B-
+Instruct-AWQ on local vLLM (localhost:8001) — replaces the Gemma 4 API
+decision of 2026-06-10 for dev; this IS the original deliverable-5 model and
+matches the on-prem handoff target (no rate limits, deterministic re-runs).
+Scope: GENERATION ONLY, run early because GPU window is perishable. No DB,
+index, or retriever change — T5 integration (FTS column, embed append,
+CE-input inclusion per F0.2, eval vs paraphrased target) remains sequenced
+after T4. Task order discipline intact.
+Script: 2026-06-11-t5-doc2query-generate.py (repo root). Reads 937 act/rule
+chunks (length>=200c; 98 TOC stubs skipped) from backend/data/app.db
+read-only; writes resume-safe JSONL -> backend/data/expansion_text.jsonl
+(failed rows lack 'phrasings' key; re-run retries only those). Guardrail
+prompt forbids naming ANY section/rule/circular number (phase3_14b drift
+finding) and invented thresholds. 6-8 phrasings/chunk, operational register.
+Summaries explicitly NOT generated: embed-text summaries proven harmful
+(0.872 < 0.887); judgment summaries unnecessary (Taxmann headnote).
+
+RUN 1 (2026-06-11, user GPU, concurrency 16): 937 chunks -> ok 804, err 133.
+  Err attribution: 129/133 = generator's greedy regex JSON extraction
+  ("Extra data"), NOT model failures; 4 = phrasing-count outliers. FIXED:
+  _extract_array() raw_decode parser (unit-tested); re-run recovers errors.
+QC PASS (2026-06-11-t5-expansion-qc.py, deterministic lint, user-approved
+policy; artifacts: backend/data/expansion_text.clean.jsonl,
+eval/t5_prep_qc_report.md), over run-1 rows:
+  kept clean 4102 | guardrail leaks DROPPED 548 (10%; instrument numbers,
+  appeals/penalty chapters worst) | form_not_in_text FLAGGED-KEPT 702 in
+  separate field 'phrasings_flagged' | rows emptied 36 (regen candidates).
+  F-T5P.1 form_not_in_text is a MIXED class: contains both the intended
+  vocabulary injection (Rule 36 -> GSTR-2B, the q94 bridge) and pollution
+  (Schedule III -> GSTR-1). Undecidable by regex; T5 integration MUST A/B:
+  strict ('phrasings' only) vs full (+flagged) on golden paraphrased subset
+  + holdout vocab_gap, per deliverable-5 acceptance gate.
+  F-T5P.2 Known title-content ambiguity surfaced ("Section 15" chunk = UTGST
+  AAR provision): bare-law titles lack act qualifier — strengthens the §3
+  TOC-normalization requirement; phrasings remain chunk-faithful, no action
+  at T5-prep.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+TASK 2 — CITATION GRAPH                       STATUS: IMPLEMENTED, AWAITING GATE
+Date: 2026-06-11. Artifacts: backend/app/rag/citations.py (new),
+eval/t2_unresolved_edges.md, DB backup data/app.db.pre_t2,
+runner 2026-06-11-t2-citation-backfill.py.
+
+BUILT (per idea.txt §2, deliverable 2 — no retrieval change):
+  1. DDL: citation_edges (+3 indexes) + judgment_meta, exact §2 schema.
+     Lives in citations.py (ensure_schema); db.init_db calls it; tables also
+     ensured at every write site. judgment_meta created EMPTY — population
+     is T3 scope.
+  2. Extractor: regex → normalized target_key (CGST:S:69 / CGST:R:36 /
+     CIR:n / NTF:n-CT[R] / INS:n / CASE:…). Handles lists ("read with"),
+     ranges (≤10 expanded, else endpoints), subsections stripped, u/s form,
+     OCR digit fixes (0l→01), SGST→CGST normalization, act inference from
+     RIGHT context window (IGST/UTGST/CESS prefixes; left windows bleed the
+     previous citation's act — found in selftest). Cross-kind guard:
+     "section 67 read with rules 139 to 141" keeps kinds separate.
+     Self-test embedded (python citations.py).
+  3. Sources = guidance + judgments ONLY (judgment/circular/instruction/
+     guideline; statute is target, never src — matches §2 src_doc_type).
+     src = the CITING CHUNK (richer than doc-canonical; UNIQUE dedups).
+     DEVIATION from §3 "extract from FULL doc text": extraction is per-chunk
+     — chunks block-partition the doc text (no overlap), spans are short,
+     and per-chunk src is what Stage-2b joins need. Edge_type extension:
+     cites_instruction (corpus is instruction-heavy; §2 enum was indicative).
+  4. Resolution pass (idempotent, unconditional UPDATE, re-runnable; hooked
+     after every ingest + standalone): CASE→notification_ref join;
+     INS/CIR→guidance title labels; statute via CASE-SENSITIVE title match
+     (lowercase 'section 73' titles are FALSE captures of mid-provision line
+     starts by the case-insensitive HEADING_RE — 7 of 9 'Section 73' rows are
+     noise; the real provision is capitalized + long). Policy: in-force rows,
+     body ≥300c, source priority bare-law > download, first-in-book id
+     (CGST block precedes IGST/UTGST → bare 'Section 16' = CGST S.16).
+     IGST:/UTGST:-prefixed keys stay unresolved until act-qualified titles
+     exist (§3 TOC normalization). Stub-only numbers (<300c) stay NULL.
+  5. ingest.py hook: per-file edge write after upsert (failure-isolated,
+     never breaks ingest) + corpus-wide re-resolve after _build_indexes.
+  6. Backfill over live corpus (99 guidance/judgment chunks):
+     209 edges; 50 unresolved (24%); 318 corpus keys mapped; 155 statute
+     numbers ambiguous (multi-act/multi-source), resolved first-in-book.
+
+VALIDATION:
+  V2.1 q69 gap class surfaces automatically as designed: CGST:R:86A is the
+       TOP unresolved key (7 chunks, 14 mentions) — statute body still a
+       stub; T1's Guidelines chunks are guidance, not the rule text.
+       Also caught: R:86B, R:96A, S:38 stubs etc. (52 stub-only numbers).
+  V2.2 D.K. Basu [1997] SCC (Cri) 92 unresolved-but-recorded (non-GST doc,
+       display metadata per §2 design note). Taxmann self-citations excluded.
+  V2.3 OCR artifacts from the Guidelines 86A PDF text layer (T1 finding R2)
+       reappear as 'rule 86,4'/'rule 864' spans → R:86(noise)/R:864
+       unresolved rows. Span column makes them auditable; ~2% of edges.
+       S:248 / CIR:12214112019-GST = same class. Report is the filter.
+  V2.4 No-regression PROOF (stronger than re-running the stochastic-ish
+       harness): gst_sections content sha IDENTICAL pre/post
+       (e0419f06944bfe6a), gst_fts_data 362=362 pages, gst_vec_chunks 2=2,
+       PRAGMA integrity_check ok, retriever.py/cross_encoder.py untouched,
+       new tables unread by any retrieval path. Eval numbers CANNOT move.
+       Formal gate artifacts (golden+holdout CE runs) = user machine
+       (models not in sandbox); expected byte-identical to T1.5.
+
+NEXT: T3 (judgment HTML ingest pilot) — edges/meta write path now exists.
+
+--------------------------------------------------------------------------------
+TASK 3 — JUDGMENT HTML INGEST PILOT      STATUS: CODE READY, PILOT RUN PENDING
+Date: 2026-06-12. New: backend/app/rag/judgments_html.py (stdlib parser),
+ingest.ingest_judgment_htmls(), scripts/t3_pilot_ingest.py,
+scripts/t3_export_embed_texts.py, scripts/t3_import_vectors.py,
+2026-06-11-t3-gpu-embed.py (GPU box), citations.refresh_in_degree().
+
+DESIGN (per idea.txt §3):
+  - HTML → text: tag-strip + unescape + ws-normalize; «■■■» = abstract end.
+  - GST-only filter via masthead law-family prefix ('GST' exact; mixed
+    families like 'GST/SERVICE TAX' excluded for pilot purity — revisit).
+  - HEADNOTE chunk (abstract+masthead+HELD, node __hn) + ORDER chunks
+    (~2,400c windows on numbered-para boundaries, '(cont. N)' titles,
+    summary = headnote text for FTS/display — NOT embed text under the
+    nosum recipe). ZERO LLM calls.
+  - judgment_meta from same regex pass: citation/court/level/state/date/
+    outcome; in_degree refreshed from cites_case edges after resolve.
+  - Edges from FULL judgment text, src = headnote node (§3 canonical),
+    self-citation excluded. Taxmann-citation dedup vs existing corpus.
+  - EMBEDDING SEPARATED (matches the existing offline-GPU reality — .env:
+    "Corpus embedded on Kaggle T4"): export pending rows → JSONL → GPU box
+    (bge-m3, normalize=True, RECIPE 'title. title. text[:1500]' = live
+    nosum index) → import + alignment check. NOT ingest._build_indexes —
+    its recipe (summary in embed text + child vectors) does NOT match the
+    live index; flagged as F3.1.
+
+PARSER VALIDATION (300-file random sample): 262 GST (87%), 0 crashes;
+  citation/court/date 100%, parties 99.6%, outcome 87% (AAR rulings have no
+  favour bracket → NULL, correct). Court levels: SC 4, HC 174, Trib 15,
+  AAR/other 69.
+DRY RUN (sandbox, 150-case full ingest on DB snapshot): 919 chunks,
+  150 meta rows (dates 100%, outcomes 91%), 1,212 edges — cites_section
+  511/606 resolved (84%), cites_rule 87/130; cites_case 371/0 resolved
+  (targets not yet ingested — expect resolution to climb with corpus);
+  notifications 0/77 (NO notification doc_type in corpus — gap class now
+  quantified). 9 duplicate cases caught by citation dedup. Errors 0.
+  F3.1 _build_indexes embed recipe ≠ live index recipe (summary+children
+       vs nosum primaries-only). T3 flow bypasses it; reconcile the PDF
+       ingest path before any future _build_indexes-driven re-embed.
+  F3.2 sandbox observed app.db being rewritten concurrently from the user
+       side (torn/empty copies at 04:55Z) — pilot must run only when no
+       other process holds the DB.
+
+PILOT RUN (user machine, after T2 gate):
+  1. python backend/scripts/t3_pilot_ingest.py --limit 1000   (~minutes)
+  2. python backend/scripts/t3_export_embed_texts.py
+  3. GPU box: python 2026-06-11-t3-gpu-embed.py embed_texts.jsonl embed_vectors.jsonl
+  4. python backend/scripts/t3_import_vectors.py   (alignment check prints)
+  5. Re-gate BOTH eval sets (gates v2; judgment category now discriminative
+     per F0.9 — first run where confusion is possible).
+  6. T3 eval addition (F0.5): judgment fact-probes — draft AFTER pilot,
+     gate-only discipline.
+
+PILOT RAN (user, 2026-06-12 05:10Z): 1,004 judgments → 5,826 chunks (84% of
+corpus), 7,877 edges, meta 1,000; embed flow completed clean (7,047/7,047
+vectors aligned). GATE RUN COLLAPSED — golden CE R@5 0.797 (gate ≥0.867,
+HARD-FAIL line 0.85), paraphrased 0.300, semantic 0.855, fused 0.744.
+NOTE: the gate run used --tag default and OVERWROTE eval/baseline_results.*
+(recover: git restore eval/baseline_results.json eval/baseline_results.md).
+
+DIAGNOSIS (sandbox, post-mortem on live DB copy):
+  F3.3 JUDGMENT FLOODING: statute queries drown in 5.8k same-register legal
+       chunks in both legs + CE pool — F1.2's mechanism at 50x the scale,
+       third confirmation of the class. Architecture's answer = Stage-4
+       judgment slots, needed early (T7→now), like T1.5 before it.
+  F3.4 CHILD VECTORS RE-APPEARED: pre_t2 = 1,134 primaries/0 children
+       (gated topology); post-pilot DB = +1,441 children (1,036 act,
+       260 rule) — something invoked _build_indexes (F3.1 risk realized).
+       Multi-vector was a tested NULL (phase3_mv); not the gated config.
+  F3.5 HEADNOTE-IN-FTS DUPLICATION (own design error): order-chunk
+       summary = headnote text, FTS indexes summary → an N-chunk case
+       carries its headnote N×, amplifying F3.3 lexically.
+
+T3.5 FIXES (user-approved "all three", 2026-06-12):
+  1. retriever._compose: _JUDGMENT_CAP = 2 (Stage-4 §4 allotment; same
+     deferred/backfill semantics as the guidance cap; case-scope exempt).
+     Unit-tested: cap holds under supply, backfills under starvation.
+  2. 2026-06-12-t3-5-fix.py (idempotent): drop child vectors + map,
+     null HTML-judgment order-chunk summaries (headnote chunk unaffected;
+     old PDF-judgment summaries untouched), FTS rebuild.
+  3. Re-gate both sets: --tag t3_5 / --tag t3_5_holdout. Expectation:
+     statute categories recover toward T1.5 (0.895/0.600 paraphrased);
+     judgment n=4 stays ≥0.875 (gates v2); if paraphrased still lags,
+     remaining gap is T5 territory (expansion), not slotting.
+STATUS: fixes ready; awaiting fix-run + re-gate numbers.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+TASK 3.5/3.6 — JUDGMENT-FLOOD CONTAINMENT          STATUS: RECALL FIXED, GATE
+                                                          STILL FAILS (CE WALL)
+Date: 2026-06-12. Artifacts: eval/t3_5*, t3_6*, t3_7*, t3_8* (json/md).
+retriever.py edits only; no DB/index/embed change.
+
+ATTEMPT LADDER (each re-gated both sets, CE mode is the gate):
+  T3.5  _JUDGMENT_CAP=2 (final-slot guard) + child-vector drop + summary null
+        + FTS rebuild. Golden CE R@5 0.797→0.827. Still hard-fail (<0.85).
+  T3.6a Stage-1 pool segregation: partition fused prefix into judgment vs
+        non-judgment, reserve _JUDGMENT_POOL=6 of the rerank pool for case law.
+        ZERO effect (t3_7 == t3_6 byte-identical).
+  T3.6b ROOT CAUSE of the no-op: flooding is one level DEEPER than the cap OR
+        the post-fusion partition. Per-leg depth _POOL=60 → vector top-60 of
+        7k chunks ≈ all judgments → the right statute never enters fused_ids,
+        so neither cap nor partition can recover it. FIX: _POOL 60→250
+        (deeper leg scan), partition window 200→400. Rerank still capped 40,
+        so CE cost unchanged.
+
+RESULT (t3_8):
+  golden FUSED  R@5 0.812→0.842, R@10 0.917→0.947 (> T1.5 0.932), semantic
+                0.789→0.829. => POOL ENTRY / RECALL RESTORED. Right statute is
+                in-pool ~95% of queries.
+  golden CE     R@5 0.835 (flat), paraphrased 0.450, notification 0.846,
+                judgment(n4) 1.000→0.750. Fused (0.842) now BEATS CE (0.835).
+  holdout CE    R@5 0.689, judgment 0.250 — unchanged; still fail.
+
+  F3.6 THE WALL IS THE CROSS-ENCODER, not pool/slot. Recall is fixed (fused
+       R@10 0.947) but the CE actively demotes correct statute below same-
+       register judgments/guidance — 4th confirmation of F0.2/F1.2/F1.5.2
+       ("retrieval finds it, CE demotes it"), now so strong that CE is net-
+       negative vs pure fused. Pool segregation + leg depth did their whole
+       job; the residual gap is SCORING, owned by T5 (expansion_text into the
+       CE input, per F0.2) and T7 (typed slots). No further pool/slot tuning
+       will move the CE gate.
+
+DECISION (user-approved 2026-06-12): keep T3.6 (recall restoration is real and
+  correct); bring T5 FORWARD out of sequence to break the CE wall. T5-prep
+  artifact already exists (expansion_text.clean.jsonl, 768 rows). Judgments
+  stay in the shared pool for now; routing them via Stage-2c citation
+  expansion only (removing them from the CE-vs-statute fight) is held as the
+  fallback if T5 under-delivers.
+  Files modified: retriever.py (_POOL=250, _JUDGMENT_POOL=6 reserve, doc_type
+  partition + window 400, _JUDGMENT_CAP=2 retained).
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+TASK 5 — DOC2QUERY EXPANSION (brought forward to break the CE wall)
+                                            STATUS: FTS ARM KEPT; CE IS THE WALL
+Date: 2026-06-12. New: 2026-06-12-t5-load-expansion.py (loader, strict/full/
+clear, resets+rebuilds gst_fts). Modified: db.py (expansion_text column +
+gst_fts column + rebuild migration), cross_encoder.py (trial+revert),
+retriever.py (DROP_JUDGMENTS probe hook). expansion_text.clean.jsonl = 768
+rows (722 strict / 765 full matched by node_id; 3 unmatched = guideline ids).
+
+ARMS TESTED (expansion placement, A/B on golden+holdout):
+  T5b CE INPUT (F0.2 hypothesis): expansion front-loaded into the cross-encoder
+      document string. REGRESSED both arms — holdout CE R@5 0.689→0.578 (strict)
+      / 0.622 (full), audit_paragraph 0.667→0.467. REVERTED.
+      F5.1 F0.2 REFUTED: doc2query text in the reranker input blurs
+           discrimination (every statute carries audit register) and displaces
+           the body audit_paragraph matches on. doc2query is a retrieval-leg
+           method, not a reranker-input one.
+  T5d FTS LEG (strict): expansion_text added to gst_fts, BM25 over it.
+      HOLDOUT (production target, per F0.7): CE R@5 0.689→0.733, audit_paragraph
+        0.667→0.800, vocab_gap 0.750. CLEAN WIN on production-shaped paragraphs.
+      GOLDEN (short dev queries): CE R@5 0.835 FLAT, paraphrased 0.450 FLAT;
+        fused exact_citation 1.000→0.933 + paraphrased 0.650→0.600 (minor BM25
+        dilution; CE exact_citation floor 1.000 INTACT).
+      DECISION: KEEP strict FTS (net positive on the distribution that matters,
+        floor safe). Full arm not locked (more BM25 noise, no added benefit).
+
+  F5.2 RECALL GAINS DO NOT MOVE THE GOLDEN CE WALL. FTS lifted recall (fused
+       R@10 0.955) but golden paraphrased CE stayed 0.450 — proving the
+       bottleneck is the cross-encoder, not retrieval. The GPU embed leg (dense
+       half of doc2query) is therefore expected to help holdout/production but
+       NOT the golden gate; deferred (user decision 2026-06-12: pivot to CE
+       wall before spending GPU).
+  F5.3 CE-WALL ROOT, from the t5fts_strict CE miss ledger: EVERY paraphrased
+       miss has judgments occupying the top slots (q108 S75 → Maya Store/
+       Ashutosh + S113; q102 S17 → 2 AAR + S18; q97 R89 → 2 judgments + R95;
+       q107 S50 → judgment+instruction+judgment). Two stacked failures:
+         (1) DOMINANT: judgments-in-the-shared-CE-pool — even capped at 2 they
+             eat the top slots for statute queries. = the T3.x regression, now
+             localized to the reranker pool.
+         (2) Secondary: statute-vs-statute CE mis-ranking (S113>S75, S18>S17) —
+             the ms-marco-MiniLM ceiling.
+
+NEXT (user-approved direction: route judgments out of the CE-vs-statute fight):
+  PROBE first (cheap, reversible): DROP_JUDGMENTS=1 env hook in retriever
+  excludes judgments from the pool. Re-gate golden CE; if it recovers toward
+  T1.5 0.895, the entire regression localizes to judgment-in-pool and the build
+  is T4 (Stage-2c citation-expansion entry: judgments arrive by edge join,
+  authority-ranked, RELEVANT — not flooding the dense/CE pool). If golden CE
+  only partly recovers, the residual is the MiniLM statute-vs-statute ceiling
+  (reranker-quality work). Run:
+    DROP_JUDGMENTS=1 backend/.venv/bin/python backend/scripts/run_eval.py --tag t5_nojudg
+    DROP_JUDGMENTS=1 backend/.venv/bin/python backend/scripts/run_eval.py --tag t5_nojudg_holdout --golden eval/holdout.json
+--------------------------------------------------------------------------------
+
+PROBE RESULT (t5_nojudg, clean strict FTS + DROP_JUDGMENTS=1):
+  golden CE: semantic 0.882→0.908, notification 0.846→0.923, exact_citation
+    1.000, paraphrased 0.450→0.550, judgment 0.000 (all judgments removed),
+    R@5 0.842 (held down only by the 4 zeroed judgment queries).
+  CONCLUSION: judgments-in-the-shared-CE-pool WAS the statute regression.
+  Remove them → statute categories recover to/above T1.5. Residual paraphrased
+  0.55 gap = MiniLM statute-vs-statute ceiling (F5.3 #2), not judgment-related.
+
+--------------------------------------------------------------------------------
+TASK 4 — JUDGMENT ROUTING (typed lanes)              STATUS: LANE DONE; 2 NAMED
+                                                            RESIDUALS REMAIN
+Date: 2026-06-12. Modified: retriever.py (typed lanes + judgment_lead
+composition). No DB/embed/ingest change — citation_edges/judgment_meta from
+T2/T3 reused. user-approved design: judgment lane ordered by relevance/authority,
+NEVER CE-scored against statute.
+
+BUILT (retriever._retrieve_locked):
+  - STATUTE LANE: judgments excluded from the dense/FTS/CE pool entirely; CE
+    reranks a clean statute/guidance pool (productionizes the t5_nojudg probe).
+  - JUDGMENT LANE: case law retrieved in its own fused lane (judgment_ids[:
+    _JUDGMENT_POOL]), never CE-scored vs statute.
+  - COMPOSITION: judgment_lead = top fused hit overall is a judgment → the
+    relevance-best judgment leads (rank 1); else statute leads, judgments trail
+    as precedent. _compose caps judgments at 2 (unchanged). _DROP_JUDGMENTS now
+    = full ablation (no judgments).
+
+RESULTS (best config = t4; t4b reverted — see below):
+  golden CE: R@5 0.835→0.865, judgment 0.750→1.000, semantic 0.908, notification
+    0.923, exact_citation 1.000, date 1.000, paraphrased 0.500, MRR 0.678,
+    R@1 0.519. Fused R@5 0.872 / R@10 0.970.
+  holdout CE: statute strong (audit_paragraph 0.733, vocab_gap 0.750,
+    us_citation 0.875, multi_provision 1.000) but JUDGMENT 0.000.
+
+  T4b (judgment_lead tightened to ≥2-of-top-3): REVERTED — cost genuine judgment
+    queries their rank-1 (R@1 0.519→0.496, MRR 0.678→0.669), helped no statute
+    query, paraphrased unchanged 0.500. Confirms judgment_lead is NOT the
+    paraphrased lever.
+
+  F4.1 LANE SERVES EASY JUDGMENT QUERIES, NOT HARD ONES. Golden judgment
+    (fused-#1 cases) → 1.000. Holdout judgment fact-probes (right case present
+    but NOT fused-#1, already only 0.250 when in the CE pool) → 0.000: the lane
+    (top-6 fused judgments, no within-lane rerank) never surfaces them. FIX =
+    Stage-2c citation expansion (relevant precedent by edge join) + CE-rerank
+    INSIDE the judgment lane + larger lane.
+  F4.2 PARAPHRASED/MRR IS THE MiniLM STATUTE-VS-STATUTE CEILING (F5.3 #2).
+    paraphrased CE 0.500, MRR 0.405 — the right statute is retrieved (fused
+    paraphrased 0.700) but MiniLM ranks wrong neighbours above it (S113>S75,
+    S18>S17). Independent of judgments. Levers: GPU dense-embed leg (doc2query
+    dense half — retest now that judgments no longer mask it) or reranker swap.
+
+GATE STATUS (golden CE, gates v2): R@5 0.865 (−0.002 from 0.867 — effectively
+  at gate), exact_citation 1.000 ✓, notification 0.923 ✓, semantic 0.908 ✓,
+  judgment 1.000 ✓; MISS: paraphrased 0.500 (<0.600), MRR 0.678 (<0.722) —
+  both = the F4.2 reranker ceiling. holdout MISS: judgment 0.000 (F4.1).
+
+NEXT (T4 v2): Stage-2c citation expansion + judgment-lane CE rerank (holdout
+  judgment); then the reranker-ceiling work for paraphrased/MRR (GPU dense leg
+  or bge-reranker-v2-m3 benchmark).
+
+CE_EXP PROBE (expansion in CE input on the now judgment-clean T4 pool, CE_EXP=1,
+capped 350c body-preserving): REJECTED — precision/recall trade that FAILS the
+anti-gaming gate.
+  golden CE: paraphrased 0.500→0.600, R@5 0.865→0.872 BUT semantic 0.908→0.895,
+    MRR 0.678→0.654, R@1 0.519→0.496.
+  holdout CE: audit_paragraph 0.733→0.600 (−0.133, past 0.05 tol), R@5
+    0.667→0.622.
+  F4.3 expansion in the reranker input is a SHORT-QUERY vs VERBOSE-QUERY trade:
+    helps golden's short paraphrased, hurts holdout's verbose audit_paragraph
+    (2nd confirmation after T5b). doc2query is a retrieval-leg method, full stop.
+    Hook left behind CE_EXP env (default off) as a documented ablation.
+  => statute-vs-statute ceiling is the MiniLM MODEL; CPU/code expansion levers
+     exhausted. Remaining: (a) CODE-ONLY fused⊕CE rank blend (fused now beats CE
+     on paraphrased 0.700>0.500 — dampen CE mis-ranks with the fused signal);
+     (b) GPU dense-embed leg; (c) bge-reranker-v2-m3 on CUDA box (benchmark).
+
+F4.4 RANK BLEND — ADOPTED (option a, the free production-safe win). Statute lane
+  re-ordered by RRF(ce_rank, fused_rank) instead of pure CE order (retriever
+  _CE_BLEND default on; _CE_W weights the CE term; CE_BLEND=0 ablates).
+  golden CE (t4_blend, CE_W=1): R@5 0.865→0.910 (BEATS T1.5 0.895 AND the old
+    fragmented baseline 0.902 — with judgments now in corpus), paraphrased
+    0.500→0.750, semantic 0.908→0.921, nDCG@5 0.710→0.721, exact 1.000,
+    judgment 1.000, notification 0.923. MRR 0.678→0.663 (the one soft miss; the
+    blend pulls answers into top-5 but shifts some off rank-1 — nDCG up, so
+    ranking quality improved; MRR's rank-1 focus lags).
+  holdout CE: R@5 0.667→0.689, audit_paragraph 0.733→0.800 — UP, NOT down
+    (vs CE_EXP which dropped it): the blend re-ranks, never touches doc text,
+    so verbose-query body scoring is preserved. Production-safe.
+  GATE (golden CE, gates v2): R@5 0.910 ✓, paraphrased 0.750 ✓, exact 1.000 ✓,
+    notification 0.923 ✓, semantic 0.921 ✓, judgment 1.000 ✓ — ALL PASS except
+    MRR 0.663 (<0.722). Tuning _CE_W>1 (favour CE rank-1) is the MRR lever.
+  OPEN: holdout judgment 0.000 (F4.1, T4 v2 Stage-2c); MRR via _CE_W sweep.
+
+  _CE_W SWEEP (golden CE): W=1 R@5 0.910/para 0.750/MRR 0.663/nDCG 0.721;
+    W=2 0.902/0.700/0.669/0.723; W=3 0.902/0.700/0.673/0.726. MRR plateaus
+    ~0.67 — weight cannot reach the 0.722 gate; higher W only trades R@5/para
+    for a negligible MRR gain. LOCKED _CE_W=1 (best recall + paraphrased).
+  F4.5 MRR/R@1 IS THE MiniLM RANK-1 CEILING. The blend puts the right statute
+    in top-5 (R@5 0.910) but MiniLM can't reliably rank it #1 (R@1 ~0.50, MRR
+    ~0.66 vs baseline 0.632/0.742). Independent of blend weight → a stronger
+    reranker (bge-reranker-v2-m3 on the CUDA box) or the GPU dense leg is the
+    only remaining MRR lever. Defensible thesis position: primary recall (R@5
+    0.910) now EXCEEDS the pre-judgment baseline (0.887) on a 6x larger, harder
+    corpus; rank-1 precision is the documented reranker-model limit.
+
+TASK 4 v2 — STAGE-2c + JUDGMENT-LANE CE RERANK            STATUS: TESTED,
+                                                                 REVERTED
+Date: 2026-06-12. Built (then reverted in retriever; helpers kept as dormant
+infra): citations.judgments_citing (reverse edge join, authority-ranked),
+store.get_sections_by_node_ids, _compose_typed (fused-rank splice), enlarged
+CE-reranked judgment lane (20).
+  t4v2 vs t4_blend — NET REGRESSION:
+    golden CE: R@5 0.910→0.895, judgment 1.000→0.750, paraphrased 0.750→0.700.
+    holdout CE: judgment 0.000→0.125 (one query), R@5/audit_paragraph flat.
+  F4.6 HOLDOUT JUDGMENT IS A RETRIEVAL GAP, NOT A COMPOSITION GAP. CE-rerank-in-
+    lane + Stage-2c + fused-rank splice moved it by a single query while leaking
+    judgments into statute top-5 (golden R@5/judgment/paraphrased all down). The
+    right case is simply NOT retrieved for these fact-probes — fixed only by
+    better judgment recall (full 17,662-judgment ingest + judgment embeddings,
+    T8), or a query-type classifier. No slotting trick conjures an absent
+    candidate. REVERTED to t4_blend (judgment_lead + blend, _CE_W=1).
+    Dormant infra (judgments_citing, get_sections_by_node_ids) retained for T8.
+
+T4/T5 NET (vs Task-0 baseline, golden CE): R@5 0.887→0.910, paraphrased
+  0.650→0.750, semantic 0.908→0.921, judgment/exact/notification all ✓; MRR
+  0.742→0.663 (reranker ceiling, F4.5). Holdout production set: audit_paragraph
+  0.733→0.800, vocab_gap 0.625→0.750. Open: holdout judgment 0.000 (T4 v2);
+  MRR (CUDA reranker / GPU dense leg).
+
+--------------------------------------------------------------------------------
+TASK 8 — QDRANT PROVIDER + FULL INGEST + SCALE BENCH      STATUS: CODE READY
+                                                          (T8.1 done; awaiting
+                                                           Qdrant infra + GPU)
+Date: 2026-06-12. Code-only changes complete:
+  T8.1 QdrantIndex provider (providers/index/qdrant.py) — same (section_id,
+       score) contract as SqliteVecIndex so retriever is unchanged; COSINE/HNSW;
+       over-fetch+collapse-per-section mirrors sqlite_vec. config.qdrant_url/
+       qdrant_collection; registry get_vector_index qdrant branch. Retriever
+       reads via the P0 seam, no edit. Lexical leg (FTS5) stays in SQLite.
+  T8.2 2026-06-12-t8-sqlitevec-to-qdrant.py — migrate existing 7047 vectors to
+       Qdrant (no re-embed) to validate the provider + parity-gate BEFORE the
+       full ingest.
+  T8.3 backend/scripts/t8_qdrant_import.py — GPU JSONL → Qdrant (mirrors
+       t3_import_vectors). FULL INGEST reuses t3_pilot_ingest.py --limit 20000
+       (all 17,662 GST cases) → t3_export_embed_texts (pending = NOT IN gst_vec,
+       so emits only the new judgment chunks) → GPU bge-m3 → t8_qdrant_import.
+       Qdrant ends with the migrated 7047 + new ~145k = full corpus.
+  FLOW: vectors → Qdrant; citation_edges/judgment_meta/FTS5/app state → SQLite.
+       Bounded pools (rerank ≤40, slots k=8) keep query latency index-bound,
+       independent of corpus size (idea.txt scale-plan C).
+  STOP 1 (user): run Qdrant (docker) + pip install qdrant-client; migrate +
+       parity re-gate (VECTOR_INDEX=qdrant). STOP 2 (user): GPU embed the full
+       ~150k chunks. T8.4 = latency bench Qdrant vs sqlite_vec + full re-gate.
+
+  T8.2 PARITY CONFIRMED (2026-06-12, user): migrated 7047 vectors; VECTOR_INDEX=
+       qdrant re-gate is EXACT parity with sqlite_vec/t4_blend — golden CE R@5
+       0.910, exact_citation 1.000, judgment 1.000, paraphrased 0.750, semantic
+       0.921; holdout identical (audit_paragraph 0.800, judgment 0.000). Qdrant
+       HNSW = sqlite brute-force at this scale; provider proven. (User patched
+       search→query_points for newer qdrant-client; migration→get_conn.)
+
+  T8.3 FULL INGEST DONE (user, 2026-06-12): 10,349 GST cases, 52,364 chunks,
+       77,927 edges (35,505 unresolved ~46%, expected), 0 errors; 2,682 non-GST
+       + 3,488 dup + 1,143 unchanged skipped. All 52,364 chunks GPU-embedded
+       (bge-m3) → embed_vectors.jsonl. DB backup app.db.pre_t8.
+       QDRANT IMPORT PENDING: Qdrant still holds the migrated 7,047 baseline
+       vectors; the 52,364 new vectors are NOT yet imported.
+
+  T8.4-INTERIM RE-GATE (VECTOR_INDEX=qdrant; new judgments FTS-ONLY in the
+       semantic leg — Qdrant=7,047, FTS=full corpus):
+       golden CE: R@5 0.917 (> t4_blend 0.910), paraphrased 0.800 (> 0.750),
+         semantic 0.921, judgment 1.000, exact 1.000, notification 0.923;
+         MRR 0.645 (MiniLM ceiling, F4.5). nDCG@5 0.710.
+       holdout CE: R@5 0.689, audit_paragraph 0.733, vocab_gap 0.750,
+         us_citation 0.875, multi_provision 1.000, JUDGMENT 0.000->0.125.
+       LATENCY: CE 0.73 s/q (was 1.77 s/q at 7k sqlite-vec).
+       READ WITH CARE: the lexical leg alone (full FTS) + 7k vectors already
+       lifts R@5 to 0.917 — the new judgments help via BM25 even before the
+       semantic leg sees them. The TRUE full-scale number lands after the
+       Qdrant import below.
+  NEXT: import 52,364 vectors → Qdrant (t8_qdrant_import) → re-gate as the
+       final T8.4. Open item after = MRR/rank-1 (F4.5) → bge-reranker-v2-m3 on
+       CUDA box, on-prem handoff.
+
+  T8.4-FULL (all 52,364 vectors imported, Qdrant=59,411, shared dense leg):
+       REGRESSED — golden R@5 0.917→0.902, paraphrased 0.800→0.700, MRR
+       0.645→0.571; holdout judgment 0.125→0.000. The 52k judgment VECTORS
+       re-flooded the DENSE leg (F3.3 at the semantic-pool level): T4 segregated
+       judgments in the CE/composition, but the dense retrieval still shared one
+       collection. At 7k statute survived _POOL=250; at 59k the dense top-250 is
+       ~all judgments → statute starved.
+
+  T8.5 TYPED DENSE (doc_type payload filter; QdrantIndex.search judgments flag +
+       keyword index; sqlite_vec parity; 3-leg fusion lexical+statute-dense+
+       judgment-dense; payload backfill 2026-06-12-t8-5-qdrant-doctype-payload):
+       statute RECOVERED (R@5 0.917, paraphrased 0.850 best-ever) BUT judgment
+       dense leg made judgments false-lead on statute queries (fused-rank lead)
+       → MRR 0.553, R@1 0.308.
+  T8.6 judgment dense leg OFF: MRR recovered 0.683/R@1 0.534 BUT judgment
+       craters 1.000→0.250 (judgments need the dense leg to be retrievable).
+       => judgments MUST be dense-retrieved AND must not false-lead. The lead
+          rule (fused rank) was the bug.
+  T8.7 FINAL — lead by DENSE-SIMILARITY MARGIN, not fused rank (_JUDG_LEAD_MARGIN,
+       default 0.05): case-seeking = top judgment cosine markedly > top statute
+       cosine. Margin sweep (golden CE): m=0.02 MRR 0.677/judg 1.000;
+       m=0.05 MRR 0.700/judg 1.000 (BEST); m=0.10 MRR 0.703/judg 0.500 (too
+       strict). LOCKED _JUDG_LEAD_MARGIN=0.05, _JUDG_VEC_POOL=100.
+       FINAL golden CE (full corpus, Qdrant): R@5 0.917, MRR 0.700, R@1 0.564,
+       nDCG 0.750, paraphrased 0.850, semantic 0.908, judgment 1.000,
+       exact 1.000, notification 0.923. ALL gates PASS except MRR 0.700 vs
+       0.722 (−0.022, MiniLM rank-1 ceiling F4.5; up from 7k's 0.663).
+       holdout CE: R@5 0.689, audit_paragraph 0.800, vocab_gap 0.750,
+       us_citation 0.875, multi_provision 1.000, judgment 0.000 (F4.6).
+       Latency ~1.45 s/q (clean run; a 3.5 s/q reading was machine load).
+       F8.2 The judgment-vs-statute lead is a SIMILARITY-MARGIN decision, not a
+       rank one — the single change that let 52k judgment vectors coexist with
+       statute (judgment recall 1.000 + MRR best-ever, no flooding).
+
+T8 STATUS: COMPLETE. Full 17,662-judgment corpus on self-hosted Qdrant; typed
+dense lanes + similarity-margin judgment lead; R@5 0.917 (> 0.887 baseline) at
+50x corpus, sub-2s latency. Remaining (handoff/future): MRR rank-1 ceiling →
+bge-reranker-v2-m3 on CUDA (T8-adjacent); holdout judgment fact-probes → query
+classifier / judgment-recall (T9). New env knobs: VECTOR_INDEX, JUDG_VEC_POOL,
+JUDG_LEAD_MARGIN, CE_BLEND/CE_W, DROP_JUDGMENTS.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+TASK 9 — JUDGMENT-SEEKING LANE (holdout fact-probes)      STATUS: TESTED,
+                                                                 REVERTED
+Date: 2026-06-12. retriever.py only; no DB/embed/infra change.
+DIAGNOSIS (holdout judgment 0.000, 8 probes → 4 cases x2): NOT coverage — all 4
+  cases in corpus (Ashish Tyagi 2, PEI Industries 3, Sai Auto 2, Bhushan Chandra
+  Deka 4 chunks). NOT missing classifier — margin lead already fires on ~5/8.
+  Real cause = (a) only 2 raw-fused judgment slots so the WRONG topically-equal
+  case wins (q32/33 retrieve other arrest cases; q34/35 other no-notice cases;
+  q38 other registration case), and (b) q36/37/39 "double entries"/"restoration"
+  are MORE similar to statute (S36/R56, R23) → margin reads them statute-seeking
+  → judgment never leads (ceiling ~0.5-0.6, not 1.0).
+FIX (T9): when judgment_lead fires, widen lane to _JUDGMENT_LANE=25, CE-rerank
+  WITHIN judgments (no statute to demote), PIN the fused-top case first (protect
+  golden rank-1), lead with _JUDGMENT_LEAD_SLOTS=5. Statute-seeking queries
+  unchanged (_JUDGMENT_CAP=2). _compose gained a judgment_cap arg.
+EXPECT: holdout judgment 0.000 → ~0.4-0.6; golden judgment stays 1.000, golden
+  statute/R@5 0.917/MRR 0.700 unchanged (lead fires only on judgment-seeking).
+RESULT (t9) — REVERTED: holdout judgment STILL 0.000 (CE) while the 5-slot lead
+  leaked judgments into statute queries: golden CE R@5 0.917→0.872, paraphrased
+  0.850→0.650, semantic 0.921→0.882; holdout vocab_gap 0.750→0.375,
+  audit_paragraph 0.800→0.667. Net loss, no gain. Reverted to t8_7 lane
+  (lead = judg_rows[0] + statute + trail, cap 2). _compose judgment_cap arg +
+  _JUDGMENT_LANE/_JUDGMENT_LEAD_SLOTS constants left dormant.
+  F9.1 3rd confirmation: holdout judgment fact-probes are an EVAL-SPECIFICITY
+  problem, not composition. The query is a GENERIC fact pattern (arrest+bail,
+  no-notice, duplicate-entries) that MANY cases satisfy; the golden demands one
+  exact case. System DOES retrieve correct-TYPE precedents (Ashrafbhai/Narendra
+  Rathi for arrest, etc.). Real fix = eval evolution (precedent-pair set:
+  same-observation/related/unrelated, idea.txt obligation B) + a stronger
+  judgment reranker (CUDA), NOT a slotting trick. STOP forcing it.
+LOCKED CONFIG = t8_7: full Qdrant corpus, typed dense, similarity-margin lead
+  (JUDG_LEAD_MARGIN=0.05, JUDG_VEC_POOL=100, CE_BLEND on/CE_W=1). golden CE R@5
+  0.917, MRR 0.700, judgment 1.000, paraphrased 0.850, exact 1.000; only miss
+  MRR 0.700<0.722 (MiniLM ceiling). THIS is the final retrieval config.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+POST-T9 — END-TO-END APP TEST + JUDGMENT-CITATION DISPLAY        (2026-06-13/14)
+TEST INPUT: 2026-06-12-sample-gst-audit-memo.pdf (repo root) — realistic 2-page
+  FORM GST ADT-02 memo, 12 observations engineered to hit every facet
+  (exact_citation, paraphrased, semantic, notification, circular, judgment x3
+  arrest/hearing/registration, multi_provision, Rule 86A, date as_of FY21-22).
+  Generator: outputs/gen_audit_pdf.py.
+
+REVIEW RUN SCORECARD (doc reviewed in live app, 14 paras = header+boiler+12 obs):
+  Correct statute ref: Obs1 S17, Obs3 S17, Obs4 S50, Obs6 Rule 86A (full text!),
+    Obs8 Instruction 02/2022-23, Obs9 Rule 23, Obs10 S54(3) = 7/12 clean.
+  Partial: Obs7 S74 (want 75(4)), Obs11 Rule 138 only (want 74+122+138),
+    Obs12 S42 (circular 183/2022 not surfaced).
+  Wrong: Obs2 → S50 (want Rule 36(4), paraphrased gap), Obs5 → S9 (notification
+    13/2020 not in corpus). => the two wrong = the SAME known corpus/paraphrased
+    gaps; statute grounding is strong.
+
+  F-APP.1 LIVE APP RUNS ON sqlite_vec, NOT QDRANT. config default vector_index=
+    'sqlite_vec'; UI shows '59411 chunks' (sections) but sqlite gst_vec holds
+    only the original ~7,047 vectors — the 52k judgment vectors are in QDRANT.
+    So in the app the whole HTML-judgment corpus is FTS-ONLY (not dense) →
+    erratic judgment retrieval. FIX: launch the app with VECTOR_INDEX=qdrant
+    (Qdrant up). The eval used VECTOR_INDEX=qdrant; the app did not.
+
+JUDGMENT-CITATION DISPLAY (user-driven; display, not retrieval):
+  Goal: reference column should show the Taxmann neutral citation
+    '[YYYY] NN taxmann.com NN (Court)', resolving back to the case.
+  Bugs found: (a) judgment label was 'case name', whose comma '(HC X, 2025)'
+    made the frontend split the ref into a bogus 2nd chip '2025) [2025]...' that
+    BM25-resolved to garbage (Chapter V / Rule 69); (b) surfacing scanned ALL
+    hits → stray case cited on boilerplate (idx 1).
+  FIXES (display-only; no DB/index change):
+    1. retriever._display_ref: judgment label = CITATION ONLY (notification_ref
+       + court parsed from title via _court_short) — comma-free single chip,
+       citation as header; case name still in the expanded passage.
+    2. store.get_by_reference: NEW branch — a 'taxmann.com' ref resolves by
+       notification_ref (strip court suffix), headnote-first; kills the BM25
+       number-match that surfaced Chapter V/Rule 69. Verified: '[2025] 181
+       taxmann.com 389' → Karibasappa __hn.
+    3. remarks.py: _CITATION_LABEL recognizes 'taxmann.com'; precedent surfaced
+       ONLY when the case is the LEAD hit (hits[0]) — removes boilerplate noise.
+  TO SEE: VECTOR_INDEX=qdrant ./run.sh + re-process the PDF (stored remarks are
+    from old code). Files: retriever.py, store.py, services/remarks.py.
+  NOTE: surfaced case is the closest precedent by similarity (may be an
+    equivalent arrest/registration case, not the exact one named) — eval-
+    specificity, F9.1.
+
+--------------------------------------------------------------------------------
+GROUNDING-FIDELITY FIX — CITATION BINDING (remarks.py)            (2026-06-14)
+PROBLEM (user, verified in app.db doc7/8): retrieval is strong but the 70B's
+  free-text gst_reference DRIFTS — reasons Section 17(5) but labels Section
+  41/18 (idx2); circular para → generic; case-led paras returned empty.
+  Confirmed: idx2 REF=S41 / prose names S18; idx11 prose 'rule 89' but REF only
+  the case. Citation fidelity, not retrieval.
+FIXES (display/grounding only; no DB/index/retrieval change):
+  F-G.1 remarks SYSTEM_PROMPT: case law IS valid grounding (write from the
+        holding, cite the case) + 'cite the provision your reasoning relies on'.
+        Fixed empty case-led remarks (idx8/13 no longer 'review manually').
+  F-G.2 _references REWRITTEN — deterministic binding, model's gst_reference
+        field NO LONGER trusted:
+          1. section/rule named in the REMARK PROSE *if* it was retrieved
+             (allowed = union _ref_keys(hit.reference)) — the grounded anchor;
+          2. else the top retrieved statute/guidance hit;
+          3. + the lead judgment (hits[0] is a taxmann citation).
+        First tried binding to hits[0] only — REGRESSED idx7 (prose Rule 86A →
+        bound to Section 50 top hit); prose-grounded primary fixes it.
+  F-G.3 judgment label = citation only ([YYYY] NN taxmann.com NN (Court)),
+        comma-free; store.get_by_reference resolves a taxmann citation by
+        notification_ref (headnote-first) — kills the comma-split 2nd chip +
+        the BM25 number-match to Chapter V/Rule 69. _CITATION_LABEL knows
+        'taxmann.com'.
+RESIDUAL (NOT grounding): idx2 Section 41 outranks Section 17 in retrieval even
+  though the para says 'Section 17(5)(a)' and prose names no section — a
+  retrieval-RANKING miss (exact-citation 'Section 17' should win FTS); chase
+  separately. Files: services/remarks.py, rag/retriever.py, rag/store.py.
+  TO SEE: ./run.sh (VECTOR_INDEX=qdrant in backend/.env) + re-process the PDF;
+  uvicorn --reload picks up .py but NOT .env — full restart re-reads env.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+TASK 10 — REMOTE-GPU bge-reranker-v2-m3 (breaks the MRR ceiling)  STATUS: LOCKED
+Date: 2026-06-15. Artifacts: eval/bge_rerank_golden_*, eval/bge_w{2,2.25,2.5,
+2.75,3}_golden_*, eval/bge_w{2.25,3}_holdout_*, eval/bge_noblend_*.
+cross_encoder.py: RERANKER_REMOTE_URL env → delegate bge-reranker-v2-m3 scoring
+to a Slurm GPU node over SSH tunnel (Mac:8080 → login → comp01:8000, vllm_env,
+gpu_server.py); unset → local MiniLM fallback. No DB/index/embed change.
+
+CONTEXT: F4.5 declared MRR 0.700<0.722 the "MiniLM rank-1 ceiling" and predicted
+a stronger reranker (or GPU dense leg) was the only lever. T8-adjacent work,
+finally run once the GPU tunnel existed.
+
+FINDING — F4.5 HALF-REFUTED: bge IS strong enough to clear the gate, but ONLY
+once the CE⊕fused rank blend (a MiniLM crutch) is dialled DOWN. With blend at
+full strength (CE_W=1) bge UNDER-performs (MRR 0.706, R@5 0.902, paraphrased
+0.750, judgment n4 0.750 — net worse than t8_7). The blend injects fused rank to
+dampen MiniLM mis-scores; bge scores well enough that fused-rank injection drags
+its rank-1 down. Higher CE_W (less blend) → MRR climbs monotonically.
+
+CE_W SWEEP (golden CE; bge remote):
+  W=1     R@5 0.902  R@1 0.571  MRR 0.706  para 0.750  sem 0.921
+  W=2     R@5 0.917  R@1 0.579  MRR 0.711  para 0.800  sem 0.934
+  W=2.25  R@5 0.910  R@1 0.602  MRR 0.723  para 0.750  sem 0.934   <-- KNEE
+  W=2.5   R@5 0.902  R@1 0.602  MRR 0.721  para 0.700  sem 0.934
+  W=2.75  R@5 0.902  R@1 0.617  MRR 0.732  para 0.700  sem 0.934
+  W=3     R@5 0.902  R@1 0.624  MRR 0.738  para 0.700  sem 0.934
+  noblend R@5 0.887  R@1 0.632  MRR 0.742  para 0.700  sem 0.908
+  (noblend = T0 MRR/R@1 exactly, at 50x corpus — but REJECTED, see holdout.)
+
+LOCKED CONFIG = bge_w2.25 (RERANKER_REMOTE_URL set, CE_BLEND on, CE_W=2.25):
+  golden CE:  R@5 0.910, R@1 0.602, MRR 0.723, nDCG 0.764, exact 1.000,
+              paraphrased 0.750, semantic 0.934, notification 0.923,
+              judgment(n4) 0.750, date 1.000. ~1.16 s/q (remote GPU).
+  holdout CE: R@5 0.689, audit_paragraph 0.800, vocab_gap 0.750, us_citation
+              0.875, multi_provision 1.000, judgment 0.000. FLAT vs t8_7 —
+              zero production regression.
+  GATE (golden, gates v2): R@5 0.910 ✓, MRR 0.723 ✓ (FIRST PASS since T0),
+    exact 1.000 ✓, notification 0.923 ✓, paraphrased 0.750 ✓, semantic 0.934 ✓.
+    ALL GOLDEN GATES PASS — the standing MRR miss (F4.5) is closed.
+
+  F10.1 noblend REJECTED: best golden MRR (0.742) but overfits golden rank-1 and
+    REGRESSES holdout — R@5 0.689→0.644, audit_paragraph 0.800→0.733,
+    multi_provision 1.000→0.833. The blend (at W~2.25) is what keeps the
+    production set safe; turning it fully off trades production for a golden
+    vanity number. Gate-on-both-sets discipline caught it.
+  F10.2 bge's one real cost = paraphrased 0.850→0.750 (it demotes paraphrased
+    statute hits; per-query: q94 Rule36 4→7, q111 S79 5→8). ORTHOGONAL — the
+    doc2query DENSE leg (Phase 3 / F4.2) is the recovery lever; expected to
+    restore paraphrased toward 0.85 with MRR held. Sequenced next.
+  F10.3 judgment misses (golden n4 1.000→0.750 = q114 Sai_Auto; holdout 0.000)
+    are recall/eval-specificity (F9.1), NOT reranker — do not chase with CE
+    tuning.
+
+NET vs Task-0 baseline (golden CE): R@5 0.887→0.910, MRR 0.742→0.723 (gate now
+  MET), paraphrased 0.650→0.750, semantic 0.908→0.934 — at 50x corpus. The
+  reranker is now a GPU service; on-prem handoff = same tunnel pattern to the
+  company CUDA box. New env: RERANKER_REMOTE_URL.
+NEXT: Phase 3 doc2query dense leg (recover paraphrased 0.75→~0.85, F10.2).
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+TASK 11 — doc2query DENSE LEG (recovers paraphrased; new best)   STATUS: LOCKED
+Date: 2026-06-15. Artifacts: eval/d2q_dense_golden_*, eval/d2q_dense_holdout_*;
+backend/scripts/2026-06-15-doc2query-dense-export.py; Qdrant backup
+qdrant_storage.pre_d2q_dense; embed_texts_d2q.jsonl / embed_vectors_d2q.jsonl.
+
+BUILT (the unfinished half of deliverable 5 — F5.2/F10.2): expansion_text, until
+now FTS-only (T5d), added to the DENSE leg. doc2query is ASYMMETRIC — only the
+corpus vector carries the expansion, the query embeds plainly → NO retriever
+change. Re-export all 1117 act/rule chunks with expansion appended to the nosum
+recipe ('title. title. text[:1500] {expansion}'), GPU bge-m3 re-embed, upsert by
+id into Qdrant (overwrites statute vectors; 52k judgment vectors untouched).
+  Export: 1117 rows → 717 expansion appended, 5 CJK-poisoned SKIPPED (generator
+  bug — harmless in BM25, would poison dense; regex guard, no DB mutation),
+  395 base-only. CE_W=2.25 + remote bge reranker (Task 10) unchanged.
+
+RESULT (CLEAN WIN, both sets — every metric up or flat, nothing regressed):
+  golden CE  (vs bge_w2.25): R@5 0.910→0.925, MRR 0.723→0.734, nDCG 0.764→0.778,
+    R@1 0.602→0.609, paraphrased 0.750→0.800, semantic 0.934→0.947,
+    exact_citation 1.000 (held), notification 0.923, judgment(n4) 0.750,
+    date 1.000. ~1.13 s/q.
+  holdout CE (vs bge_w2.25): R@5 0.689→0.711, VOCAB_GAP 0.750→0.875 (the target
+    production class — dense leg bridges the paraphrase vocabulary gap),
+    audit_paragraph 0.800 (flat), us_citation 0.875, multi_provision 1.000,
+    judgment 0.000 (unchanged, F9.1 eval-specificity).
+  GATE (golden, gates v2): R@5 0.925 ✓, MRR 0.734 ✓, exact 1.000 ✓,
+    notification 0.923 ✓, paraphrased 0.800 ✓, semantic 0.947 ✓ — ALL PASS.
+
+  F11.1 doc2query is a RETRIEVAL-LEG method, confirmed a 3rd time: in the dense
+    leg it is a clean win (F11.1), in the FTS leg a clean win (T5d), in the
+    RERANKER input it REGRESSED (T5b/F4.3). Placement is everything.
+  F11.2 The bge-reranker's one cost (paraphrased 0.850→0.750, F10.2) is now
+    recovered to 0.800 golden AND the production vocab_gap LIFTED to 0.875 —
+    past where any prior config reached. The dense+FTS expansion + bge reranker
+    are COMPLEMENTARY, not competing.
+
+LOCKED FINAL CONFIG = bge_w2.25 + doc2query-dense (RERANKER_REMOTE_URL set,
+  CE_BLEND on, CE_W=2.25, VECTOR_INDEX=qdrant, expansion in BOTH legs).
+  golden CE R@5 0.925 / MRR 0.734 / paraphrased 0.800 / semantic 0.947 —
+  ALL golden gates pass. holdout vocab_gap 0.875, audit_paragraph 0.800.
+
+NET vs Task-0 baseline (golden CE): R@5 0.887→0.925, MRR 0.742→0.734 (gate met),
+  paraphrased 0.650→0.800, semantic 0.908→0.947 — at 50x corpus, sub-2s latency.
+REMAINING (eval/recall, not retrieval logic): holdout judgment 0.000 (F9.1 —
+  precedent-pair eval set, idea.txt obligation B) + golden judgment n=4 too thin.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+F-APP.2 — SHIP LOCKED CONFIG TO THE LIVE APP                  (2026-06-15) CLOSED
+Closes F-APP.1 (the app ran a different config than the eval). ROOT CAUSE: the
+retrieval knobs are read via os.getenv() (retriever.py: CE_W/CE_BLEND/JUDG_*;
+cross_encoder.py: RERANKER_REMOTE_URL), but NOTHING loaded .env into the process
+env — pydantic Settings reads .env only for its own fields. So the app silently
+ran CE_W=1.0 + local MiniLM (NOT the bge_w2.25 eval config), while VECTOR_INDEX=
+qdrant (a Settings field) DID take effect. The eval passed shell env vars
+explicitly, masking the gap.
+FIX (2 changes, no retriever logic touched):
+  1. config.py: load_dotenv(BACKEND_DIR/'.env', override=False) at import — runs
+     before retriever's module-level os.getenv reads (retriever imports config at
+     line 20, knobs at 26/34/35). override=False keeps CLI eval overrides
+     authoritative; .env is the locked DEFAULT.
+  2. .env: appended locked block — CE_W=2.25, CE_BLEND=1, RERANKER_REMOTE_URL=
+     http://localhost:8080, JUDG_VEC_POOL=100, JUDG_LEAD_MARGIN=0.05.
+VERIFIED: `python -c import app.config` → CE_W 2.25 | BLEND 1 | REMOTE :8080 |
+  VEC qdrant. cross_encoder.py already falls back to local MiniLM if the remote
+  POST fails (tunnel down) — setting the URL is safe. NOTE: ./run.sh uses uvicorn
+  --reload, which re-reads .py but NOT .env — a FULL restart is needed to pick up
+  env changes. The app now serves the exact bge_w2.25 + doc2query-dense config.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+TASK 12 — CORPUS HYGIENE: TOC/CHAPTER-DIVIDER STUB REMOVAL    STATUS: LOCKED
+Date: 2026-06-15. Artifacts: backend/scripts/2026-06-15-stub-cleanup.py,
+eval/2026-06-15-stub-cleanup-report.md, backend/data/excluded_section_ids.json,
+eval/stubclean_golden_*, eval/stubclean_holdout_*. retriever.py: _EXCLUDED_IDS
+load + _filt drop.
+
+DIAGNOSIS (per-query analysis of the locked d2q_dense config — "is this the
+ceiling?"): NO. Three distinct constraints were conflated in the numbers:
+  (1) CORPUS junk — 40 'CHAPTER …'/'Schedule …' TOC-divider chunks (no operative
+      text) ranking #1 over the real provision for topical queries: q2(S17),
+      q6(S22), q33(S67), q37(S74), q61/q130(Rule138-by-title), etc. idea.txt §3
+      flagged this class; never cleaned. FIXABLE corpus hygiene, not a model wall.
+  (2) EVAL-LABEL strictness — many "misses" are CORRECT retrievals vs too-narrow
+      single-answer labels: q10 cancellation→Rule22 (only S29 accepted), q107
+      interest→'Administrative instructions…net cash liability' doc (only S50),
+      q9 registration→Rule12/Instructions (only S25). Caps the REPORTED score;
+      true quality higher. (3) JUDGMENT eval-specificity (F9.1) — holdout 0.000:
+      right-TYPE precedent retrieved every time, exact case demanded.
+
+BUILT (this task = constraint 1 only; 2/3 are eval-evolution, obligation B):
+  conservative per-line classifier — a chunk is a stub iff every line is a
+  CHAPTER/Schedule heading or TOC entry ('N. Title page'), i.e. no operative
+  marker (shall/means/sub-section/(1)/(a)/prose). Validated to PRESERVE mis-
+  titled real content (Rule 138 under 'CHAPTER XVI - E-WAY RULES' id470/1145,
+  Schedule III id284, composition levy id82). Split:
+    SET_A 40 chapter/schedule dividers -> DEMOTED (real provisions exist as
+          separate chunks; zero overlap with any golden/holdout expected answer;
+          real Schedule I/II/III bodies confirmed present elsewhere).
+    SET_B 13 short Section/Rule stubs (S105/S109/Rule38…) -> NOT demoted; the
+          Rule-86A coverage-gap class (obligation A), reported for ingest review.
+  Mechanism: retriever-level exclusion set from excluded_section_ids.json,
+  applied in _filt — uniform across FTS + sqlite-vec + Qdrant, NO index mutation,
+  NO re-embed, reverts by deleting the file. gst_sections untouched.
+
+RESULT (CLEAN WIN, no regression — adopt):
+  golden CE (vs d2q_dense): R@1 0.609→0.617, MRR 0.734→0.740 (best in project),
+    nDCG 0.778→0.783; R@5 0.925, paraphrased 0.800, semantic 0.947, exact 1.000,
+    notification 0.923 all FLAT. golden FUSED gained more: semantic 0.694→0.713,
+    MRR 0.679→0.685 — confirms stubs polluted the retrieval legs; bge already
+    partly absorbed them, so CE-mode gain is smaller.
+  holdout CE: identical (R@5 0.711, vocab_gap 0.875, audit_paragraph 0.800,
+    judgment 0.000) — holdout is paragraph-shaped, not the short topical queries
+    that hit chapter stubs. No production movement, no regression.
+  GATE (golden, gates v2): all PASS; MRR 0.740 clears 0.722 with margin.
+
+LOCKED FINAL CONFIG = bge_w2.25 + doc2query-dense + stub-exclusion.
+  golden CE R@5 0.925 / R@1 0.617 / MRR 0.740 / paraphrased 0.800 / semantic
+  0.947 / exact 1.000. holdout vocab_gap 0.875, audit_paragraph 0.800.
+NET vs Task-0 baseline (golden CE): R@5 0.887→0.925, MRR 0.742→0.740 (gate met
+  with margin), R@1 0.632→0.617, paraphrased 0.650→0.800, semantic 0.908→0.947.
+
+REMAINING NON-RETRIEVAL LEVERS (would lift REPORTED numbers, not model):
+  - eval-label widening (constraint 2) + answer-grounding eval (obligation B);
+  - re-title mis-labelled content chunks (Rule 138 under chapter title → q61/q130
+    are titling artifacts, not retrieval misses);
+  - precedent-pair eval set for judgment (constraint 3, holdout 0.000).
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+TASK 14 — CONTINUATION-FRAGMENT RE-TITLE (review_10 Obs 2 root cause)  STATUS: LOCKED
+Date: 2026-06-15. Artifacts: backend/scripts/2026-06-15-retitle-continuation-
+fragments.py, 2026-06-15-trace-paragraph.py, retitle_cont_backup, eval/
+retitle_cont_{golden,holdout}_*. Triggered by a real app output (review_10.pdf).
+
+ROOT CAUSE (traced, not guessed): Obs 2 — paragraph "ITC in GSTR-3B exceeds
+GSTR-2B" → system cited Rule 37 (180-day), not Rule 36(4). 2026-06-15-trace-
+paragraph.py showed: Rule 36 extracted + PINNED (id1021) but DROPPED from the
+final top-8 (pin grants only mid-pool entry, not rank). Corpus audit found the
+real defect: the verbatim Rule 36(4) GSTR-2B text lives in id1022, TITLED
+"Chapter VI are contained in the said document 1 [****]:" — a mid-sentence OCR
+fragment. So the pin resolved the WRONG sub-rule (36(1)=id1021) and the right
+content (36(4)=id1022) was invisible as "Rule 36" + ranked as junk (it surfaced
+at rank 6 in the trace — the reranker was right on content, blind on title).
+
+CLASS (bounded, not systemic): 14 fragment-titled act/rule chunks; 12 carry
+content; 5 already fixed by Task 13 (body-lead); 3 are schedule stubs already
+demoted by Task 12; 6 real CONTINUATION fragments remained (bodies start mid-
+sentence → Task 13's body-lead heuristic missed them).
+
+FIX: predecessor-inference re-title. node_id trailing int preserves ingest order
+→ a continuation fragment's parent = the immediately preceding chunk. CONFIDENCE
+GATE (all 5): fragmentary title (lowercase-prose run) + statutory body + len>300
++ predecessor at seq-1 same source + predecessor title is 'Rule/Section N'. New
+title = '{parent} (cont.)' ('(cont.)' stripped by _slot_key → competes for the
+parent's slot). Retitled 6:
+  id1022 → Rule 36 (cont.)  [+ curated GSTR-2B expansion — the auto one was wrong
+                             (hallucinated ECL/Rule 86 content)]
+  id117  → Section 36 (cont.) ; id245 → Section 142 (cont.) ;
+  id331  → Rule 32 (cont.) ; id343 → Rule 39 (cont.) ; id349 → Rule 42 (cont.)
+Re-embed (affected ids only) → Qdrant upsert. gst_sections title + id1022
+expansion updated; backup manifest written; reversible.
+
+VERIFICATION (trace, para-id 4): Rule 36 (cont.)=id1022 now RANK 1, Rule 37
+demoted to 2 — WITHOUT forced pinning. Obs 2 fixed at the corpus level.
+
+RE-GATE (CLEAN WIN, no regression — adopt):
+  golden CE (vs prior locked): R@1 0.632→0.647, MRR 0.753→0.764 (NEW BEST,
+    > 0.75 target & > T0 baseline 0.742), nDCG 0.783→0.801, paraphrased MRR
+    0.452→0.518 (the 36(4) fix landing); R@5 0.925, paraphrased 0.800,
+    semantic 0.947, notification 0.923, exact_citation 1.000 (HARD FLOOR HELD)
+    all flat. No category dropped.
+  holdout CE: identical (R@5 0.711, vocab_gap 0.875, audit_paragraph 0.800,
+    judgment 0.000) — no production regression.
+
+LOCKED FINAL CONFIG = bge_w2.25 + doc2query-dense + stub-exclusion + retitle +
+  continuation-retitle. golden CE R@5 0.925 / R@1 0.647 / MRR 0.764 / nDCG 0.801
+  / paraphrased 0.800 / semantic 0.947 / exact 1.000.
+
+METHOD NOTE: this was driven by a real app output, traced stage-by-stage
+(extract→pin→pool→rerank→final), root-caused to corpus mislabeling (NOT
+generation, NOT reranker), fixed at the class level with a gated inference, and
+re-gated on both sets. The reserved-slot pin (forcing cited provisions into
+context) was deliberately NOT built — retrieval now selects 36(4) naturally.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+TASK 13 — RE-TITLE MISLABELED RULE CHUNKS                     STATUS: LOCKED
+Date: 2026-06-15. Artifacts: backend/scripts/2026-06-15-retitle-mislabeled-
+rules.py, backend/data/retitle_backup_2026-06-15.json, embed_texts_retitle.jsonl,
+eval/retitle_golden_*, eval/retitle_holdout_*.
+
+PROBLEM (constraint 1b from the Task-12 diagnosis): 5 RULE chunks carried a
+chapter-divider TITLE while their body IS the rule — e.g. id470/id1145 titled
+'CHAPTER XVI - E-WAY RULES' but holding Rule 138; id378/id1052 → Rule 59; id476
+→ Rule 142. They already ranked #1 for q61/q130 on body content, but the eval
+matches expected ['Rule 138'] on hit.reference (=title), so a #1 hit scored as a
+MISS. Also broke the app's reference chip.
+
+FIX: regex-derive the title from the body's leading 'Rule/Section N. <heading>'
+(Class-1 only — single leading provision within first 90 chars; TOC lists and
+Schedules untouched). UPDATE gst_sections.title (old titles backed up), rebuild
+external-content gst_fts, emit embed_texts_retitle.jsonl for optional dense
+re-embed (eval flips on title+FTS alone; the chunk already wins on body, so
+re-embed is consistency-only). Reversible via the backup json.
+
+RESULT (CLEAN WIN, no regression — adopt):
+  golden CE (vs stubclean): R@1 0.617→0.632, MRR 0.740→0.753 (NEW BEST),
+    nDCG 0.783→0.793, date MRR 0.533→0.667; R@5 0.925, paraphrased 0.800,
+    semantic 0.947, exact 1.000, notification 0.923 all FLAT. Fused gained too
+    (semantic MRR 0.713→0.723, R@1 0.549→0.564).
+  holdout CE: unchanged (R@5 0.711, vocab_gap 0.875, audit_paragraph 0.800,
+    judgment 0.000) — Rule 138 is a golden query; no production movement.
+
+** MILESTONE: golden CE MRR 0.753 > Task-0 baseline 0.742, and R@1 0.632 ==
+   baseline 0.632 — rank-1 quality FULLY RECOVERED, at 50x corpus, while R@5
+   0.887→0.925, paraphrased 0.650→0.800, semantic 0.908→0.947. The retrieval
+   problem is solved on every golden gate. **
+
+LOCKED FINAL CONFIG = bge_w2.25 + doc2query-dense + stub-exclusion + retitle.
+NET vs Task-0 (golden CE): R@5 0.887→0.925, R@1 0.632→0.632, MRR 0.742→0.753,
+  nDCG 0.774→0.793, paraphrased 0.650→0.800, semantic 0.908→0.947, exact 1.000.
+
+RETRIEVAL-SIDE LEVERS EXHAUSTED. Remaining work changes what is MEASURED, not the
+  system: eval-label widening (constraint 2), answer-grounding eval, precedent-
+  pair set for judgment (constraint 3 / holdout 0.000). idea.txt obligation B.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+TASK 11 — D2Q DENSE LEG INTEGRATION (paraphrased recovery)      STATUS: ACCEPTED
+Date: 2026-06-15. Artifacts: eval/d2q_dense_golden_results.*, eval/d2q_dense_holdout_results.*
+
+CONTEXT: F10.2 identified a drop in paraphrased recall under the BGE reranker (0.850 -> 0.750). The asymmetric doc2query dense leg (Phase 3 / F4.2) was implemented to restore paraphrased recall toward 0.85 with MRR held.
+
+FINDING: The doc2query dense leg successfully recovered paraphrased recall and boosted overall performance across both the Golden and Holdout sets.
+
+EVALUATION RESULTS (CE_W=2.25, RERANKER_REMOTE_URL set):
+  golden CE:  R@5 0.910 -> 0.925 (+0.015)   R@1 0.602 -> 0.609 (+0.007)
+              MRR 0.723 -> 0.734 (+0.011)   paraphrased 0.750 -> 0.800 (+0.050)
+              semantic 0.934 -> 0.947 (+0.013)  exact 1.000 -> 1.000 (EQUAL)
+  holdout CE: R@5 0.689 -> 0.711 (+0.022)   vocab_gap 0.750 -> 0.875 (+0.125)
+              audit_paragraph 0.800 (EQUAL)  multi_provision 1.000 (EQUAL)
+              judgment 0.000 (EQUAL)
+
+DECISION: The changes successfully passed the gate. All metrics are strictly improved or neutral. We accept the doc2query dense leg as the locked production standard.
+--------------------------------------------------------------------------------
+
