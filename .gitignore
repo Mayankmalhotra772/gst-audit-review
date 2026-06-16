@@ -68,5 +68,8 @@ make_context_pdf.py
 qdrant_storage/
 qdrant_storage.pre_d2q_dense/
 
-# Graphify temporary caches (keep main graph, ignore large semantic cache)
-graphify-out/cache/
+# Graphify directory
+graphify-out/
+
+# Claude config directory
+.claude/
