@@ -26,10 +26,14 @@ export function ReviewRow({
   p,
   index,
   onChange,
+  dimmed = false,
+  asOf,
 }: {
   p: Paragraph;
   index: number;
   onChange: (next: Paragraph) => void;
+  dimmed?: boolean;
+  asOf?: string | null;
 }) {
   const [remark, setRemark] = React.useState(p.remark);
   const [ref, setRef] = React.useState(p.gst_reference);
@@ -129,7 +133,8 @@ export function ReviewRow({
       className={cn(
         "group border-b align-top transition-colors hover:bg-muted/40",
         accepted && "bg-success/[0.03]",
-        reported && "bg-destructive/[0.04]"
+        reported && "bg-destructive/[0.04]",
+        dimmed && "opacity-40 blur-[1px] pointer-events-none"
       )}
     >
       {/* Original paragraph */}
@@ -182,6 +187,10 @@ export function ReviewRow({
             <motion.div key="view" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
               {remark ? (
                 <p className="whitespace-pre-wrap text-sm leading-relaxed">{remark}</p>
+              ) : dimmed ? (
+                <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <Loader2 className="size-3 animate-spin" /> Generating…
+                </span>
               ) : (
                 <span className="text-sm italic text-muted-foreground">No remark yet</span>
               )}
@@ -195,7 +204,7 @@ export function ReviewRow({
         {editing && editable ? (
           <Input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="Section / Rule" className="text-xs" />
         ) : (
-          <GstReferenceCell reference={ref} context={p.original_text} />
+          <GstReferenceCell reference={ref} context={p.original_text} asOf={asOf} />
         )}
       </td>
 

@@ -5,9 +5,9 @@ import re
 from fastapi import APIRouter, HTTPException
 
 from ..config import settings
-from ..rag.ingest import ingest_pdfs
+from ..rag.ingest import gather_dataset_pdfs, ingest_pdfs
 from ..rag.retriever import retrieve
-from ..rag.store import collection_count, get_by_reference
+from ..rag.store import get_by_reference, section_count
 
 router = APIRouter(prefix="/api/rag", tags=["rag"])
 
@@ -15,18 +15,20 @@ router = APIRouter(prefix="/api/rag", tags=["rag"])
 @router.get("/status")
 def status():
     return {
-        "indexed_chunks": collection_count(),
-        "gst_pdf": settings.gst_pdf_path.name,
-        "gst_pdf_present": settings.gst_pdf_path.exists(),
-        "embed_model": settings.embed_model,
+        "indexed_chunks": section_count(),
+        "dataset_dir": str(settings.dataset_path),
+        "dataset_present": settings.dataset_path.is_dir(),
+        "index_type": f"hybrid ({settings.lexical_index} + {settings.vector_index})",
     }
 
 
 @router.post("/ingest")
-def ingest():
-    if not settings.gst_pdf_path.exists():
-        raise HTTPException(400, f"GST PDF not found at {settings.gst_pdf_path}")
-    return ingest_pdfs()
+def ingest(reset: bool = False):
+    """Incremental by default (skips unchanged files). reset=True rebuilds all."""
+    pdfs = gather_dataset_pdfs()
+    if not pdfs or not pdfs[0].exists():
+        raise HTTPException(400, f"No PDFs found in {settings.dataset_path}")
+    return ingest_pdfs(pdfs, reset=reset)
 
 
 @router.get("/search")
@@ -36,43 +38,29 @@ def search(q: str, k: int = 4):
 
 
 def _structure(text: str) -> str:
-    """Put each GST clause on its own line, but only at real clause boundaries.
-
-    A '(n)' that begins a clause is followed by a Capitalized word; an inline
-    cross-reference like 'sub-section (5) of section 54' is followed by lowercase
-    ('of', 'and', …) and is left untouched so the sentence stays intact.
-    """
-    # Sub-section header: (1)/(1A)/(6) followed by a capitalised word.
     text = re.sub(r"\s+(\(\d+[A-Z]?\))(?=\s+[A-Z])", r"\n\1", text)
-    # Lettered/roman clauses: (a) (i) (ii) — genuine sub-clauses, indent them.
     text = re.sub(r"(?<![A-Za-z])\s+(\([a-z]{1,4}\))(?=\s)", r"\n   \1", text)
     text = re.sub(r"\s+(Explanation\s*[.\-—]+)", r"\n\1", text)
     text = re.sub(r"\s+(Provided)", r"\n\1", text)
-    # Next section / rule header (e.g. 'Rule 92.', 'Section 66.').
     text = re.sub(r"\s+((?:Section|Rule)\s+\d+[A-Z]?\.)", r"\n\n\1", text)
     return re.sub(r"\n{3,}", "\n\n", text).strip()
 
 
 def _tidy(text: str) -> str:
-    """Clean a char-chunked passage for display: drop a dangling partial leading
-    word, mark continuation/cutoff with an ellipsis, and break clauses onto lines."""
     text = " ".join(text.split()).strip()
     if not text:
         return text
-    # If it starts mid-sentence, drop a short broken leading token and prefix '…'.
     if text[0].islower():
         sp = text.find(" ")
         if 0 < sp <= 15:
             text = text[sp + 1:]
         text = "… " + text
-    # If it ends mid-sentence, suffix '…'.
     if text[-1] not in ".!?)\"'":
         text = text + " …"
     return _structure(text)
 
 
 def _dedupe(passages: list[dict]) -> list[dict]:
-    """Tidy passages and drop ones whose text is largely contained in an earlier one."""
     out: list[dict] = []
     for p in passages:
         t = _tidy(p["text"])
@@ -83,17 +71,38 @@ def _dedupe(passages: list[dict]) -> list[dict]:
     return out
 
 
-@router.get("/reference")
-def reference(ref: str, context: str = "", k: int = 2):
-    """Return the GST law text behind a cited reference.
+# Split a compound citation ("Section 17(1) and Rule 42", "Rule 42 r/w Section 17(2)")
+# into its individual provisions so each is looked up — otherwise everything after
+# the first "(" / connector is dropped and the second provision is lost.
+_REF_SPLIT = re.compile(r"\s+(?:and|r/?w|read with|along with)\s+|\s*;\s*", re.I)
 
-    First tries an exact metadata match on the reference label; falls back to
-    semantic retrieval (using the paragraph context if given, else the label).
-    """
-    exact = get_by_reference(ref, limit=k + 2)
+
+def _split_refs(ref: str) -> list[str]:
+    parts = [p.strip(" ,.") for p in _REF_SPLIT.split(ref) if p.strip(" ,.")]
+    # Only treat as compound when 2+ parts actually name a provision.
+    prov = [p for p in parts if re.match(r"(?i)^(section|rule|schedule|notification)\b", p)]
+    return prov if len(prov) > 1 else [ref]
+
+
+@router.get("/reference")
+def reference(ref: str, context: str = "", k: int = 2, as_of: str | None = None):  # noqa: ARG001
+    # as_of (the audit's tax-period end) scopes the lookup to the law in force
+    # then, so the popup shows the version the remark was grounded in (DESIGN.md §5).
+    parts = _split_refs(ref)
+    if len(parts) > 1:
+        merged: list[dict] = []
+        for part in parts:
+            merged.extend(get_by_reference(part, limit=2, as_of=as_of))
+        if merged:
+            return {"reference": ref, "mode": "exact",
+                    "passages": _dedupe(merged)[:max(k, len(parts))]}
+
+    exact = get_by_reference(ref, limit=k + 2, as_of=as_of)
     if exact:
         return {"reference": ref, "mode": "exact", "passages": _dedupe(exact)[:k]}
 
-    hits = retrieve(context or ref, top_k=k + 2)
+    # Always search by the reference label, not the full context paragraph —
+    # the context could pull unrelated sections via keyword overlap.
+    hits = retrieve(ref, top_k=k + 2, as_of_date=as_of)
     passages = [{"text": h.text, "reference": h.reference, "source": h.source} for h in hits]
-    return {"reference": ref, "mode": "semantic", "passages": _dedupe(passages)[:k]}
+    return {"reference": ref, "mode": "bm25", "passages": _dedupe(passages)[:k]}

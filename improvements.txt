@@ -1,0 +1,187 @@
+# Retrieval Improvements — query-side & pool levers NOT in idea.txt
+# Date: 2026-06-14
+# Source: full read of backend/app/{rag,providers,services}/*.py + the latest
+#         upload in backend/data/app.db (document 8 = 2026-06-12-sample-gst-
+#         audit-memo.pdf, the 12-observation ADT-02 memo).
+# Scope:  retrieval quality only. EXCLUDES the two P2 items already noted
+#         (stronger reranker / bge-reranker-v2-m3 on CUDA; generation 429
+#         reliability). Every item below is absent from idea.txt's task log.
+#
+# Through-line: idea.txt is exhaustive on the CORPUS side (embedders, doc2query,
+# chunking, judgment routing, slot composition, Qdrant) and on the reranker. The
+# blind spot in every task is the QUERY side — retriever._retrieve_locked ships
+# the raw audit paragraph into both legs untouched: _lexical(query) (FTS OR-bag)
+# and get_embedder().embed_query(query). No citation parsing, no cleaning, no
+# query construction anywhere. That is where the new leverage is.
+
+================================================================================
+DOC 8 EVIDENCE (latest upload — what each observation grounded to)
+================================================================================
+# 14 paragraphs = header + boiler + 12 observations. ✓ hit  ◐ partial  ✗ wrong.
+
+  #   Observation (facet tested)        Target ref        Doc 8 got            Verdict
+  1   Motor-vehicle ITC (exact)         S17(5)            Section 41           ✗ remark reasons 17(5), ref bound to S41
+  2   GSTR-3B > GSTR-2B (paraphrased)   Rule 36(4)        Section 50           ✗ vocab-gap (q94 class)
+  3   ITC on construction (semantic)    S17(5)(d)         Section 17 +AAR      ✓
+  4   Interest gross vs net             S50               Section 50           ✓
+  5   E-invoicing notification          Notif 13/2020     Section 10           ✗ corpus gap (notif absent)
+  6   Blocking of credit ledger         Rule 86A          Section 50           ✗ binding bug (prose says Rule 86A)
+  7   No hearing (+ judgment)           S75(4)            Allahabad +S74       ◐ case good, statute should be 75(4)
+  8   Arrest guidelines                 Instr 02/2022-23  Instruction 02/2022  ✓
+  9   Registration cancellation         Rule 23           Rule 23              ✓ (remark 429-failed)
+  10  Inverted-duty refund (+judgment)  S54(3)/R89(5)     Rajasthan +S54       ✓ (remark 429-failed)
+  11  Suppression, extended period      S74+122+138       Rule 138 only        ◐ multi-provision collapsed to one
+  12  GSTR-2A vs 3B (+circular)         S16 + Circ 183    Karnataka +S42       ◐ circular not surfaced
+
+================================================================================
+A. QUERY CONSTRUCTION — the untouched surface
+================================================================================
+
+A1. PARSE THE INPUT PARAGRAPH'S OWN CITATIONS AND PIN THEM        [highest value]
+    WHERE:  rag/retriever.py::_retrieve_locked  (+ reuse rag/citations.py)
+    NOW:    the query is never inspected for the citations it literally contains.
+    CHANGE: run citations.extract_refs(query) on the input paragraph; it already
+            normalizes "Section 17(5)(a)" -> CGST:S:17 and "Notification 13/2020"
+            -> NTF:13/2020-CT. Resolve keys -> node_id via citations.build_
+            statute_map / build_guidance_map / build_case_map, then force-inject
+            those rows into the fused pool with a rank boost (deterministic,
+            score-free).
+    WHY NEW: this is idea.txt's Stage-2 join, but sourced from the QUERY's own
+            explicit citations — idea.txt's Stage-2a sources refs from matched
+            sample_remarks, never from the query. The 77,927 citation_edges +
+            the extract_refs normalizer are currently ingest-only; nothing reads
+            them at query time.
+    FIXES:  Obs1 (para names "Section 17(5)(a)" but S41 wins), Obs6 (prose names
+            "Rule 86A", bound to S50). Restores the exact-citation floor on long
+            production paragraphs that the short golden queries masked.
+    RISK:   low. Additive pool entry; the reranker still scores injected rows, so
+            a genuinely irrelevant pinned section falls out naturally.
+
+A2. CLEAN THE FTS QUERY — it is an unweighted OR-bag of every token
+    WHERE:  providers/index/fts5.py::_fts_query
+    NOW:    re.findall(r"[A-Za-z0-9]+", text) then OR-join ALL tokens, equal
+            weight. A rupee amount "3,17,905" emits a bare "17" that competes
+            with Section 17; FY tokens "2017"/"2021" add more numeric noise.
+    CHANGE: (i) drop pure-number tokens that are not part of a detected citation;
+            (ii) drop a GST boilerplate stoplist ("registered person",
+            "verification", "records", "observed", "noticed", "report") — near-
+            zero IDF, only dilutes the rare-token signal; (iii) keep citation
+            tokens as an adjacency unit ("section" + "17"), not free unigrams.
+    WHY NEW: this is NOT the phase3_fts "title field-boost" (a column-weight test
+            that nulled through the reranker). Query hygiene was never tried.
+    FIXES:  contributes to Obs1 and to every long paragraph where amount/year
+            digits collide with section numbers.
+    RISK:   low, pure query side, reversible. A/B on holdout before locking.
+
+A3. PHRASE / PROXIMITY FOR MULTI-WORD LEGAL CONCEPTS
+    WHERE:  providers/index/fts5.py::_fts_query
+    NOW:    OR-bag destroys adjacency — "personal hearing", "reverse charge",
+            "inverted duty structure" match as independent unigrams.
+    CHANGE: emit a few quoted-phrase clauses or FTS5 NEAR() for high-value legal
+            collocations detected in the query.
+    WHY NEW: doc2query (T5) feeds only the DENSE leg; this is its lexical-leg
+            counterpart. Untested.
+    FIXES:  Obs7 (personal hearing -> S75) on the lexical leg.
+    RISK:   low-medium; phrase clauses can over-narrow — keep them additive (OR'd
+            alongside the unigram bag, not replacing it).
+
+================================================================================
+B. POOL & BINDING
+================================================================================
+
+B1. RAISE TOP_K 4 -> 8                                            [cheapest win]
+    WHERE:  backend/.env (TOP_K=4)  ->  8   (settings.top_k; design = k=8)
+    NOW:    only 4 hits reach the generator AND the allowed-ref set. Multi-
+            provision (Obs11: S74+122+138) and case+statute (Obs12) structurally
+            cannot emit >=3 refs from 4 hits.
+    CHANGE: TOP_K=8. Slot caps (_GUIDANCE_CAP=2, _JUDGMENT_CAP=2) already prevent
+            flooding; rerank cost is unchanged (the rerank pool is separate,
+            _RERANK_POOL=40).
+    WHY NEW: idea.txt's Stage-4 design assumes k=8; the live .env never caught up
+            (still 4). One-line config change.
+    FIXES:  Obs11, Obs12, and the binding starvation in B2.
+    RISK:   minimal. More context tokens to the generator; well within 32k.
+
+B2. FIX THE allowed-SET STARVATION IN BINDING
+    WHERE:  services/remarks.py::_references  (the `allowed` set, ~line 121)
+    NOW:    allowed = union of section numbers found in the <=4 retrieved hit
+            labels; a prose ref NOT in that set is discarded. This is why Obs1's
+            correct "Section 17(5)" prose is thrown away and it falls back to the
+            S41 top hit.
+    CHANGE: couple with A1 — when the paragraph's own extracted citation resolves
+            to a real corpus node, add that key to `allowed` so a grounded prose
+            ref is never dropped for lack of a retrieved hit.
+    WHY NEW: the deterministic binding (F-G.2) trusts only retrieved-hit labels;
+            it has no notion of the query's own citations.
+    FIXES:  Obs1, Obs6 (prose-grounded ref survives).
+    RISK:   low; still gated by "resolves to a real corpus node" (no phantoms).
+
+================================================================================
+C. RESULT HYGIENE & TARGETED CORPUS
+================================================================================
+
+C1. FILTER BOILERPLATE PARAGRAPHS BEFORE GROUNDING
+    WHERE:  services/segment.py (_BOUNDARY already detects "Observation N")
+    NOW:    header + boiler paragraphs get confident, irrelevant refs (doc 8
+            idx0 -> Rule 101, idx1 -> Rule 99).
+    CHANGE: classify observation-vs-boiler from the existing _BOUNDARY cues; skip
+            retrieval/grounding on boiler (or mark it "no review").
+    WHY NEW: segment.py detects boundaries but never classifies; everything is
+            retrieved.
+    FIXES:  raises effective precision of the delivered result (fewer confident-
+            but-wrong chips).
+    RISK:   low; conservative classifier (only suppress clear boiler).
+
+C2. SURGICAL SUB-RULE CHUNKS FOR HIGH-TRAFFIC AMENDED PROVISIONS
+    WHERE:  rag/ingest.py::_chunk_section
+    NOW:    Rule 36(4), 86A/86B, 88C/88D, Section 75(4) sit buried inside long
+            parent chunks; the exact citation + operational vocab dilute.
+    CHANGE: add focused CHILD rows titled exactly "Rule 36(4)" etc. for ~10 high-
+            traffic provisions, carrying only that sub-rule's text.
+    WHY NEW: this is NOT the wholesale re-fragmentation idea.txt rejected (that
+            was a corpus-wide metric artifact). This is a targeted index addition
+            for a named shortlist, gated behind the eval.
+    FIXES:  Obs2 (Rule 36(4)), Obs7 (75(4)).
+    RISK:   medium; tension with the anti-fragmentation stance — gate on holdout,
+            keep the parent chunk too (additive, not a replacement).
+
+================================================================================
+D. EXPERIMENTS (lower confidence, tunable — A/B only)
+================================================================================
+
+D1. CITATION-CONDITIONED RRF LEG WEIGHTS
+    WHERE:  rag/retriever.py::_rrf_fuse  (currently all legs weight 1.0)
+    CHANGE: when extract_refs(query) finds an explicit citation, up-weight the
+            lexical leg (exact-citation queries); else favour the dense leg
+            (paraphrase). Adjacent to the field-boost they killed, but at the
+            FUSION layer — and now that CE_BLEND lets fused rank survive into the
+            final order, it can actually move results.
+    RISK:   tunable; A/B on both eval sets, watch exact_citation floor (=1.000).
+
+D2. QUERY/DOC EMBEDDING SYMMETRY
+    WHERE:  providers/embeddings/local_embedder.py::embed_query
+    NOW:    docs embed as "title. title. text[:1500]"; the query embeds raw.
+    CHANGE: bge-m3 is symmetric so the effect is mild — quick A/B on light query
+            structuring / a minimal instruction prefix.
+    RISK:   low; likely small effect. Cheap to test.
+
+================================================================================
+IMPLEMENTATION ORDER (each re-gated on golden + holdout, gates v2)
+================================================================================
+  1. B1  TOP_K 4->8                         (one line; unblocks multi-provision)
+  2. A1 + B2  query-citation pin + allowed-set fix
+                                            (biggest correctness win; reuses
+                                             citations.py; fixes Obs1/Obs6)
+  3. A2  FTS query hygiene                  (numeric-noise + boilerplate strip)
+  4. C1  boilerplate-paragraph filter
+  5. A3 / C2 / D1 / D2                      (measured experiments behind the
+                                             holdout gate)
+
+  Gate discipline (idea.txt gates v2): golden R@5 >= 0.867, exact_citation =
+  1.000 (hard floor — A1/A2 must not break it), holdout R@5 >= 0.802,
+  vocab_gap >= 0.625, no category drop > 0.05, eval errors = 0.
+
+  NOTE (precondition, not a new lever — already in idea.txt F-APP.1): confirm the
+  live app process is actually on VECTOR_INDEX=qdrant (full restart, not uvicorn
+  --reload) so the 52k judgment vectors are dense-retrievable, before measuring
+  any of the above.

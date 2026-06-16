@@ -1,0 +1,65 @@
+{
+  "metrics": {
+    "MRR": 0.3333333333333333,
+    "TopK@5": 0.3333333333333333,
+    "Recall@5": 0.3333333333333333,
+    "Accuracy": 0.0,
+    "Faithfulness": 0.2776666666666667
+  },
+  "targets": {
+    "MRR": 0.75,
+    "TopK@5": 0.85,
+    "Accuracy": 0.8,
+    "Recall@5": 0.85,
+    "Faithfulness": 0.9
+  },
+  "per_query": [
+    {
+      "id": 1,
+      "category": "audit_paragraph",
+      "first_rank": 1,
+      "accurate": false,
+      "addresses_issue": true,
+      "cites_correct_provision": false,
+      "faithfulness": 0.333,
+      "refs": "Section 16",
+      "expected": [
+        "Rule 36",
+        "Section 16"
+      ],
+      "remark": "The taxpayer has availed an excess amount of input tax credit (ITC) in their GSTR-3B return compared to the eligible credit as per GSTR-2A/2B. This excess ITC is irregular and must be reversed along with applicable interest as per Section 50.",
+      "top1_ref": "section 16"
+    },
+    {
+      "id": 2,
+      "category": "audit_paragraph",
+      "first_rank": null,
+      "accurate": false,
+      "addresses_issue": true,
+      "cites_correct_provision": false,
+      "faithfulness": 0.5,
+      "refs": "Section 7(4), Section 50",
+      "expected": [
+        "Section 9"
+      ],
+      "remark": "The taxpayer is liable to pay the tax under the reverse charge mechanism as per Section 7(4). Additionally, interest is applicable for the delay in payment as per Section 50.",
+      "top1_ref": "Section 13"
+    },
+    {
+      "id": 3,
+      "category": "audit_paragraph",
+      "first_rank": null,
+      "accurate": false,
+      "addresses_issue": true,
+      "cites_correct_provision": false,
+      "faithfulness": 0.0,
+      "refs": "Section 52, [2024] 162 taxmann.com 340 (Madras)",
+      "expected": [
+        "Section 44",
+        "Section 73"
+      ],
+      "remark": "The discrepancy between the aggregate turnover declared in the annual return and the turnover declared in monthly returns must be explained by the taxpayer. Failure to do so can lead to imposition of tax with interest.",
+      "top1_ref": "[2024] 162 taxmann.com 340 (Madras)"
+    }
+  ]
+}

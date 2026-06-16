@@ -1,0 +1,5592 @@
+{
+  "fused": {
+    "mode": "fused",
+    "elapsed_s": 28.2,
+    "overall": {
+      "recall@1": 0.5413533834586466,
+      "P@1": 0.5413533834586466,
+      "nDCG@1": 0.5413533834586466,
+      "recall@3": 0.7894736842105263,
+      "P@3": 0.46867167919799496,
+      "nDCG@3": 0.6880555212943122,
+      "recall@5": 0.8646616541353384,
+      "P@5": 0.3669172932330827,
+      "nDCG@5": 0.7191192098460304,
+      "recall@10": 0.9323308270676691,
+      "P@10": 0.23458646616541354,
+      "nDCG@10": 0.7410142797447419,
+      "MRR": 0.6792278314834705,
+      "n": 133
+    },
+    "by_category": {
+      "date_sensitive": {
+        "recall@1": 0.0,
+        "P@1": 0.0,
+        "nDCG@1": 0.0,
+        "recall@3": 0.6,
+        "P@3": 0.2,
+        "nDCG@3": 0.3261859507142915,
+        "recall@5": 1.0,
+        "P@5": 0.32,
+        "nDCG@5": 0.48969182377587844,
+        "recall@10": 1.0,
+        "P@10": 0.22,
+        "nDCG@10": 0.48969182377587844,
+        "MRR": 0.32333333333333336,
+        "n": 5
+      },
+      "exact_citation": {
+        "recall@1": 0.9333333333333333,
+        "P@1": 0.9333333333333333,
+        "nDCG@1": 0.9333333333333333,
+        "recall@3": 1.0,
+        "P@3": 0.7333333333333333,
+        "nDCG@3": 0.9753953169047639,
+        "recall@5": 1.0,
+        "P@5": 0.5733333333333334,
+        "nDCG@5": 0.9753953169047639,
+        "recall@10": 1.0,
+        "P@10": 0.44,
+        "nDCG@10": 0.9753953169047639,
+        "MRR": 0.9666666666666667,
+        "n": 15
+      },
+      "judgment": {
+        "recall@1": 1.0,
+        "P@1": 1.0,
+        "nDCG@1": 1.0,
+        "recall@3": 1.0,
+        "P@3": 0.4166666666666667,
+        "nDCG@3": 1.0,
+        "recall@5": 1.0,
+        "P@5": 0.25,
+        "nDCG@5": 1.0,
+        "recall@10": 1.0,
+        "P@10": 0.175,
+        "nDCG@10": 1.0,
+        "MRR": 1.0,
+        "n": 4
+      },
+      "notification": {
+        "recall@1": 0.7692307692307693,
+        "P@1": 0.7692307692307693,
+        "nDCG@1": 0.7692307692307693,
+        "recall@3": 0.7692307692307693,
+        "P@3": 0.5641025641025641,
+        "nDCG@3": 0.7692307692307693,
+        "recall@5": 0.7692307692307693,
+        "P@5": 0.4307692307692308,
+        "nDCG@5": 0.7692307692307693,
+        "recall@10": 0.9230769230769231,
+        "P@10": 0.2692307692307692,
+        "nDCG@10": 0.8222723477262581,
+        "MRR": 0.7930402930402931,
+        "n": 13
+      },
+      "paraphrased": {
+        "recall@1": 0.3,
+        "P@1": 0.3,
+        "nDCG@1": 0.3,
+        "recall@3": 0.7,
+        "P@3": 0.35,
+        "nDCG@3": 0.5327324383928643,
+        "recall@5": 0.8,
+        "P@5": 0.27,
+        "nDCG@5": 0.5758000942002037,
+        "recall@10": 0.8,
+        "P@10": 0.17,
+        "nDCG@10": 0.5758000942002037,
+        "MRR": 0.5,
+        "n": 20
+      },
+      "semantic": {
+        "recall@1": 0.5,
+        "P@1": 0.5,
+        "nDCG@1": 0.5,
+        "recall@3": 0.7763157894736842,
+        "P@3": 0.4517543859649123,
+        "nDCG@3": 0.6657220533834648,
+        "recall@5": 0.8552631578947368,
+        "P@5": 0.35,
+        "nDCG@5": 0.6979929493824621,
+        "recall@10": 0.9473684210526315,
+        "P@10": 0.20921052631578949,
+        "nDCG@10": 0.7272364201204524,
+        "MRR": 0.6567251461988304,
+        "n": 76
+      }
+    },
+    "per_query": [
+      {
+        "id": 1,
+        "category": "semantic",
+        "query": "What are the conditions for taking input tax credit?",
+        "expected": [
+          "Section 16"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 16",
+          "Section 19",
+          "Section 19"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 2,
+        "category": "semantic",
+        "query": "Which input tax credit is blocked or ineligible?",
+        "expected": [
+          "Section 17"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 17",
+          "Rule 86",
+          "Section 17"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 3
+        }
+      },
+      {
+        "id": 3,
+        "category": "semantic",
+        "query": "Can input tax credit be claimed on motor vehicles?",
+        "expected": [
+          "Section 17"
+        ],
+        "first_rank": null,
+        "top3": [
+          "section 18",
+          "Rule 40",
+          "Section 16"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 4,
+        "category": "semantic",
+        "query": "Apportionment of credit between taxable and exempt supplies",
+        "expected": [
+          "Section 17"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 17",
+          "Section 17",
+          "Section 17"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 3,
+          "10": 4
+        }
+      },
+      {
+        "id": 5,
+        "category": "semantic",
+        "query": "Composition levy scheme for small taxpayers",
+        "expected": [
+          "Section 10"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 10",
+          "Section 10",
+          "Rule 7"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 3,
+          "10": 3
+        }
+      },
+      {
+        "id": 6,
+        "category": "semantic",
+        "query": "Threshold turnover limit for GST registration",
+        "expected": [
+          "Section 22"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "section 9",
+          "Section 22",
+          "Section 22"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 7,
+        "category": "semantic",
+        "query": "Persons not liable for registration",
+        "expected": [
+          "Section 23"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 23",
+          "Section 23",
+          "CHAPTER VI: REGISTRATION 35\u201342"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 8,
+        "category": "semantic",
+        "query": "Cases requiring compulsory registration",
+        "expected": [
+          "Section 24"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 24",
+          "CHAPTER VI: REGISTRATION 35\u201342",
+          "Section 24"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 9,
+        "category": "semantic",
+        "query": "Procedure for obtaining GST registration",
+        "expected": [
+          "Section 25"
+        ],
+        "first_rank": 6,
+        "top3": [
+          "Rule 19",
+          "Instruction No. 03/2023-GST",
+          "Rule 12"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 2
+        }
+      },
+      {
+        "id": 10,
+        "category": "semantic",
+        "query": "Cancellation of GST registration",
+        "expected": [
+          "Section 29"
+        ],
+        "first_rank": 10,
+        "top3": [
+          "Rule 20",
+          "Rule 23",
+          "Rule 23"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 1
+        }
+      },
+      {
+        "id": 11,
+        "category": "semantic",
+        "query": "Revocation of cancellation of registration",
+        "expected": [
+          "Section 30"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Rule 23",
+          "Section 30",
+          "Rule 23"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 12,
+        "category": "semantic",
+        "query": "What must a tax invoice contain?",
+        "expected": [
+          "Section 31"
+        ],
+        "first_rank": 8,
+        "top3": [
+          "Rule 46",
+          "Rule 46",
+          "Rule 54"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 1
+        }
+      },
+      {
+        "id": 13,
+        "category": "semantic",
+        "query": "Issuance of credit notes and debit notes",
+        "expected": [
+          "Section 34"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "CHAPTER VII: TAX INVOICE, DEBIT AND CREDIT NOTES 43\u201346",
+          "Section 34",
+          "Rule 53"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 1,
+          "10": 2
+        }
+      },
+      {
+        "id": 14,
+        "category": "semantic",
+        "query": "How is the value of a taxable supply determined?",
+        "expected": [
+          "Section 15"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 15",
+          "Section 15",
+          "Rule 35"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 15,
+        "category": "semantic",
+        "query": "Time of supply of goods",
+        "expected": [
+          "Section 12"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "CHAPTER IV: TIME AND VALUE OF SUPPLY 21\u201325",
+          "Section 12",
+          "Section 12"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 16,
+        "category": "semantic",
+        "query": "Time of supply of services",
+        "expected": [
+          "Section 13"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "CHAPTER IV: TIME AND VALUE OF SUPPLY 21\u201325",
+          "Section 13",
+          "Section 13"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 17,
+        "category": "semantic",
+        "query": "What is the scope of supply under GST?",
+        "expected": [
+          "Section 7"
+        ],
+        "first_rank": 3,
+        "top3": [
+          "Section 20",
+          "Section 21",
+          "Section 7"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 3,
+          "10": 3
+        }
+      },
+      {
+        "id": 18,
+        "category": "semantic",
+        "query": "Levy and collection of central GST",
+        "expected": [
+          "Section 9"
+        ],
+        "first_rank": 3,
+        "top3": [
+          "Section 11",
+          "Section 8",
+          "Section 9"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 1,
+          "10": 2
+        }
+      },
+      {
+        "id": 19,
+        "category": "semantic",
+        "query": "Reverse charge mechanism on notified supplies",
+        "expected": [
+          "Section 9"
+        ],
+        "first_rank": 4,
+        "top3": [
+          "Rule 37",
+          "section 51",
+          "Rule 37"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 20,
+        "category": "semantic",
+        "query": "Power of government to grant exemption from tax",
+        "expected": [
+          "Section 11"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 11",
+          "Section 8",
+          "Section 6"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 21,
+        "category": "semantic",
+        "query": "Input service distributor and distribution of credit",
+        "expected": [
+          "Section 20"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Rule 39",
+          "Section 20",
+          "Chapter VIII of these rules;"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 22,
+        "category": "semantic",
+        "query": "Manner of utilisation of input tax credit in the ledger",
+        "expected": [
+          "Section 49"
+        ],
+        "first_rank": 5,
+        "top3": [
+          "Section 9",
+          "Section 53",
+          "Section 53"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 1,
+          "10": 2
+        }
+      },
+      {
+        "id": 23,
+        "category": "semantic",
+        "query": "Tax deducted at source by government departments",
+        "expected": [
+          "Section 51"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 51",
+          "Rule 66",
+          "section 73"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 3
+        }
+      },
+      {
+        "id": 24,
+        "category": "semantic",
+        "query": "Collection of tax at source by e-commerce operators",
+        "expected": [
+          "Section 52"
+        ],
+        "first_rank": 3,
+        "top3": [
+          "Section 51",
+          "Rule 67",
+          "Section 52"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 25,
+        "category": "semantic",
+        "query": "Interest on delayed payment of tax",
+        "expected": [
+          "Section 50"
+        ],
+        "first_rank": 4,
+        "top3": [
+          "Rule 94",
+          "Rule 94",
+          "Rule 88B"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 26,
+        "category": "semantic",
+        "query": "Self-assessment of tax by registered person",
+        "expected": [
+          "Section 59"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 59",
+          "Section 59",
+          "Instruction No. 0l"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 27,
+        "category": "semantic",
+        "query": "Provisional assessment of tax",
+        "expected": [
+          "Section 60"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 60",
+          "Section 60",
+          "Rule 98"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 28,
+        "category": "semantic",
+        "query": "Scrutiny of returns by the proper officer",
+        "expected": [
+          "Section 61"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 61",
+          "Rule 99",
+          "Section 61"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 3,
+          "10": 4
+        }
+      },
+      {
+        "id": 29,
+        "category": "semantic",
+        "query": "Assessment of non-filers of returns",
+        "expected": [
+          "Section 62"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 62",
+          "Section 62",
+          "Rule 68"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 30,
+        "category": "semantic",
+        "query": "Best judgment assessment of unregistered persons",
+        "expected": [
+          "Section 63"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 63",
+          "Section 63",
+          "CHAPTER XII: ASSESSMENT 72\u201374"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 31,
+        "category": "semantic",
+        "query": "Audit by tax authorities",
+        "expected": [
+          "Section 65"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "CHAPTER XIII: AUDIT 75\u201376",
+          "Section 65",
+          "Section 65"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 32,
+        "category": "semantic",
+        "query": "Special audit by a chartered accountant",
+        "expected": [
+          "Section 66"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Rule 102",
+          "Section 66",
+          "Rule 102"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 33,
+        "category": "semantic",
+        "query": "Power of inspection, search and seizure",
+        "expected": [
+          "Section 67"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "CHAPTER XIV: INSPECTION, SEARCH, SEIZURE AND ARREST 77\u201380",
+          "Section 67",
+          "Section 67"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 34,
+        "category": "semantic",
+        "query": "Power to arrest a person under GST",
+        "expected": [
+          "Section 69"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Arrest under GST - Filing of Caveat in Hon\u2019ble Supreme Court-reg",
+          "Section 69",
+          "Section 69"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 35,
+        "category": "semantic",
+        "query": "Power to summon persons to give evidence",
+        "expected": [
+          "Section 70"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 70",
+          "Section 70",
+          "Rule 132"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 36,
+        "category": "semantic",
+        "query": "Demand of tax not paid without fraud",
+        "expected": [
+          "Section 73"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Section 74",
+          "Section 73",
+          "CHAPTER XV: DEMANDS AND RECOVERY 81\u201391"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 2,
+          "10": 3
+        }
+      },
+      {
+        "id": 37,
+        "category": "semantic",
+        "query": "Demand of tax due to fraud or wilful suppression",
+        "expected": [
+          "Section 74"
+        ],
+        "first_rank": 3,
+        "top3": [
+          "CHAPTER XV: DEMANDS AND RECOVERY 81\u201391",
+          "Section 73",
+          "Section 74"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 2,
+          "10": 3
+        }
+      },
+      {
+        "id": 38,
+        "category": "semantic",
+        "query": "General penalty for contravention",
+        "expected": [
+          "Section 125"
+        ],
+        "first_rank": 3,
+        "top3": [
+          "Section 130",
+          "Section 122",
+          "Section 125"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 39,
+        "category": "semantic",
+        "query": "Penalty for specified offences like fake invoices",
+        "expected": [
+          "Section 122"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Section 132",
+          "Section 122",
+          "Section 122"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 40,
+        "category": "semantic",
+        "query": "Detention and seizure of goods in transit",
+        "expected": [
+          "Section 129"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 129",
+          "Section 129",
+          "section 73"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 41,
+        "category": "semantic",
+        "query": "Confiscation of goods or conveyances",
+        "expected": [
+          "Section 130"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 130",
+          "Section 130",
+          "section 73"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 42,
+        "category": "semantic",
+        "query": "Appeals to the appellate authority",
+        "expected": [
+          "Section 107"
+        ],
+        "first_rank": 6,
+        "top3": [
+          "Section 100",
+          "Section 101",
+          "Section 100"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 2
+        }
+      },
+      {
+        "id": 43,
+        "category": "semantic",
+        "query": "Appeals to the appellate tribunal",
+        "expected": [
+          "Section 112"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 112",
+          "CHAPTER XVIII: APPEALS AND REVISION 103\u2013119",
+          "Rule 111"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 44,
+        "category": "semantic",
+        "query": "Application for advance ruling",
+        "expected": [
+          "Section 97"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "CHAPTER XVII: ADVANCE RULING 96\u2013102",
+          "Section 97",
+          "Section 97"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 45,
+        "category": "semantic",
+        "query": "Anti-profiteering measure",
+        "expected": [
+          "Section 171"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 171",
+          "Rule 129",
+          "section 171"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 3
+        }
+      },
+      {
+        "id": 46,
+        "category": "semantic",
+        "query": "Refund of tax and unutilised credit",
+        "expected": [
+          "Section 54"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 54",
+          "Section 54",
+          "Rule 96A"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 47,
+        "category": "semantic",
+        "query": "Interest on delayed refunds",
+        "expected": [
+          "Section 56"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 56",
+          "Rule 94",
+          "Rule 94"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 48,
+        "category": "semantic",
+        "query": "Provisional attachment to protect revenue",
+        "expected": [
+          "Section 83"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 83",
+          "section 83",
+          "section 62"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 3,
+          "10": 3
+        }
+      },
+      {
+        "id": 49,
+        "category": "semantic",
+        "query": "Recovery of tax by the proper officer",
+        "expected": [
+          "Section 79"
+        ],
+        "first_rank": 9,
+        "top3": [
+          "Rule 144",
+          "Rule 144",
+          "Section 78"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 1
+        }
+      },
+      {
+        "id": 50,
+        "category": "semantic",
+        "query": "Transitional arrangements for input tax credit",
+        "expected": [
+          "Section 140"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Section 18",
+          "Section 140",
+          "CHAPTER XX: TRANSITIONAL PROVISIONS 132\u2013140"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 51,
+        "category": "semantic",
+        "query": "Procedure for job work and inputs sent to job worker",
+        "expected": [
+          "Section 143"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 143",
+          "Section 143",
+          "Section 19"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 52,
+        "category": "semantic",
+        "query": "Furnishing of returns by registered persons",
+        "expected": [
+          "Section 39"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 39",
+          "section 37",
+          "Section 39"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 53,
+        "category": "semantic",
+        "query": "First return after registration",
+        "expected": [
+          "Section 40"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 40",
+          "Section 40",
+          "Section 45"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 54,
+        "category": "semantic",
+        "query": "Annual return filing requirement",
+        "expected": [
+          "Section 44"
+        ],
+        "first_rank": 10,
+        "top3": [
+          "section 51",
+          "section 52",
+          "Rule 80"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 1
+        }
+      },
+      {
+        "id": 55,
+        "category": "semantic",
+        "query": "Late fee for delayed filing of returns",
+        "expected": [
+          "Section 47"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 47",
+          "Section 47",
+          "Rule 42"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 56,
+        "category": "semantic",
+        "query": "Liability to pay tax in case of transfer of business",
+        "expected": [
+          "Section 85"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 85",
+          "Section 85",
+          "CHAPTER XVI: LIABILITY TO PAY IN CERTAIN CASES 92\u201395"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 57,
+        "category": "semantic",
+        "query": "Tax wrongfully collected and paid to government",
+        "expected": [
+          "Section 77"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 77",
+          "CHAPTER VI: DEMANDS AND RECOVERY 378-378",
+          "Section 12"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 58,
+        "category": "semantic",
+        "query": "Rounding off of tax amount",
+        "expected": [
+          "Section 170"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 170",
+          "Section 170",
+          "Section 79"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 59,
+        "category": "semantic",
+        "query": "GST compliance rating of taxpayers",
+        "expected": [
+          "Section 149"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 149",
+          "Section 149",
+          "Instruction No. 04/2024-GST"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 60,
+        "category": "semantic",
+        "query": "Powers of GST officers under the Act",
+        "expected": [
+          "Section 5"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 5",
+          "CHAPTER II: ADMINISTRATION 373-373",
+          "Section 5"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 3,
+          "10": 3
+        }
+      },
+      {
+        "id": 61,
+        "category": "semantic",
+        "query": "E-way bill for movement of goods",
+        "expected": [
+          "Rule 138"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "CHAPTER XVI - E-WAY RULES",
+          "rule 138",
+          "CHAPTER XVI E-WAY RULES"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 62,
+        "category": "semantic",
+        "query": "Documentary requirements and conditions for claiming input tax credit",
+        "expected": [
+          "Rule 36",
+          "Section 16"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 36",
+          "Rule 36",
+          "Section 16"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 3,
+          "10": 4
+        }
+      },
+      {
+        "id": 63,
+        "category": "semantic",
+        "query": "Reversal of input tax credit for exempt supplies",
+        "expected": [
+          "Rule 42",
+          "Rule 43"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 43",
+          "Rule 42",
+          "Rule 43"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 3,
+          "10": 3
+        }
+      },
+      {
+        "id": 64,
+        "category": "semantic",
+        "query": "Reversal of credit on capital goods used for exempt supply",
+        "expected": [
+          "Rule 43"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 43",
+          "Rule 43",
+          "Section 17"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 65,
+        "category": "semantic",
+        "query": "Reversal of credit for non-payment to supplier within 180 days",
+        "expected": [
+          "Rule 37",
+          "Section 16"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 37",
+          "Rule 37",
+          "Rule 37"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 4,
+          "10": 4
+        }
+      },
+      {
+        "id": 66,
+        "category": "semantic",
+        "query": "Refund of unutilised credit on account of inverted duty structure",
+        "expected": [
+          "Rule 89"
+        ],
+        "first_rank": null,
+        "top3": [
+          "section 50",
+          "Rule 96A",
+          "section 27"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 67,
+        "category": "semantic",
+        "query": "Format and rules for issuing a tax invoice",
+        "expected": [
+          "Rule 46"
+        ],
+        "first_rank": 8,
+        "top3": [
+          "Rule 48",
+          "Rule 53",
+          "Rule 47"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 1
+        }
+      },
+      {
+        "id": 68,
+        "category": "semantic",
+        "query": "Determination of value of supply rules",
+        "expected": [
+          "Rule 30",
+          "Rule 28"
+        ],
+        "first_rank": 5,
+        "top3": [
+          "Rule 32",
+          "Rule 31",
+          "CHAPTER IV : DETERMINATION OF VALUE OF SUPPLY [RULES 27-35] 185-190"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 1,
+          "10": 2
+        }
+      },
+      {
+        "id": 69,
+        "category": "semantic",
+        "query": "Blocking of electronic credit ledger",
+        "expected": [
+          "Rule 86A"
+        ],
+        "first_rank": null,
+        "top3": [
+          "Rule 86",
+          "section 50",
+          "rule 86"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 70,
+        "category": "semantic",
+        "query": "Restrictions on use of amount in electronic credit ledger",
+        "expected": [
+          "Rule 86B"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 86B",
+          "rule 36",
+          "Rule 86A"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 71,
+        "category": "semantic",
+        "query": "Application form and procedure for registration",
+        "expected": [
+          "Rule 8"
+        ],
+        "first_rank": null,
+        "top3": [
+          "Rule 12",
+          "Rule 12",
+          "Rule 20"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 72,
+        "category": "semantic",
+        "query": "Conditions and restrictions for composition levy",
+        "expected": [
+          "Rule 5"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Section 10",
+          "Rule 5",
+          "Rule 5"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 73,
+        "category": "semantic",
+        "query": "Manner of claiming refund of tax",
+        "expected": [
+          "Rule 89"
+        ],
+        "first_rank": 5,
+        "top3": [
+          "Section 54",
+          "Section 54",
+          "Rule 95"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 1,
+          "10": 2
+        }
+      },
+      {
+        "id": 74,
+        "category": "semantic",
+        "query": "Validity period of an e-way bill",
+        "expected": [
+          "Rule 138"
+        ],
+        "first_rank": 4,
+        "top3": [
+          "CHAPTER XVI - E-WAY RULES",
+          "CHAPTER XVI E-WAY RULES",
+          "Rule 15"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 1,
+          "10": 2
+        }
+      },
+      {
+        "id": 75,
+        "category": "semantic",
+        "query": "Recovery of tax through specified modes by officer",
+        "expected": [
+          "Rule 142",
+          "Section 79"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 79",
+          "Section 79",
+          "Rule 156"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 76,
+        "category": "semantic",
+        "query": "Provisional attachment of property procedure",
+        "expected": [
+          "Rule 159",
+          "Section 83"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "section 83",
+          "section 62",
+          "Rule 159"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 4,
+          "10": 6
+        }
+      },
+      {
+        "id": 77,
+        "category": "exact_citation",
+        "query": "Section 16",
+        "expected": [
+          "Section 16"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 16",
+          "Section 16",
+          "Section 83"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 3,
+          "10": 3
+        }
+      },
+      {
+        "id": 78,
+        "category": "exact_citation",
+        "query": "Section 17(5)",
+        "expected": [
+          "Section 17"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "section 17",
+          "section 17",
+          "Rule 17"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 4,
+          "10": 6
+        }
+      },
+      {
+        "id": 79,
+        "category": "exact_citation",
+        "query": "Section 74",
+        "expected": [
+          "Section 74"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "section 74",
+          "section 74",
+          "Section 74"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 3,
+          "10": 6
+        }
+      },
+      {
+        "id": 80,
+        "category": "exact_citation",
+        "query": "Section 50",
+        "expected": [
+          "Section 50"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "section 50",
+          "section 50",
+          "section 50"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 3,
+          "10": 6
+        }
+      },
+      {
+        "id": 81,
+        "category": "exact_citation",
+        "query": "Section 54",
+        "expected": [
+          "Section 54"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "section 54",
+          "section 54",
+          "Section 54"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 3,
+          "10": 4
+        }
+      },
+      {
+        "id": 82,
+        "category": "exact_citation",
+        "query": "Section 29",
+        "expected": [
+          "Section 29"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "section 29",
+          "Rule 159",
+          "section 29"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 4,
+          "10": 5
+        }
+      },
+      {
+        "id": 83,
+        "category": "exact_citation",
+        "query": "Section 73",
+        "expected": [
+          "Section 73"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "section 73",
+          "section 73",
+          "section 73"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 4,
+          "10": 7
+        }
+      },
+      {
+        "id": 84,
+        "category": "exact_citation",
+        "query": "Section 22",
+        "expected": [
+          "Section 22"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 22",
+          "Section 22",
+          "Rule 22"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 5
+        }
+      },
+      {
+        "id": 85,
+        "category": "exact_citation",
+        "query": "Section 9",
+        "expected": [
+          "Section 9"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "section 9",
+          "section 9",
+          "section 9"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 4,
+          "10": 8
+        }
+      },
+      {
+        "id": 86,
+        "category": "exact_citation",
+        "query": "Section 2",
+        "expected": [
+          "Section 2"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Rule 2",
+          "Section 2",
+          "section 2"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 2,
+          "5": 3,
+          "10": 4
+        }
+      },
+      {
+        "id": 87,
+        "category": "exact_citation",
+        "query": "Rule 89",
+        "expected": [
+          "Rule 89"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 89",
+          "Section 89",
+          "Rule 90"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 2
+        }
+      },
+      {
+        "id": 88,
+        "category": "exact_citation",
+        "query": "Rule 138",
+        "expected": [
+          "Rule 138"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 138",
+          "rule 138",
+          "Section 138"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 89,
+        "category": "exact_citation",
+        "query": "Rule 86A",
+        "expected": [
+          "Rule 86A"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 86A",
+          "Rule 86",
+          "rule 86"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 90,
+        "category": "exact_citation",
+        "query": "Rule 42",
+        "expected": [
+          "Rule 42"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 42",
+          "Section 42",
+          "Section 42"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 2,
+          "10": 3
+        }
+      },
+      {
+        "id": 91,
+        "category": "exact_citation",
+        "query": "Rule 36",
+        "expected": [
+          "Rule 36"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "rule 36",
+          "Rule 36",
+          "rule 36"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 4,
+          "10": 4
+        }
+      },
+      {
+        "id": 92,
+        "category": "paraphrased",
+        "query": "The taxpayer claimed ITC but the supplier did not file GSTR-1 so the credit is not reflected in GSTR-2B.",
+        "expected": [
+          "Rule 36",
+          "Section 16"
+        ],
+        "first_rank": 3,
+        "top3": [
+          "section 42",
+          "Chapter VI are contained in the said document 1 [****]:",
+          "section 16"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 93,
+        "category": "paraphrased",
+        "query": "Input tax credit was reversed because payment to the supplier was not made within 180 days.",
+        "expected": [
+          "Rule 37",
+          "Section 16"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "section 16",
+          "Rule 37",
+          "Rule 37"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 3,
+          "10": 4
+        }
+      },
+      {
+        "id": 94,
+        "category": "paraphrased",
+        "query": "Excess input tax credit was claimed in GSTR-3B compared to GSTR-2B.",
+        "expected": [
+          "Rule 36",
+          "Section 16"
+        ],
+        "first_rank": null,
+        "top3": [
+          "section 42",
+          "Section 3",
+          "Rule 71"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 95,
+        "category": "paraphrased",
+        "query": "Reverse charge was not discharged on goods transport agency and legal services.",
+        "expected": [
+          "Section 9"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 9",
+          "Section 9",
+          "Section 7"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 96,
+        "category": "paraphrased",
+        "query": "The value declared in the e-way bill differs from the value in the tax invoice.",
+        "expected": [
+          "Rule 138"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "CHAPTER XVI - E-WAY RULES",
+          "Rule 138",
+          "CHAPTER XVI E-WAY RULES"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 97,
+        "category": "paraphrased",
+        "query": "The taxpayer submitted a recomputed statement for refund on inverted duty structure.",
+        "expected": [
+          "Rule 89"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Rule 95",
+          "Rule 89",
+          "Rule 96"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 98,
+        "category": "paraphrased",
+        "query": "Registration was cancelled because returns were not filed for a continuous period of six months.",
+        "expected": [
+          "Section 29"
+        ],
+        "first_rank": 4,
+        "top3": [
+          "Bhushan Chandra Deka v. Union of India (High Court of Gauhati)",
+          "Rule 21",
+          "Rule 21"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 99,
+        "category": "paraphrased",
+        "query": "The taxpayer paid the tax along with interest for the delayed period.",
+        "expected": [
+          "Section 50"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 50",
+          "Section 50",
+          "Rule 94"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 100,
+        "category": "paraphrased",
+        "query": "There is a discrepancy between the turnover declared in GSTR-1 and GSTR-3B.",
+        "expected": [
+          "Section 59",
+          "Section 37"
+        ],
+        "first_rank": null,
+        "top3": [
+          "Instruction No. 0l",
+          "Rule 71",
+          "Section 3"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 101,
+        "category": "paraphrased",
+        "query": "Goods were detained during transit for want of valid documents.",
+        "expected": [
+          "Section 129"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 129",
+          "Section 129",
+          "Sai Auto Mobiles v. Commissioner Central Goods Service Tax and Central Excise (High Court of Allahabad)"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 3
+        }
+      },
+      {
+        "id": 102,
+        "category": "paraphrased",
+        "query": "The taxpayer availed credit on purchase of a passenger motor car.",
+        "expected": [
+          "Section 17"
+        ],
+        "first_rank": 3,
+        "top3": [
+          "section 18",
+          "section 50",
+          "Section 17"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 103,
+        "category": "paraphrased",
+        "query": "A credit note was issued for goods returned by the customer.",
+        "expected": [
+          "Section 34"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 34",
+          "Section 34",
+          "Section 142"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 104,
+        "category": "paraphrased",
+        "query": "The composition taxpayer crossed the prescribed turnover limit during the year.",
+        "expected": [
+          "Section 10"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 10",
+          "section 9",
+          "Schedule II, and"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 2
+        }
+      },
+      {
+        "id": 105,
+        "category": "paraphrased",
+        "query": "Tax short paid due to clerical error was voluntarily deposited through DRC-03.",
+        "expected": [
+          "Section 73"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Instruction No. 01/2022-23",
+          "Section 73",
+          "Instruction No. 01/2022-23"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 1,
+          "10": 3
+        }
+      },
+      {
+        "id": 106,
+        "category": "paraphrased",
+        "query": "Invoices were issued without any actual supply of goods to pass on fraudulent credit.",
+        "expected": [
+          "Section 122",
+          "Section 132"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Instruction No. 03/2023-GST",
+          "Section 122",
+          "Instruction No. 01/2023-GST"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 2,
+          "10": 4
+        }
+      },
+      {
+        "id": 107,
+        "category": "paraphrased",
+        "query": "Interest was demanded on the gross tax liability instead of the net cash liability.",
+        "expected": [
+          "Section 50"
+        ],
+        "first_rank": 3,
+        "top3": [
+          "Administrative instructions for recovery of interest on net cash tax liability",
+          "Administrative instructions for recovery of interest on net cash tax liability",
+          "Section 50"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 108,
+        "category": "paraphrased",
+        "query": "No opportunity of personal hearing was given before passing the order.",
+        "expected": [
+          "Section 75"
+        ],
+        "first_rank": null,
+        "top3": [
+          "PEI Industries v. Union of India (High Court of Delhi)",
+          "Section 101",
+          "Section 104"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 109,
+        "category": "paraphrased",
+        "query": "The taxpayer seeks dropping of audit observations after paying admitted liability.",
+        "expected": [
+          "Section 65"
+        ],
+        "first_rank": 4,
+        "top3": [
+          "section 38",
+          "Section 155",
+          "Rule 73"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 110,
+        "category": "paraphrased",
+        "query": "Late fee was levied for the delay in filing the annual return.",
+        "expected": [
+          "Section 47"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "section 44",
+          "Section 47",
+          "Section 47"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 111,
+        "category": "paraphrased",
+        "query": "The department initiated recovery of self-assessed tax declared but not paid.",
+        "expected": [
+          "Section 79",
+          "Section 75"
+        ],
+        "first_rank": null,
+        "top3": [
+          "Instruction No. 0l",
+          "Instruction No. 0l",
+          "Instruction No. 0l"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 112,
+        "category": "judgment",
+        "query": "Was the arrest and detention of the taxpayer by DGGI lawful under the CGST Act?",
+        "expected": [
+          "src:Ashish_Tyagi"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Ashish Tyagi v. Director General of GST Intelligence (High Court of Allahabad)",
+          "Ashish Tyagi v. Director General of GST Intelligence (High Court of Allahabad)",
+          "Instruction No. 01/2025-GST"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 113,
+        "category": "judgment",
+        "query": "Can an order under Section 74 be challenged citing exoneration in prior State GST proceedings?",
+        "expected": [
+          "src:PEI_Industries"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "PEI Industries v. Union of India (High Court of Delhi)",
+          "Section 75",
+          "CHAPTER XVIII - DEMANDS AND RECOVERY"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 114,
+        "category": "judgment",
+        "query": "Does non-supply of relied upon documents vitiate the adjudication for breach of natural justice?",
+        "expected": [
+          "src:Sai_Auto"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Sai Auto Mobiles v. Commissioner Central Goods Service Tax and Central Excise (High Court of Allahabad)",
+          "Section 111",
+          "PEI Industries v. Union of India (High Court of Delhi)"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 115,
+        "category": "judgment",
+        "query": "Is a taxpayer entitled to restoration of GST registration cancelled for non-filing of returns?",
+        "expected": [
+          "src:Bhushan_Chandra_Deka"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Bhushan Chandra Deka v. Union of India (High Court of Gauhati)",
+          "Rule 23",
+          "Rule 23"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 3
+        }
+      },
+      {
+        "id": 116,
+        "category": "notification",
+        "query": "Guidelines for expediting pending GST refund claims",
+        "expected": [
+          "src:GST-Refunds-Clarification"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Instruction No. 2/1/2020-GST",
+          "Rule 90",
+          "Rule 90"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 117,
+        "category": "notification",
+        "query": "Recovery of self-assessed tax under section 79 covered by explanation to section 75(12)",
+        "expected": [
+          "src:Guidelines_for_recovery_under_section_79"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Instruction No. 0l",
+          "section 74A",
+          "Instruction No. 0l"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 3,
+          "10": 3
+        }
+      },
+      {
+        "id": 118,
+        "category": "notification",
+        "query": "Instruction on the power to arrest under Section 69 of the CGST Act",
+        "expected": [
+          "src:Instruction-02-19-20"
+        ],
+        "first_rank": null,
+        "top3": [
+          "Section 69",
+          "Section 69",
+          "Instruction No. 01/2025-GST"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 119,
+        "category": "notification",
+        "query": "Conditions precedent and procedure for arrest under GST",
+        "expected": [
+          "src:Instructuon-No-02-2022-23-INV"
+        ],
+        "first_rank": 7,
+        "top3": [
+          "Section 69",
+          "Instruction No. 01/2025-GST",
+          "Ashish Tyagi v. Director General of GST Intelligence (High Court of Allahabad)"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 1
+        }
+      },
+      {
+        "id": 120,
+        "category": "notification",
+        "query": "Release of seized goods under Section 67 and Rule 140",
+        "expected": [
+          "src:Instruction-04-19-20"
+        ],
+        "first_rank": 6,
+        "top3": [
+          "Rule 140",
+          "Rule 140",
+          "section 67"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 1
+        }
+      },
+      {
+        "id": 121,
+        "category": "notification",
+        "query": "Constitution of Grievance Redressal Committee for GST taxpayers",
+        "expected": [
+          "src:Instruction_Grievance_Redressal_Committee_GST"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Instruction_Grievance_Redressal_Committee_GST.pdf",
+          "Instruction_Grievance_Redressal_Committee_GST.pdf",
+          "Instruction_Grievance_Redressal_Committee_GST.pdf"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 3,
+          "10": 3
+        }
+      },
+      {
+        "id": 122,
+        "category": "notification",
+        "query": "Interest charged on net cash tax liability and amendment to section 50",
+        "expected": [
+          "src:Interest_sec_50"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Administrative instructions for recovery of interest on net cash tax liability",
+          "Administrative instructions for recovery of interest on net cash tax liability",
+          "Section 50"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 123,
+        "category": "notification",
+        "query": "Special drive against fake GST registrations and reporting",
+        "expected": [
+          "src:ins-gst-no-02-2024",
+          "src:gst-ins-01-2023"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Instruction No. 01/2023-GST",
+          "Instruction No. 02/2024-GST",
+          "Instruction No. 01/2023-GST"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 5,
+          "10": 8
+        }
+      },
+      {
+        "id": 124,
+        "category": "notification",
+        "query": "Tax implications of secondment of employees by overseas entities",
+        "expected": [
+          "src:ins-gst-no-05-2023"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Instruction No. 05/2023-GST",
+          "Instruction No. 05/2023-GST",
+          "Section 94"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 125,
+        "category": "notification",
+        "query": "Timely production of records and information for GST audit",
+        "expected": [
+          "src:ins-gst-05-2025"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Instruction No. 05/2025-GST",
+          "Rule 57",
+          "Rule 101"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 126,
+        "category": "notification",
+        "query": "Documents to be sought while processing registration applications",
+        "expected": [
+          "src:ins-gst-no-03-2025"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Instruction No. 03/2025-GST",
+          "Instruction No. 03/2025-GST",
+          "Instruction No. 03/2025-GST"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 4,
+          "10": 4
+        }
+      },
+      {
+        "id": 127,
+        "category": "notification",
+        "query": "Guidelines on blocking of electronic credit ledger under Rule 86A",
+        "expected": [
+          "src:Guidelines_on_Rule_86A",
+          "Rule 86A"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 86",
+          "rule 864",
+          "Rule 86A"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 4,
+          "10": 4
+        }
+      },
+      {
+        "id": 128,
+        "category": "notification",
+        "query": "Guidelines for provisional attachment of property",
+        "expected": [
+          "src:Guidelines_for_Provisional_Attachment",
+          "Section 83"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "section 83",
+          "section 62",
+          "Rule 159"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 3,
+          "10": 5
+        }
+      },
+      {
+        "id": 129,
+        "category": "date_sensitive",
+        "query": "Conditions for claiming input tax credit",
+        "expected": [
+          "Section 16"
+        ],
+        "first_rank": 5,
+        "top3": [
+          "Rule 36",
+          "Rule 36",
+          "Rule 40"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 1,
+          "10": 2
+        }
+      },
+      {
+        "id": 130,
+        "category": "date_sensitive",
+        "query": "E-way bill requirement for movement of goods",
+        "expected": [
+          "Rule 138"
+        ],
+        "first_rank": 3,
+        "top3": [
+          "CHAPTER XVI - E-WAY RULES",
+          "CHAPTER XVI E-WAY RULES",
+          "rule 138"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 131,
+        "category": "date_sensitive",
+        "query": "Interest on delayed payment of tax",
+        "expected": [
+          "Section 50"
+        ],
+        "first_rank": 4,
+        "top3": [
+          "Rule 94",
+          "Rule 94",
+          "Rule 88B"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 132,
+        "category": "date_sensitive",
+        "query": "Cancellation of registration provisions in force",
+        "expected": [
+          "Section 29"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Section 30",
+          "Section 29",
+          "Section 30"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 1,
+          "10": 3
+        }
+      },
+      {
+        "id": 133,
+        "category": "date_sensitive",
+        "query": "Refund of unutilised input tax credit",
+        "expected": [
+          "Section 54"
+        ],
+        "first_rank": 3,
+        "top3": [
+          "section 27",
+          "Rule 96A",
+          "Section 54"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 2,
+          "10": 2
+        }
+      }
+    ]
+  },
+  "cross_encoder": {
+    "mode": "cross_encoder",
+    "elapsed_s": 172.2,
+    "overall": {
+      "recall@1": 0.631578947368421,
+      "P@1": 0.631578947368421,
+      "nDCG@1": 0.631578947368421,
+      "recall@3": 0.8421052631578947,
+      "P@3": 0.531328320802005,
+      "nDCG@3": 0.755546355773366,
+      "recall@5": 0.8872180451127819,
+      "P@5": 0.4,
+      "nDCG@5": 0.7743163696587996,
+      "recall@10": 0.9323308270676691,
+      "P@10": 0.24736842105263157,
+      "nDCG@10": 0.7884453895708279,
+      "MRR": 0.7416517484186657,
+      "n": 133
+    },
+    "by_category": {
+      "date_sensitive": {
+        "recall@1": 0.6,
+        "P@1": 0.6,
+        "nDCG@1": 0.6,
+        "recall@3": 0.8,
+        "P@3": 0.4666666666666667,
+        "nDCG@3": 0.7,
+        "recall@5": 1.0,
+        "P@5": 0.32,
+        "nDCG@5": 0.7861353116146785,
+        "recall@10": 1.0,
+        "P@10": 0.22,
+        "nDCG@10": 0.7861353116146785,
+        "MRR": 0.7166666666666667,
+        "n": 5
+      },
+      "exact_citation": {
+        "recall@1": 0.9333333333333333,
+        "P@1": 0.9333333333333333,
+        "nDCG@1": 0.9333333333333333,
+        "recall@3": 0.9333333333333333,
+        "P@3": 0.8444444444444444,
+        "nDCG@3": 0.9333333333333333,
+        "recall@5": 1.0,
+        "P@5": 0.76,
+        "nDCG@5": 0.9620451038715596,
+        "recall@10": 1.0,
+        "P@10": 0.5266666666666666,
+        "nDCG@10": 0.9620451038715596,
+        "MRR": 0.95,
+        "n": 15
+      },
+      "judgment": {
+        "recall@1": 1.0,
+        "P@1": 1.0,
+        "nDCG@1": 1.0,
+        "recall@3": 1.0,
+        "P@3": 0.4166666666666667,
+        "nDCG@3": 1.0,
+        "recall@5": 1.0,
+        "P@5": 0.25,
+        "nDCG@5": 1.0,
+        "recall@10": 1.0,
+        "P@10": 0.2,
+        "nDCG@10": 1.0,
+        "MRR": 1.0,
+        "n": 4
+      },
+      "notification": {
+        "recall@1": 0.7692307692307693,
+        "P@1": 0.7692307692307693,
+        "nDCG@1": 0.7692307692307693,
+        "recall@3": 0.9230769230769231,
+        "P@3": 0.5384615384615384,
+        "nDCG@3": 0.8662968851648396,
+        "recall@5": 0.9230769230769231,
+        "P@5": 0.4461538461538462,
+        "nDCG@5": 0.8662968851648396,
+        "recall@10": 1.0,
+        "P@10": 0.3,
+        "nDCG@10": 0.8894530386774536,
+        "MRR": 0.8547008547008547,
+        "n": 13
+      },
+      "paraphrased": {
+        "recall@1": 0.4,
+        "P@1": 0.4,
+        "nDCG@1": 0.4,
+        "recall@3": 0.55,
+        "P@3": 0.35,
+        "nDCG@3": 0.4880929753571458,
+        "recall@5": 0.65,
+        "P@5": 0.26,
+        "nDCG@5": 0.5267782560805999,
+        "recall@10": 0.8,
+        "P@10": 0.155,
+        "nDCG@10": 0.5723514053790554,
+        "MRR": 0.5038095238095238,
+        "n": 20
+      },
+      "semantic": {
+        "recall@1": 0.5921052631578947,
+        "P@1": 0.5921052631578947,
+        "nDCG@1": 0.5921052631578947,
+        "recall@3": 0.881578947368421,
+        "P@3": 0.5263157894736842,
+        "nDCG@3": 0.7626835039943667,
+        "recall@5": 0.9078947368421053,
+        "P@5": 0.37105263157894736,
+        "nDCG@5": 0.774017097627877,
+        "recall@10": 0.9342105263157895,
+        "P@10": 0.2118421052631579,
+        "nDCG@10": 0.7827890274524384,
+        "MRR": 0.7318295739348372,
+        "n": 76
+      }
+    },
+    "per_query": [
+      {
+        "id": 1,
+        "category": "semantic",
+        "query": "What are the conditions for taking input tax credit?",
+        "expected": [
+          "Section 16"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 16",
+          "Section 16",
+          "CHAPTER V: INPUT TAX CREDIT 26\u201334"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 2,
+        "category": "semantic",
+        "query": "Which input tax credit is blocked or ineligible?",
+        "expected": [
+          "Section 17"
+        ],
+        "first_rank": 3,
+        "top3": [
+          "Rule 86",
+          "CHAPTER V: INPUT TAX CREDIT 26\u201334",
+          "Section 17"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 1,
+          "10": 3
+        }
+      },
+      {
+        "id": 3,
+        "category": "semantic",
+        "query": "Can input tax credit be claimed on motor vehicles?",
+        "expected": [
+          "Section 17"
+        ],
+        "first_rank": null,
+        "top3": [
+          "section 18",
+          "Rule 36",
+          "section 31"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 4,
+        "category": "semantic",
+        "query": "Apportionment of credit between taxable and exempt supplies",
+        "expected": [
+          "Section 17"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 17",
+          "Section 17",
+          "Rule 43"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 4
+        }
+      },
+      {
+        "id": 5,
+        "category": "semantic",
+        "query": "Composition levy scheme for small taxpayers",
+        "expected": [
+          "Section 10"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "CHAPTER II",
+          "Section 10",
+          "Section 10"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 2,
+          "5": 2,
+          "10": 3
+        }
+      },
+      {
+        "id": 6,
+        "category": "semantic",
+        "query": "Threshold turnover limit for GST registration",
+        "expected": [
+          "Section 22"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 22",
+          "Section 22",
+          "Section 12"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 7,
+        "category": "semantic",
+        "query": "Persons not liable for registration",
+        "expected": [
+          "Section 23"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 23",
+          "Section 23",
+          "CHAPTER VI: REGISTRATION 35\u201342"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 8,
+        "category": "semantic",
+        "query": "Cases requiring compulsory registration",
+        "expected": [
+          "Section 24"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 24",
+          "CHAPTER VI: REGISTRATION 35\u201342",
+          "Section 24"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 9,
+        "category": "semantic",
+        "query": "Procedure for obtaining GST registration",
+        "expected": [
+          "Section 25"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Rule 13",
+          "section 25",
+          "Instruction No. 03/2023-GST"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 10,
+        "category": "semantic",
+        "query": "Cancellation of GST registration",
+        "expected": [
+          "Section 29"
+        ],
+        "first_rank": null,
+        "top3": [
+          "Rule 20",
+          "Rule 22",
+          "Rule 23"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 11,
+        "category": "semantic",
+        "query": "Revocation of cancellation of registration",
+        "expected": [
+          "Section 30"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Rule 23",
+          "Section 30",
+          "Rule 23"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 12,
+        "category": "semantic",
+        "query": "What must a tax invoice contain?",
+        "expected": [
+          "Section 31"
+        ],
+        "first_rank": 7,
+        "top3": [
+          "Rule 53",
+          "Rule 53",
+          "Rule 54"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 2
+        }
+      },
+      {
+        "id": 13,
+        "category": "semantic",
+        "query": "Issuance of credit notes and debit notes",
+        "expected": [
+          "Section 34"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 34",
+          "Section 34",
+          "CHAPTER VI : TAX INVOICE, CREDIT AND DEBIT NOTES [RULES 46-55A] 212-221"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 14,
+        "category": "semantic",
+        "query": "How is the value of a taxable supply determined?",
+        "expected": [
+          "Section 15"
+        ],
+        "first_rank": 4,
+        "top3": [
+          "Rule 35",
+          "CHAPTER IV: TIME AND VALUE OF SUPPLY 21\u201325",
+          "Rule 35"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 1,
+          "10": 2
+        }
+      },
+      {
+        "id": 15,
+        "category": "semantic",
+        "query": "Time of supply of goods",
+        "expected": [
+          "Section 12"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 12",
+          "CHAPTER IV: TIME AND VALUE OF SUPPLY 21\u201325",
+          "Section 12"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 16,
+        "category": "semantic",
+        "query": "Time of supply of services",
+        "expected": [
+          "Section 13"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "CHAPTER IV: TIME AND VALUE OF SUPPLY 21\u201325",
+          "Section 13",
+          "Section 13"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 17,
+        "category": "semantic",
+        "query": "What is the scope of supply under GST?",
+        "expected": [
+          "Section 7"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 7",
+          "Section 7",
+          "Section 21"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 18,
+        "category": "semantic",
+        "query": "Levy and collection of central GST",
+        "expected": [
+          "Section 9"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "CHAPTER III: LEVY AND COLLECTION OF TAX 374-375",
+          "Section 9",
+          "Section 9"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 2,
+          "5": 3,
+          "10": 3
+        }
+      },
+      {
+        "id": 19,
+        "category": "semantic",
+        "query": "Reverse charge mechanism on notified supplies",
+        "expected": [
+          "Section 9"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 9",
+          "Section 9",
+          "Section 7"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 20,
+        "category": "semantic",
+        "query": "Power of government to grant exemption from tax",
+        "expected": [
+          "Section 11"
+        ],
+        "first_rank": 3,
+        "top3": [
+          "Section 6",
+          "Section 8",
+          "Section 11"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 21,
+        "category": "semantic",
+        "query": "Input service distributor and distribution of credit",
+        "expected": [
+          "Section 20"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 20",
+          "Rule 39",
+          "section 5"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 22,
+        "category": "semantic",
+        "query": "Manner of utilisation of input tax credit in the ledger",
+        "expected": [
+          "Section 49"
+        ],
+        "first_rank": null,
+        "top3": [
+          "section 50",
+          "section 9",
+          "Section 53"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 23,
+        "category": "semantic",
+        "query": "Tax deducted at source by government departments",
+        "expected": [
+          "Section 51"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "section 73",
+          "Section 51",
+          "Section 51"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 2,
+          "5": 2,
+          "10": 3
+        }
+      },
+      {
+        "id": 24,
+        "category": "semantic",
+        "query": "Collection of tax at source by e-commerce operators",
+        "expected": [
+          "Section 52"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 52",
+          "Section 52",
+          "Rule 67"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 25,
+        "category": "semantic",
+        "query": "Interest on delayed payment of tax",
+        "expected": [
+          "Section 50"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 50",
+          "Section 50",
+          "Rule 88B"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 26,
+        "category": "semantic",
+        "query": "Self-assessment of tax by registered person",
+        "expected": [
+          "Section 59"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 59",
+          "Section 59",
+          "Section 41"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 27,
+        "category": "semantic",
+        "query": "Provisional assessment of tax",
+        "expected": [
+          "Section 60"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 60",
+          "Section 60",
+          "CHAPTER XII: ASSESSMENT 72\u201374"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 28,
+        "category": "semantic",
+        "query": "Scrutiny of returns by the proper officer",
+        "expected": [
+          "Section 61"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 61",
+          "Section 61",
+          "Section 61"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 3,
+          "10": 3
+        }
+      },
+      {
+        "id": 29,
+        "category": "semantic",
+        "query": "Assessment of non-filers of returns",
+        "expected": [
+          "Section 62"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 62",
+          "CHAPTER XII: ASSESSMENT 72\u201374",
+          "Section 62"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 30,
+        "category": "semantic",
+        "query": "Best judgment assessment of unregistered persons",
+        "expected": [
+          "Section 63"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 63",
+          "Section 63",
+          "CHAPTER XII: ASSESSMENT 72\u201374"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 31,
+        "category": "semantic",
+        "query": "Audit by tax authorities",
+        "expected": [
+          "Section 65"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 65",
+          "Section 65",
+          "CHAPTER XIII: AUDIT 75\u201376"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 32,
+        "category": "semantic",
+        "query": "Special audit by a chartered accountant",
+        "expected": [
+          "Section 66"
+        ],
+        "first_rank": 3,
+        "top3": [
+          "Rule 102",
+          "Rule 102",
+          "Section 66"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 33,
+        "category": "semantic",
+        "query": "Power of inspection, search and seizure",
+        "expected": [
+          "Section 67"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "CHAPTER XIV: INSPECTION, SEARCH, SEIZURE AND ARREST 77\u201380",
+          "Section 67",
+          "Section 67"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 2,
+          "5": 2,
+          "10": 3
+        }
+      },
+      {
+        "id": 34,
+        "category": "semantic",
+        "query": "Power to arrest a person under GST",
+        "expected": [
+          "Section 69"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 69",
+          "Arrest under GST - Filing of Caveat in Hon\u2019ble Supreme Court-reg",
+          "Instruction No. 01/2025-GST"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 35,
+        "category": "semantic",
+        "query": "Power to summon persons to give evidence",
+        "expected": [
+          "Section 70"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Rule 132",
+          "Section 70",
+          "Section 70"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 36,
+        "category": "semantic",
+        "query": "Demand of tax not paid without fraud",
+        "expected": [
+          "Section 73"
+        ],
+        "first_rank": 3,
+        "top3": [
+          "CHAPTER XV: DEMANDS AND RECOVERY 81\u201391",
+          "Section 74",
+          "Section 73"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 3,
+          "10": 3
+        }
+      },
+      {
+        "id": 37,
+        "category": "semantic",
+        "query": "Demand of tax due to fraud or wilful suppression",
+        "expected": [
+          "Section 74"
+        ],
+        "first_rank": 3,
+        "top3": [
+          "CHAPTER XV: DEMANDS AND RECOVERY 81\u201391",
+          "section 31",
+          "Section 74"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 3,
+          "10": 3
+        }
+      },
+      {
+        "id": 38,
+        "category": "semantic",
+        "query": "General penalty for contravention",
+        "expected": [
+          "Section 125"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 125",
+          "Section 125",
+          "Section 164"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 39,
+        "category": "semantic",
+        "query": "Penalty for specified offences like fake invoices",
+        "expected": [
+          "Section 122"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 122",
+          "Section 132",
+          "Section 122"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 40,
+        "category": "semantic",
+        "query": "Detention and seizure of goods in transit",
+        "expected": [
+          "Section 129"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "section 73",
+          "Section 129",
+          "Section 129"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 2,
+          "5": 2,
+          "10": 3
+        }
+      },
+      {
+        "id": 41,
+        "category": "semantic",
+        "query": "Confiscation of goods or conveyances",
+        "expected": [
+          "Section 130"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 130",
+          "Section 130",
+          "section 73"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 42,
+        "category": "semantic",
+        "query": "Appeals to the appellate authority",
+        "expected": [
+          "Section 107"
+        ],
+        "first_rank": 3,
+        "top3": [
+          "Section 100",
+          "Section 100",
+          "Section 107"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 43,
+        "category": "semantic",
+        "query": "Appeals to the appellate tribunal",
+        "expected": [
+          "Section 112"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "CHAPTER XVIII: APPEALS AND REVISION 103\u2013119",
+          "Section 112",
+          "Section 112"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 44,
+        "category": "semantic",
+        "query": "Application for advance ruling",
+        "expected": [
+          "Section 97"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Rule 104",
+          "Section 97",
+          "Section 97"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 45,
+        "category": "semantic",
+        "query": "Anti-profiteering measure",
+        "expected": [
+          "Section 171"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 171",
+          "Section 171",
+          "Rule 133"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 3
+        }
+      },
+      {
+        "id": 46,
+        "category": "semantic",
+        "query": "Refund of tax and unutilised credit",
+        "expected": [
+          "Section 54"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Rule 96A",
+          "Section 54",
+          "Section 54"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 47,
+        "category": "semantic",
+        "query": "Interest on delayed refunds",
+        "expected": [
+          "Section 56"
+        ],
+        "first_rank": 3,
+        "top3": [
+          "Rule 94",
+          "Rule 94",
+          "Section 56"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 48,
+        "category": "semantic",
+        "query": "Provisional attachment to protect revenue",
+        "expected": [
+          "Section 83"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 83",
+          "Section 83",
+          "section 62"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 3,
+          "10": 4
+        }
+      },
+      {
+        "id": 49,
+        "category": "semantic",
+        "query": "Recovery of tax by the proper officer",
+        "expected": [
+          "Section 79"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 79",
+          "Section 79",
+          "Section 13"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 50,
+        "category": "semantic",
+        "query": "Transitional arrangements for input tax credit",
+        "expected": [
+          "Section 140"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Section 18",
+          "Section 140",
+          "Section 140"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 51,
+        "category": "semantic",
+        "query": "Procedure for job work and inputs sent to job worker",
+        "expected": [
+          "Section 143"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 143",
+          "Section 143",
+          "Rule 45"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 52,
+        "category": "semantic",
+        "query": "Furnishing of returns by registered persons",
+        "expected": [
+          "Section 39"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 39",
+          "Section 39",
+          "section 51"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 53,
+        "category": "semantic",
+        "query": "First return after registration",
+        "expected": [
+          "Section 40"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 40",
+          "Section 40",
+          "Section 45"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 54,
+        "category": "semantic",
+        "query": "Annual return filing requirement",
+        "expected": [
+          "Section 44"
+        ],
+        "first_rank": null,
+        "top3": [
+          "section 52",
+          "Rule 62",
+          "Rule 80"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 55,
+        "category": "semantic",
+        "query": "Late fee for delayed filing of returns",
+        "expected": [
+          "Section 47"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 47",
+          "Section 47",
+          "Rule 42"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 56,
+        "category": "semantic",
+        "query": "Liability to pay tax in case of transfer of business",
+        "expected": [
+          "Section 85"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 85",
+          "CHAPTER XVI: LIABILITY TO PAY IN CERTAIN CASES 92\u201395",
+          "Section 85"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 57,
+        "category": "semantic",
+        "query": "Tax wrongfully collected and paid to government",
+        "expected": [
+          "Section 77"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 77",
+          "CHAPTER VI: DEMANDS AND RECOVERY 378-378",
+          "Section 12"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 2
+        }
+      },
+      {
+        "id": 58,
+        "category": "semantic",
+        "query": "Rounding off of tax amount",
+        "expected": [
+          "Section 170"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 170",
+          "Section 170",
+          "Section 3"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 59,
+        "category": "semantic",
+        "query": "GST compliance rating of taxpayers",
+        "expected": [
+          "Section 149"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 149",
+          "Section 149",
+          "Instruction No. 03/2023-GST"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 60,
+        "category": "semantic",
+        "query": "Powers of GST officers under the Act",
+        "expected": [
+          "Section 5"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 5",
+          "CHAPTER II: ADMINISTRATION 373-373",
+          "Section 25"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 2
+        }
+      },
+      {
+        "id": 61,
+        "category": "semantic",
+        "query": "E-way bill for movement of goods",
+        "expected": [
+          "Rule 138"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "CHAPTER XVI E-WAY RULES",
+          "Rule 138",
+          "CHAPTER XVI - E-WAY RULES"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 1,
+          "10": 2
+        }
+      },
+      {
+        "id": 62,
+        "category": "semantic",
+        "query": "Documentary requirements and conditions for claiming input tax credit",
+        "expected": [
+          "Rule 36",
+          "Section 16"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 36",
+          "Rule 36",
+          "section 31"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 4,
+          "10": 4
+        }
+      },
+      {
+        "id": 63,
+        "category": "semantic",
+        "query": "Reversal of input tax credit for exempt supplies",
+        "expected": [
+          "Rule 42",
+          "Rule 43"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 43",
+          "Rule 43",
+          "Rule 42"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 4,
+          "10": 4
+        }
+      },
+      {
+        "id": 64,
+        "category": "semantic",
+        "query": "Reversal of credit on capital goods used for exempt supply",
+        "expected": [
+          "Rule 43"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 43",
+          "Rule 43",
+          "Section 17"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 65,
+        "category": "semantic",
+        "query": "Reversal of credit for non-payment to supplier within 180 days",
+        "expected": [
+          "Rule 37",
+          "Section 16"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 37",
+          "Rule 37",
+          "section 16"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 4,
+          "10": 4
+        }
+      },
+      {
+        "id": 66,
+        "category": "semantic",
+        "query": "Refund of unutilised credit on account of inverted duty structure",
+        "expected": [
+          "Rule 89"
+        ],
+        "first_rank": null,
+        "top3": [
+          "Section 54",
+          "Section 54",
+          "section 27"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 67,
+        "category": "semantic",
+        "query": "Format and rules for issuing a tax invoice",
+        "expected": [
+          "Rule 46"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 46",
+          "Rule 47",
+          "Rule 46"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 68,
+        "category": "semantic",
+        "query": "Determination of value of supply rules",
+        "expected": [
+          "Rule 30",
+          "Rule 28"
+        ],
+        "first_rank": 4,
+        "top3": [
+          "CHAPTER IV : DETERMINATION OF VALUE OF SUPPLY [RULES 27-35] 185-190",
+          "Rule 34",
+          "Rule 31A"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 69,
+        "category": "semantic",
+        "query": "Blocking of electronic credit ledger",
+        "expected": [
+          "Rule 86A"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 86A",
+          "Rule 86",
+          "rule 36"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 70,
+        "category": "semantic",
+        "query": "Restrictions on use of amount in electronic credit ledger",
+        "expected": [
+          "Rule 86B"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 86B",
+          "rule 36",
+          "Rule 86A"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 71,
+        "category": "semantic",
+        "query": "Application form and procedure for registration",
+        "expected": [
+          "Rule 8"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Section 25",
+          "Rule 8",
+          "Section 25"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 72,
+        "category": "semantic",
+        "query": "Conditions and restrictions for composition levy",
+        "expected": [
+          "Rule 5"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 5",
+          "Rule 5",
+          "Rule 6"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 73,
+        "category": "semantic",
+        "query": "Manner of claiming refund of tax",
+        "expected": [
+          "Rule 89"
+        ],
+        "first_rank": 7,
+        "top3": [
+          "Rule 40",
+          "Section 54",
+          "Rule 66"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 2
+        }
+      },
+      {
+        "id": 74,
+        "category": "semantic",
+        "query": "Validity period of an e-way bill",
+        "expected": [
+          "Rule 138"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 138",
+          "CHAPTER XVI E-WAY RULES",
+          "CHAPTER XVI - E-WAY RULES"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 75,
+        "category": "semantic",
+        "query": "Recovery of tax through specified modes by officer",
+        "expected": [
+          "Rule 142",
+          "Section 79"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 79",
+          "Section 79",
+          "Rule 155"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 76,
+        "category": "semantic",
+        "query": "Provisional attachment of property procedure",
+        "expected": [
+          "Rule 159",
+          "Section 83"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 159",
+          "Section 83",
+          "section 83"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 4,
+          "10": 6
+        }
+      },
+      {
+        "id": 77,
+        "category": "exact_citation",
+        "query": "Section 16",
+        "expected": [
+          "Section 16"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 16",
+          "Section 16",
+          "section 16"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 3,
+          "10": 3
+        }
+      },
+      {
+        "id": 78,
+        "category": "exact_citation",
+        "query": "Section 17(5)",
+        "expected": [
+          "Section 17"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "section 17",
+          "section 17",
+          "Section 17"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 5,
+          "10": 7
+        }
+      },
+      {
+        "id": 79,
+        "category": "exact_citation",
+        "query": "Section 74",
+        "expected": [
+          "Section 74"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 74",
+          "section 74",
+          "section 74"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 5,
+          "10": 7
+        }
+      },
+      {
+        "id": 80,
+        "category": "exact_citation",
+        "query": "Section 50",
+        "expected": [
+          "Section 50"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "section 50",
+          "Section 50",
+          "section 50"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 5,
+          "10": 8
+        }
+      },
+      {
+        "id": 81,
+        "category": "exact_citation",
+        "query": "Section 54",
+        "expected": [
+          "Section 54"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 54",
+          "section 54",
+          "Section 54"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 5,
+          "10": 5
+        }
+      },
+      {
+        "id": 82,
+        "category": "exact_citation",
+        "query": "Section 29",
+        "expected": [
+          "Section 29"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "section 29",
+          "section 29",
+          "section 29"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 5,
+          "10": 5
+        }
+      },
+      {
+        "id": 83,
+        "category": "exact_citation",
+        "query": "Section 73",
+        "expected": [
+          "Section 73"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 73",
+          "section 73",
+          "section 73"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 5,
+          "10": 9
+        }
+      },
+      {
+        "id": 84,
+        "category": "exact_citation",
+        "query": "Section 22",
+        "expected": [
+          "Section 22"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 22",
+          "Section 22",
+          "Section 23"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 5
+        }
+      },
+      {
+        "id": 85,
+        "category": "exact_citation",
+        "query": "Section 9",
+        "expected": [
+          "Section 9"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "section 9",
+          "section 9",
+          "Section 9"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 5,
+          "10": 10
+        }
+      },
+      {
+        "id": 86,
+        "category": "exact_citation",
+        "query": "Section 2",
+        "expected": [
+          "Section 2"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 2",
+          "Section 2",
+          "Section 2"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 5,
+          "10": 8
+        }
+      },
+      {
+        "id": 87,
+        "category": "exact_citation",
+        "query": "Rule 89",
+        "expected": [
+          "Rule 89"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 89",
+          "Rule 89",
+          "Rule 93"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 88,
+        "category": "exact_citation",
+        "query": "Rule 138",
+        "expected": [
+          "Rule 138"
+        ],
+        "first_rank": 4,
+        "top3": [
+          "Rule 138E",
+          "Rule 138A",
+          "Rule 138D"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 89,
+        "category": "exact_citation",
+        "query": "Rule 86A",
+        "expected": [
+          "Rule 86A"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 86A",
+          "rule 86",
+          "Rule 86"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 90,
+        "category": "exact_citation",
+        "query": "Rule 42",
+        "expected": [
+          "Rule 42"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 42",
+          "Rule 42",
+          "Rule 42"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 3,
+          "10": 3
+        }
+      },
+      {
+        "id": 91,
+        "category": "exact_citation",
+        "query": "Rule 36",
+        "expected": [
+          "Rule 36"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "rule 36",
+          "Rule 36",
+          "Rule 36"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 4,
+          "10": 4
+        }
+      },
+      {
+        "id": 92,
+        "category": "paraphrased",
+        "query": "The taxpayer claimed ITC but the supplier did not file GSTR-1 so the credit is not reflected in GSTR-2B.",
+        "expected": [
+          "Rule 36",
+          "Section 16"
+        ],
+        "first_rank": 7,
+        "top3": [
+          "Chapter VI are contained in the said document 1 [****]:",
+          "Section 73",
+          "section 42"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 1
+        }
+      },
+      {
+        "id": 93,
+        "category": "paraphrased",
+        "query": "Input tax credit was reversed because payment to the supplier was not made within 180 days.",
+        "expected": [
+          "Rule 37",
+          "Section 16"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 37",
+          "Rule 37",
+          "section 16"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 4,
+          "10": 4
+        }
+      },
+      {
+        "id": 94,
+        "category": "paraphrased",
+        "query": "Excess input tax credit was claimed in GSTR-3B compared to GSTR-2B.",
+        "expected": [
+          "Rule 36",
+          "Section 16"
+        ],
+        "first_rank": null,
+        "top3": [
+          "section 37",
+          "section 42",
+          "Chapter VI are contained in the said document 1 [****]:"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 95,
+        "category": "paraphrased",
+        "query": "Reverse charge was not discharged on goods transport agency and legal services.",
+        "expected": [
+          "Section 9"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 9",
+          "Section 9",
+          "Rule 37"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 96,
+        "category": "paraphrased",
+        "query": "The value declared in the e-way bill differs from the value in the tax invoice.",
+        "expected": [
+          "Rule 138"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 138",
+          "Rule 55A",
+          "section 2"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 2
+        }
+      },
+      {
+        "id": 97,
+        "category": "paraphrased",
+        "query": "The taxpayer submitted a recomputed statement for refund on inverted duty structure.",
+        "expected": [
+          "Rule 89"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Section 54",
+          "Rule 89",
+          "Section 74"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 98,
+        "category": "paraphrased",
+        "query": "Registration was cancelled because returns were not filed for a continuous period of six months.",
+        "expected": [
+          "Section 29"
+        ],
+        "first_rank": 3,
+        "top3": [
+          "Rule 21",
+          "Bhushan Chandra Deka v. Union of India (High Court of Gauhati)",
+          "Section 29"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 99,
+        "category": "paraphrased",
+        "query": "The taxpayer paid the tax along with interest for the delayed period.",
+        "expected": [
+          "Section 50"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 50",
+          "Section 50",
+          "Rule 94"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 100,
+        "category": "paraphrased",
+        "query": "There is a discrepancy between the turnover declared in GSTR-1 and GSTR-3B.",
+        "expected": [
+          "Section 59",
+          "Section 37"
+        ],
+        "first_rank": 5,
+        "top3": [
+          "Rule 79",
+          "Rule 78",
+          "Instruction No. 0l"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 101,
+        "category": "paraphrased",
+        "query": "Goods were detained during transit for want of valid documents.",
+        "expected": [
+          "Section 129"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 129",
+          "Section 129",
+          "section 73"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 3,
+          "10": 3
+        }
+      },
+      {
+        "id": 102,
+        "category": "paraphrased",
+        "query": "The taxpayer availed credit on purchase of a passenger motor car.",
+        "expected": [
+          "Section 17"
+        ],
+        "first_rank": 10,
+        "top3": [
+          "section 18",
+          "Section 41",
+          "Section 43A"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 1
+        }
+      },
+      {
+        "id": 103,
+        "category": "paraphrased",
+        "query": "A credit note was issued for goods returned by the customer.",
+        "expected": [
+          "Section 34"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 34",
+          "Section 34",
+          "Section 142"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 104,
+        "category": "paraphrased",
+        "query": "The composition taxpayer crossed the prescribed turnover limit during the year.",
+        "expected": [
+          "Section 10"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "section 9",
+          "Section 10",
+          "Section 10"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 105,
+        "category": "paraphrased",
+        "query": "Tax short paid due to clerical error was voluntarily deposited through DRC-03.",
+        "expected": [
+          "Section 73"
+        ],
+        "first_rank": null,
+        "top3": [
+          "Instruction No. 01/2022-23",
+          "Instruction No. 01/2022-23",
+          "section 49"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 106,
+        "category": "paraphrased",
+        "query": "Invoices were issued without any actual supply of goods to pass on fraudulent credit.",
+        "expected": [
+          "Section 122",
+          "Section 132"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 122",
+          "Section 122",
+          "Section 132"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 3,
+          "10": 4
+        }
+      },
+      {
+        "id": 107,
+        "category": "paraphrased",
+        "query": "Interest was demanded on the gross tax liability instead of the net cash liability.",
+        "expected": [
+          "Section 50"
+        ],
+        "first_rank": null,
+        "top3": [
+          "Administrative instructions for recovery of interest on net cash tax liability",
+          "Administrative instructions for recovery of interest on net cash tax liability",
+          "section 52"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 108,
+        "category": "paraphrased",
+        "query": "No opportunity of personal hearing was given before passing the order.",
+        "expected": [
+          "Section 75"
+        ],
+        "first_rank": null,
+        "top3": [
+          "Section 101",
+          "Section 113",
+          "Rule 133"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 0
+        }
+      },
+      {
+        "id": 109,
+        "category": "paraphrased",
+        "query": "The taxpayer seeks dropping of audit observations after paying admitted liability.",
+        "expected": [
+          "Section 65"
+        ],
+        "first_rank": 5,
+        "top3": [
+          "Instruction No. 01/2022-23",
+          "Rule 101",
+          "Rule 101"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 110,
+        "category": "paraphrased",
+        "query": "Late fee was levied for the delay in filing the annual return.",
+        "expected": [
+          "Section 47"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 47",
+          "Section 62",
+          "Section 47"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 111,
+        "category": "paraphrased",
+        "query": "The department initiated recovery of self-assessed tax declared but not paid.",
+        "expected": [
+          "Section 79",
+          "Section 75"
+        ],
+        "first_rank": 10,
+        "top3": [
+          "Instruction No. 0l",
+          "section 74A",
+          "Instruction No. 0l"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 1
+        }
+      },
+      {
+        "id": 112,
+        "category": "judgment",
+        "query": "Was the arrest and detention of the taxpayer by DGGI lawful under the CGST Act?",
+        "expected": [
+          "src:Ashish_Tyagi"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Ashish Tyagi v. Director General of GST Intelligence (High Court of Allahabad)",
+          "Ashish Tyagi v. Director General of GST Intelligence (High Court of Allahabad)",
+          "Instruction No. 01/2025-GST"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 113,
+        "category": "judgment",
+        "query": "Can an order under Section 74 be challenged citing exoneration in prior State GST proceedings?",
+        "expected": [
+          "src:PEI_Industries"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "PEI Industries v. Union of India (High Court of Delhi)",
+          "section 73",
+          "section 52"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 114,
+        "category": "judgment",
+        "query": "Does non-supply of relied upon documents vitiate the adjudication for breach of natural justice?",
+        "expected": [
+          "src:Sai_Auto"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Sai Auto Mobiles v. Commissioner Central Goods Service Tax and Central Excise (High Court of Allahabad)",
+          "Section 111",
+          "Section 111"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 2
+        }
+      },
+      {
+        "id": 115,
+        "category": "judgment",
+        "query": "Is a taxpayer entitled to restoration of GST registration cancelled for non-filing of returns?",
+        "expected": [
+          "src:Bhushan_Chandra_Deka"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Bhushan Chandra Deka v. Union of India (High Court of Gauhati)",
+          "Rule 23",
+          "Rule 21"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 3
+        }
+      },
+      {
+        "id": 116,
+        "category": "notification",
+        "query": "Guidelines for expediting pending GST refund claims",
+        "expected": [
+          "src:GST-Refunds-Clarification"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Instruction No. 2/1/2020-GST",
+          "Rule 90",
+          "Rule 90"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 117,
+        "category": "notification",
+        "query": "Recovery of self-assessed tax under section 79 covered by explanation to section 75(12)",
+        "expected": [
+          "src:Guidelines_for_recovery_under_section_79"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Instruction No. 0l",
+          "section 74A",
+          "Instruction No. 0l"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 3,
+          "10": 3
+        }
+      },
+      {
+        "id": 118,
+        "category": "notification",
+        "query": "Instruction on the power to arrest under Section 69 of the CGST Act",
+        "expected": [
+          "src:Instruction-02-19-20"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Directions of Hon\u2019ble Supreme Court in the matter of SLP Nos",
+          "Arrest under GST - Filing of Caveat in Hon\u2019ble Supreme Court-reg",
+          "Section 69"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 119,
+        "category": "notification",
+        "query": "Conditions precedent and procedure for arrest under GST",
+        "expected": [
+          "src:Instructuon-No-02-2022-23-INV"
+        ],
+        "first_rank": 9,
+        "top3": [
+          "Arrest under GST - Filing of Caveat in Hon\u2019ble Supreme Court-reg",
+          "Instruction No. 01/2025-GST",
+          "Instruction No. 01/2025-GST"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 0,
+          "10": 1
+        }
+      },
+      {
+        "id": 120,
+        "category": "notification",
+        "query": "Release of seized goods under Section 67 and Rule 140",
+        "expected": [
+          "src:Instruction-04-19-20"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Judgment of Hon\u2019ble Supreme Court in the case of State of Uttar Pradesh & ors",
+          "Rule 140",
+          "Rule 140"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 2
+        }
+      },
+      {
+        "id": 121,
+        "category": "notification",
+        "query": "Constitution of Grievance Redressal Committee for GST taxpayers",
+        "expected": [
+          "src:Instruction_Grievance_Redressal_Committee_GST"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Instruction_Grievance_Redressal_Committee_GST.pdf",
+          "Instruction_Grievance_Redressal_Committee_GST.pdf",
+          "Instruction_Grievance_Redressal_Committee_GST.pdf"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 3,
+          "10": 3
+        }
+      },
+      {
+        "id": 122,
+        "category": "notification",
+        "query": "Interest charged on net cash tax liability and amendment to section 50",
+        "expected": [
+          "src:Interest_sec_50"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Administrative instructions for recovery of interest on net cash tax liability",
+          "Section 50",
+          "Section 50"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 2
+        }
+      },
+      {
+        "id": 123,
+        "category": "notification",
+        "query": "Special drive against fake GST registrations and reporting",
+        "expected": [
+          "src:ins-gst-no-02-2024",
+          "src:gst-ins-01-2023"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Instruction No. 01/2023-GST",
+          "Instruction No. 01/2023-GST",
+          "Instruction No. 02/2024-GST"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 5,
+          "10": 9
+        }
+      },
+      {
+        "id": 124,
+        "category": "notification",
+        "query": "Tax implications of secondment of employees by overseas entities",
+        "expected": [
+          "src:ins-gst-no-05-2023"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Instruction No. 05/2023-GST",
+          "Instruction No. 05/2023-GST",
+          "Section 55"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 125,
+        "category": "notification",
+        "query": "Timely production of records and information for GST audit",
+        "expected": [
+          "src:ins-gst-05-2025"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Instruction No. 05/2025-GST",
+          "Instruction No. 13/2018",
+          "Rule 101"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 1,
+          "5": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": 126,
+        "category": "notification",
+        "query": "Documents to be sought while processing registration applications",
+        "expected": [
+          "src:ins-gst-no-03-2025"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Instruction No. 03/2023-GST",
+          "Instruction No. 03/2025-GST",
+          "Instruction No. 03/2025-GST"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 2,
+          "5": 4,
+          "10": 5
+        }
+      },
+      {
+        "id": 127,
+        "category": "notification",
+        "query": "Guidelines on blocking of electronic credit ledger under Rule 86A",
+        "expected": [
+          "src:Guidelines_on_Rule_86A",
+          "Rule 86A"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Rule 86",
+          "Rule 86A",
+          "rule 864"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 3,
+          "5": 4,
+          "10": 4
+        }
+      },
+      {
+        "id": 128,
+        "category": "notification",
+        "query": "Guidelines for provisional attachment of property",
+        "expected": [
+          "src:Guidelines_for_Provisional_Attachment",
+          "Section 83"
+        ],
+        "first_rank": 2,
+        "top3": [
+          "Rule 159",
+          "section 83",
+          "Rule 159"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 3,
+          "10": 5
+        }
+      },
+      {
+        "id": 129,
+        "category": "date_sensitive",
+        "query": "Conditions for claiming input tax credit",
+        "expected": [
+          "Section 16"
+        ],
+        "first_rank": 4,
+        "top3": [
+          "Rule 36",
+          "Rule 36",
+          "Rule 40"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 0,
+          "5": 1,
+          "10": 2
+        }
+      },
+      {
+        "id": 130,
+        "category": "date_sensitive",
+        "query": "E-way bill requirement for movement of goods",
+        "expected": [
+          "Rule 138"
+        ],
+        "first_rank": 3,
+        "top3": [
+          "CHAPTER XVI E-WAY RULES",
+          "CHAPTER XVI - E-WAY RULES",
+          "Rule 138"
+        ],
+        "p_at_k": {
+          "1": 0,
+          "3": 1,
+          "5": 1,
+          "10": 2
+        }
+      },
+      {
+        "id": 131,
+        "category": "date_sensitive",
+        "query": "Interest on delayed payment of tax",
+        "expected": [
+          "Section 50"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 50",
+          "Section 50",
+          "Rule 88B"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      },
+      {
+        "id": 132,
+        "category": "date_sensitive",
+        "query": "Cancellation of registration provisions in force",
+        "expected": [
+          "Section 29"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 29",
+          "Section 30",
+          "Section 29"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 3
+        }
+      },
+      {
+        "id": 133,
+        "category": "date_sensitive",
+        "query": "Refund of unutilised input tax credit",
+        "expected": [
+          "Section 54"
+        ],
+        "first_rank": 1,
+        "top3": [
+          "Section 54",
+          "Rule 96A",
+          "Section 54"
+        ],
+        "p_at_k": {
+          "1": 1,
+          "3": 2,
+          "5": 2,
+          "10": 2
+        }
+      }
+    ]
+  }
+}

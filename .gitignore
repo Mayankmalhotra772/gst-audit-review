@@ -4,6 +4,8 @@
 !.env.example
 !.env.local.example
 *.key
+ssh_key
+
 
 # ───────────────────────── Python (backend) ──────────────────────
 __pycache__/
@@ -61,3 +63,10 @@ make_context_pdf.py
 # Keep the user-supplied GST knowledge-base PDF in the repo by default.
 # To exclude it (e.g. for licensing), uncomment the next line:
 # GST-Acts-and-Rules-Bare-Law-11-04-2025.pdf
+
+# Qdrant local database storage
+qdrant_storage/
+qdrant_storage.pre_d2q_dense/
+
+# Graphify temporary caches (keep main graph, ignore large semantic cache)
+graphify-out/cache/

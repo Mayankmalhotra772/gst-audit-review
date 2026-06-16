@@ -10,18 +10,31 @@ def _doc_dict(row, counts) -> dict:
     return d
 
 
-def create_document(original_name: str, stored_name: str, method: str, page_count: int) -> int:
+def create_document(original_name: str, stored_name: str, method: str, page_count: int,
+                    tax_period_start: str | None = None,
+                    tax_period_end: str | None = None) -> int:
     ts = now()
     with get_conn() as conn:
         cur = conn.execute(
             "INSERT INTO documents (original_name, stored_name, extraction_method,"
-            " page_count, status, created_at, updated_at)"
-            " VALUES (?, ?, ?, ?, 'processing', ?, ?)",
-            (original_name, stored_name, method, page_count, ts, ts),
+            " page_count, status, tax_period_start, tax_period_end, created_at, updated_at)"
+            " VALUES (?, ?, ?, ?, 'processing', ?, ?, ?, ?)",
+            (original_name, stored_name, method, page_count,
+             tax_period_start, tax_period_end, ts, ts),
         )
         doc_id = cur.lastrowid
-        log_event(conn, doc_id, "upload", detail=f"{original_name} ({method}, {page_count}p)")
+        period = f", period={tax_period_start}..{tax_period_end}" if tax_period_end else ""
+        log_event(conn, doc_id, "upload", detail=f"{original_name} ({method}, {page_count}p{period})")
     return doc_id
+
+
+def doc_as_of_date(document_id: int) -> str | None:
+    """The audit's as-of date for retrieval = end of its tax period (DESIGN.md §5)."""
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT tax_period_end FROM documents WHERE id=?", (document_id,)
+        ).fetchone()
+    return row["tax_period_end"] if row else None
 
 
 def add_paragraphs(document_id: int, texts: list[str]) -> None:
@@ -148,6 +161,17 @@ def finalize_document(document_id: int, export_path: str) -> None:
 def delete_document(document_id: int) -> None:
     with get_conn() as conn:
         conn.execute("DELETE FROM documents WHERE id=?", (document_id,))
+
+
+def list_context(scope: str) -> list[dict]:
+    """Per-case context files attached to a document, with chunk counts."""
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT source, COUNT(*) chunks FROM gst_sections WHERE scope=?"
+            " GROUP BY source ORDER BY source",
+            (scope,),
+        ).fetchall()
+    return [dict(r) for r in rows]
 
 
 def get_audit(document_id: int) -> list[dict]:
