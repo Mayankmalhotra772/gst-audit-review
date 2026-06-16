@@ -57,6 +57,23 @@ def get_sections_by_ids(ids: list[int]) -> dict[int, dict]:
     return {r["id"]: dict(r) for r in rows}
 
 
+def get_sections_by_node_ids(node_ids: list[str]) -> dict[str, dict]:
+    """Fetch section rows keyed by node_id (T4 v2 Stage-2c: resolve citation
+    edge targets/sources to full rows). Returns {node_id: section_dict}."""
+    if not node_ids:
+        return {}
+    placeholders = ",".join("?" for _ in node_ids)
+    with get_conn() as conn:
+        rows = conn.execute(
+            f"SELECT * FROM gst_sections WHERE node_id IN ({placeholders})", list(node_ids)
+        ).fetchall()
+    out: dict[str, dict] = {}
+    for r in rows:
+        d = dict(r)
+        out.setdefault(d["node_id"], d)
+    return out
+
+
 def citation_exists(citation: str, exclude_source: str) -> bool:
     """True if a judgment with this Taxmann neutral citation is already in the global
     corpus under a DIFFERENT filename — used to skip duplicate judgments at ingest.
@@ -236,6 +253,24 @@ def get_by_reference(reference: str, limit: int = 3, as_of: str | None = None) -
     import re as _re
     ref = reference.strip()
 
+    # Judgment neutral citation ("[2025] 181 taxmann.com 389 (Karnataka)") →
+    # resolve to the case by notification_ref (the trailing court is display-only),
+    # preferring the headnote chunk. Avoids the BM25 number-match fallback that
+    # mis-resolved a citation to Chapter V / Rule 69.
+    if "taxmann.com" in ref.lower():
+        cite = _re.sub(r"\s*\([^)]*\)\s*$", "", ref).strip()  # drop "(Karnataka)"
+        with get_conn() as conn:
+            rows = conn.execute(
+                "SELECT * FROM gst_sections WHERE doc_type='judgment' AND notification_ref = ?"
+                " ORDER BY (node_id LIKE '%hn') DESC, length(text) DESC LIMIT ?",
+                (cite, limit)).fetchall()
+            if not rows:
+                rows = conn.execute(
+                    "SELECT * FROM gst_sections WHERE doc_type='judgment'"
+                    " AND notification_ref LIKE ? ORDER BY length(text) DESC LIMIT ?",
+                    (f"%{cite}%", limit)).fetchall()
+        return [dict(r) for r in rows]
+
     # Derive base reference: strip sub-section suffix like (9), (2)(b), "of section X", etc.
     # "Rule 138(9)"      → "Rule 138"
     # "Section 16(2)(b)" → "Section 16"
@@ -260,7 +295,9 @@ def get_by_reference(reference: str, limit: int = 3, as_of: str | None = None) -
             " WHERE (LOWER(title) = LOWER(?)"
             " OR LOWER(title) LIKE LOWER(?)"
             " OR LOWER(title) LIKE LOWER(?))" + date_sql +
-            " ORDER BY length(title) LIMIT ?",
+            # Demote bare heading STUBS (e.g. the 74-char 'Rule 86A' row): a chunk
+            # with almost no body must never win over a substantive one.
+            " ORDER BY (length(text) < 150) ASC, length(title) ASC LIMIT ?",
             (term, f"{term} %", f"{term}.%", *date_params, lim),
         ).fetchall()
         return rows
@@ -272,6 +309,24 @@ def get_by_reference(reference: str, limit: int = 3, as_of: str | None = None) -
         # 2. Base match (e.g. "Rule 138" from "Rule 138(9)").
         if not rows and base and base != ref:
             rows = _title_match(conn, base, limit)
+
+        # 2b. AUTHORITY fallback — when the provision's own chunk is missing or a
+        # bare heading stub (Rule 86A: operative text lives in the CBIC Guidelines
+        # / Instructions, not the bare-law row), surface the substantive document
+        # that operationalises it. Matches the provision token anywhere in the
+        # title ("Guidelines … under Rule 86A") and prefers real body content.
+        if not rows or all(len(r["text"] or "") < 150 for r in rows):
+            term = base or ref
+            cand = conn.execute(
+                "SELECT * FROM gst_sections WHERE LOWER(title) LIKE LOWER(?)"
+                " AND length(text) >= 200" + date_sql +
+                " ORDER BY length(text) DESC LIMIT ?",
+                (f"%{term}%", *date_params, limit + 4),
+            ).fetchall()
+            tok = _re.compile(rf"\b{_re.escape(term)}\b", _re.I)
+            sub = [r for r in cand if tok.search(r["title"] or "")]
+            if sub:
+                rows = (sub + list(rows))[:limit]   # authority first, stub trails
 
         # 3. Full-text body search (amended sub-rules like Rule 88D inside Rule 88).
         if not rows:

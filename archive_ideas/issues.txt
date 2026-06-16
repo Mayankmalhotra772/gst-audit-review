@@ -1,0 +1,109 @@
+========================================================================
+             vLLM GPU Server Deployment & Troubleshooting Log
+========================================================================
+
+Project: Remarks LLM
+Deploying Model: Qwen/Qwen2.5-14B-Instruct-AWQ (4-bit quantization)
+Host: Slurm cluster GPU compute node (slurm-comp01)
+Environment: Prefix-based conda environment (/export/home/sobhan/mayank_malhotra/vllm_env)
+
+This file documents the sequence of errors encountered while setting up 
+the vLLM v1 server on the remote GPU cluster and the steps taken to resolve 
+each issue.
+
+------------------------------------------------------------------------
+Roadblock 1: NFS Space Limits for Pip Caching & Temporary Files
+------------------------------------------------------------------------
+* Error: The installation process of PyTorch/vLLM packages crashed 
+  due to lack of space in the local /tmp partition (only 3.2 GB free) 
+  when unzipping large packages.
+* Resolution: Exported TMPDIR to use the home directory folder:
+  $ export TMPDIR=/export/home/sobhan/tmp
+  before running python installs.
+
+------------------------------------------------------------------------
+Roadblock 2: Silent Engine Core Initialization Failure (NFS IPC Sockets)
+------------------------------------------------------------------------
+* Error:
+  RuntimeError: Engine core initialization failed. See root cause above. 
+  Failed core proc(s): {}
+* Diagnosis: vLLM V1 uses ZeroMQ over Unix Domain Sockets (IPC) for 
+  communication between the API Server and Engine Core. Because TMPDIR 
+  was pointed to the NFS mount (/export/home/sobhan/), the OS could 
+  not bind Unix Domain Sockets over the network filesystem (NFS).
+* Resolution: Unset TMPDIR or set it back to the local /tmp partition 
+  before starting the server:
+  $ export TMPDIR=/tmp
+  (3.2 GB is more than enough for small socket files).
+
+------------------------------------------------------------------------
+Roadblock 3: Missing CUDA Compiler (nvcc) for JIT Compilations
+------------------------------------------------------------------------
+* Error:
+  RuntimeError: Could not find nvcc and default cuda_home='/usr/local/cuda' doesn't exist
+* Diagnosis: FlashInfer (vLLM V1's default sampler) compiles custom 
+  CUDA kernels at runtime. Standard PyTorch installations bring runtime 
+  libraries but lack the CUDA compiler (nvcc) and development headers.
+* Resolution: Initial fix was loading the cluster default module 
+  ($ module load cuda/default), which made version 13.0 available.
+
+------------------------------------------------------------------------
+Roadblock 4: CUDA Driver / Toolkit Version Mismatch
+------------------------------------------------------------------------
+* Error:
+  RuntimeError: CUDA Runtime Error: cudaErrorInsufficientDriver (35): 
+  CUDA driver version is insufficient for CUDA runtime version
+* Diagnosis: The compute node's GPU driver supports up to CUDA 12.9, 
+  but loading the system module (13.0) compiled JIT kernels using a 
+  CUDA version newer than what the physical driver could run.
+* Resolution: Unloaded the system-wide CUDA module:
+  $ module unload cuda
+  And installed the local 12.4 version of the compiler inside conda:
+  $ conda install nvidia::cuda-nvcc=12.4 -c nvidia -y
+
+------------------------------------------------------------------------
+Roadblock 5: Missing CUDA Runtime Development Headers (cuda_runtime.h)
+------------------------------------------------------------------------
+* Error:
+  <command-line>: fatal error: cuda_runtime.h: No such file or directory
+* Diagnosis: The `cuda-nvcc` package only bundles the nvcc compiler binary, 
+  not the runtime development headers needed to build CUDA code.
+* Resolution: Installed the CUDA runtime development package in conda:
+  $ conda install nvidia::cuda-cudart-dev=12.4 -c nvidia -y
+
+------------------------------------------------------------------------
+Roadblock 6: Missing CUDA Random Number Library Headers (curand.h)
+------------------------------------------------------------------------
+* Error:
+  sampling.cuh:20:10: fatal error: curand.h: No such file or directory
+* Diagnosis: FlashInfer's sampler needs `curand.h` (CUDA Random number 
+  generator headers). Only the basic runtime headers were present.
+* Resolution: Installed the full CUDA toolkit version 12.4 in conda:
+  $ conda install nvidia::cuda-toolkit=12.4 -c nvidia -y
+
+------------------------------------------------------------------------
+Roadblock 7: Global Include Path Pollution (CPATH Incompatibility)
+------------------------------------------------------------------------
+* Error:
+  cuda_toolkit.h:41:8: error: #error "CUDA compiler and CUDA toolkit headers are incompatible, please check your include paths"
+* Diagnosis: Adding `$CONDA_PREFIX/targets/x86_64-linux/include` to 
+  `CPATH` globally forced the host C++ compiler (g++) to parse CUDA 
+  headers during dependency scanning. Since g++ is not a CUDA compiler, 
+  it threw an incompatibility check error.
+* Resolution: Unset `CPATH` so it doesn't pollute the host compiler, 
+  and instead surgically copied the curand headers into Conda's default 
+  search paths:
+  $ unset CPATH
+  $ cp $CONDA_PREFIX/targets/x86_64-linux/include/curand* $CONDA_PREFIX/include/
+
+------------------------------------------------------------------------
+Final Working Launch Commands:
+------------------------------------------------------------------------
+$ module unload cuda
+$ unset CPATH
+$ cp $CONDA_PREFIX/targets/x86_64-linux/include/curand* $CONDA_PREFIX/include/
+$ export TMPDIR=/tmp
+$ export CUDA_VISIBLE_DEVICES=1
+$ export VLLM_WORKER_MULTIPROC_METHOD=spawn
+
+$ vllm serve Qwen/Qwen2.5-14B-Instruct-AWQ --quantization awq --gpu-memory-utilization 0.80 --port 8001

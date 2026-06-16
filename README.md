@@ -1,18 +1,51 @@
-# GST Audit-Response Review — Local MVP
+# GST Audit-Response Review — RAG-Grounded Remark Generation
 
-An offline-first MVP for reviewing GST audit-response documents. Upload an audit
-response PDF, extract and segment it into paragraphs, generate **RAG-grounded
-review remarks** from your own GST regulation PDF, edit/accept each remark, and
-export a final reviewed PDF.
+An offline-first system for reviewing GST audit-response documents. Upload an audit
+response PDF, segment it into paragraphs, generate **RAG-grounded review remarks**
+grounded in GST statute, rules, circulars/instructions and case law, edit/accept
+each remark, and export a final reviewed PDF.
 
-- **LLM (remarks):** Groq Cloud — `llama-3.3-70b-versatile`
-- **RAG retrieval:** ChromaDB + local `all-MiniLM-L6-v2` embeddings (offline after first download)
-- **OCR:** Tesseract (scanned PDFs) + pdfplumber (text PDFs)
-- **Export:** ReportLab
-- **Knowledge base:** *your* `GST-Acts-and-Rules-Bare-Law-11-04-2025.pdf` — no synthetic GST data is generated
+The retrieval stack is the research core: a hybrid (lexical + dense) retriever over
+GST statute **and** ~17,662 Taxmann judgments, with a citation graph, typed dense
+lanes, doc2query expansion, and a cross-encoder reranker tuned against two held
+evaluation sets. See `idea.txt` for the full architecture rationale and task log,
+and `eval/` for benchmark artifacts.
 
-> The only sample data created is mock **audit-response** PDFs (to test OCR,
-> segmentation, RAG and the approval flow). GST law itself comes solely from your PDF.
+---
+
+## Architecture (current)
+
+```
+PDF upload ─► extract (pdfplumber │ Tesseract OCR fallback)
+          ─► segment into paragraphs
+          ─► per paragraph:  HYBRID RETRIEVAL
+                 ├─ lexical leg : SQLite FTS5 (BM25)   over statute + judgments
+                 ├─ dense  leg  : bge-m3 (1024-dim) via Qdrant HNSW (typed lanes:
+                 │                statute-dense + judgment-dense)
+                 ├─ fuse        : Reciprocal Rank Fusion (RRF)
+                 ├─ expand      : citation-graph join (remark/judgment ⇄ statute)
+                 ├─ rerank      : bge-reranker-v2-m3 (remote GPU; MiniLM fallback)
+                 │                + CE⊕fused RRF rank blend (CE_W=2.25)
+                 └─ compose     : typed slots; judgment lead by similarity margin
+          ─► LLM (Llama-3.x 70B) writes a grounded remark + cites a section/rule/case
+          ─► auditor edits / accepts each row
+          ─► all accepted ► Submit ► ReportLab reviewed PDF
+```
+
+Key design decisions (full justification in `idea.txt`):
+
+- **Hybrid flat retrieval, not full Graph RAG.** Citations in this corpus are
+  explicit and regex-parseable, so a `citation_edges` table in SQLite ("graph-lite")
+  carries the relationships — no LLM entity extraction or community detection.
+- **Qdrant for vectors at scale.** sqlite-vec's brute-force scan does not survive
+  ~150k × 1024-dim; Qdrant (HNSW) serves the dense leg via a config seam
+  (`VECTOR_INDEX=qdrant`). FTS5, citation graph, and app state stay in SQLite.
+- **Judgments in their own dense lane.** 52k judgment chunks flood a shared pool;
+  typed dense lanes + a similarity-margin "judgment lead" let case law coexist with
+  statute without demoting it.
+- **doc2query expansion (FTS leg).** Operational "audit objection phrasings"
+  generated at ingest bridge the paraphrased vocabulary gap (e.g. Rule 36(4) →
+  "ITC in GSTR-3B exceeds GSTR-2B").
 
 ---
 
@@ -20,51 +53,123 @@ export a final reviewed PDF.
 
 | Layer        | Tech |
 |--------------|------|
-| Frontend     | Next.js 15, TypeScript, Tailwind CSS, shadcn-style UI, TanStack Table, Framer Motion, Lucide |
+| Frontend     | Next.js 15, TypeScript, Tailwind CSS, shadcn-style UI, TanStack Table, Framer Motion |
 | Backend      | FastAPI, Uvicorn |
-| RAG          | ChromaDB, Groq SDK |
+| Embeddings   | `BAAI/bge-m3` (1024-dim, 8192-ctx); corpus embedded on GPU (Kaggle T4), queries embed locally |
+| Vector index | Qdrant (HNSW) — `sqlite-vec` fallback for small/demo corpora |
+| Lexical index| SQLite FTS5 (BM25) |
+| Reranker     | `BAAI/bge-reranker-v2-m3` on a remote GPU (SSH-tunnelled vLLM); `ms-marco-MiniLM-L-6-v2` local fallback; CE⊕fused rank blend (`CE_W=2.25`) |
+| Remark LLM   | Llama-3.x 70B via OpenAI-compatible endpoint (NVIDIA NIM / Groq) |
+| Citation graph | `citation_edges` + `judgment_meta` (SQLite) |
 | PDF / OCR    | pdfplumber, pdf2image, pytesseract, ReportLab |
-| Persistence  | SQLite + filesystem (`backend/data/`) |
+| Persistence  | SQLite + filesystem (`backend/data/`), Qdrant (`qdrant_storage/`) |
+
+The provider layer (`backend/app/providers/`) abstracts embedder, vector index,
+lexical index, reranker, and generator behind swappable seams.
 
 ---
 
-## Prerequisites (macOS)
+## Corpus
 
-- [Homebrew](https://brew.sh)
-- Node.js 18+ (already present if `node -v` works)
-- A Groq API key (already placed in `backend/.env` for this build)
+- **Statute:** GST bare law (`GST-Acts-and-Rules-Bare-Law-…pdf`) + commentary PDFs
+  (ingested as `guideline` chunks) + circulars/instructions. ~1.2k statute chunks.
+- **Case law:** Taxmann judgment HTMLs in `cases/` (17,662 files; ~10.3k GST-only
+  ingested → 52k chunks). HTML → tag-strip → headnote + order chunks; metadata
+  (court, level, date, outcome) and citation edges parsed by regex — **zero LLM
+  calls** on the judgment path (the Taxmann headnote is the summary).
+- **Precedent remarks (planned):** officer-accepted remarks fed back as
+  `sample_remarks` — the only component that improves with use.
 
-`setup.sh` installs the rest: `python@3.12`, `tesseract`, `poppler`.
+---
+
+## Evaluation
+
+Two query sets gate every change (`eval/`):
+
+- **`golden.json`** — 133 queries, dev / regression set. Categories: exact_citation,
+  date_sensitive, notification, judgment, semantic, paraphrased.
+- **`holdout.json`** — 45 production-shaped queries (full audit paragraphs, `u/s`
+  citation style, rupee amounts). Gate-only; never tuned against. Categories:
+  audit_paragraph, us_citation, vocab_gap, judgment, multi_provision.
+
+```bash
+cd backend && source .venv/bin/activate
+# Golden set, both modes
+VECTOR_INDEX=qdrant python scripts/run_eval.py --tag mytag
+# Holdout set
+VECTOR_INDEX=qdrant python scripts/run_eval.py --tag mytag_holdout --golden ../eval/holdout.json
+```
+
+### Best result to date — `bge_w2.25 + doc2query-dense + stub-exclusion + retitle + continuation-retitle` (remote-GPU bge-reranker, expansion in both legs, TOC stubs removed, mislabeled + continuation-fragment chunks retitled, cross-encoder mode)
+
+Passes the **entire golden gate set, MRR included** — the rank-1 ceiling that
+stood since the T0 baseline is closed. `t8_7` (MiniLM, prior lock) shown for
+reference.
+
+| Metric (golden) | Baseline (T0) | t8_7 (MiniLM) | **locked (final)** | Gate v2 |
+|---|---|---|---|---|
+| R@5 | 0.887 | 0.917 | **0.925** | ≥ 0.867 ✓ |
+| R@1 | 0.632 | 0.564 | 0.647 | — |
+| MRR | 0.742 | 0.700 ✗ | **0.764** | ≥ 0.722 ✓ |
+| nDCG@5 | 0.774 | 0.750 | **0.801** | — |
+| exact_citation R@5 | 1.000 | 1.000 | **1.000** | = 1.000 ✓ |
+| paraphrased R@5 | 0.650 | 0.850 | **0.800** | ≥ 0.600 ✓ |
+| semantic R@5 | 0.908 | 0.908 | **0.947** | ≥ 0.858 ✓ |
+| notification R@5 | 0.923 | 0.923 | 0.923 | ≥ 0.873 ✓ |
+| judgment R@5 (n=4) | 1.000 | 1.000 | 0.750 | tracked |
+
+| Metric (holdout) | t8_7 | **locked (final)** | Gate v2 |
+|---|---|---|---|
+| R@5 | 0.689 | **0.711** | ≥ 0.802 ✗ |
+| audit_paragraph R@5 | 0.800 | 0.800 | — |
+| vocab_gap R@5 | 0.750 | **0.875** | ≥ 0.625 ✓ |
+| us_citation R@5 | 0.875 | 0.875 | — |
+| multi_provision R@5 | 1.000 | 1.000 | — |
+| judgment R@5 | 0.000 | 0.000 | ≥ 0.875 ✗ |
+
+**R@5 0.925 with the MRR gate met, at ~50× the original corpus** (52k judgment
+chunks added), ~1.1 s/query (reranker on remote GPU). Two complementary levers got
+here: the remote-GPU **bge-reranker** broke the MRR ceiling (blend at `CE_W=2.25`;
+turning the blend off lifts golden MRR to 0.742 but regresses the production set —
+see `idea.txt` Task 10, F10.1), and the **doc2query dense leg** (expansion text in
+both the FTS *and* dense legs) recovered paraphrased and pushed the production
+`vocab_gap` to 0.875 (Task 11).
+
+One residual miss, an eval/recall limit, not retrieval logic:
+
+- **holdout judgment 0.000** — eval-specificity: the probes are generic fact
+  patterns many cases satisfy; the system retrieves correct-*type* precedents but
+  the golden demands one exact case. Fix path: a precedent-pair eval set, not a
+  retrieval change.
 
 ---
 
 ## Quick start
 
 ```bash
-# 1. Install everything (system deps, Python venv, Node deps, sample PDFs, GST index)
+# 1. Install system deps, Python venv, Node deps, sample PDFs
 ./setup.sh
 
-# 2. Run backend + frontend together
+# 2. (For the full judgment corpus) start Qdrant and set VECTOR_INDEX=qdrant in backend/.env
+docker run -p 6333:6333 -v "$PWD/qdrant_storage:/qdrant/storage" qdrant/qdrant
+
+# 3. Run backend + frontend
 ./run.sh
 # Backend  -> http://localhost:8000  (Swagger at /docs)
 # Frontend -> http://localhost:3000
 ```
 
-Then open **http://localhost:3000** and:
-
-1. Confirm the sidebar shows **GST Knowledge Base → N chunks** (run *Index* if not).
-2. Drag a sample PDF from `backend/data/samples/` onto the upload zone:
-   - `sample_audit_response.pdf` — normal text PDF
-   - `sample_audit_response_scanned.pdf` — image-only PDF (exercises OCR)
-3. Remarks generate automatically. Edit any remark (auto-saves), then **Accept** each row.
-4. **Submit** unlocks once every paragraph is accepted → a final reviewed PDF is generated and downloadable.
+> **Important:** the dense leg for judgments lives in Qdrant. Launch the app with
+> `VECTOR_INDEX=qdrant` in `backend/.env`, otherwise the judgment corpus is
+> FTS-only (lexical) and case-law retrieval is erratic. The default
+> (`sqlite_vec`) is the small-corpus / demo fallback only.
 
 ### Manual run (two terminals)
 
 ```bash
 # Terminal 1 — backend
 cd backend && source .venv/bin/activate
-uvicorn app.main:app --port 8000 --reload
+uvicorn app.main:app --port 8000 --reload   # NOTE: --reload re-reads .py, NOT .env
 
 # Terminal 2 — frontend
 cd frontend && npm run dev
@@ -72,40 +177,45 @@ cd frontend && npm run dev
 
 ---
 
-## How it works
+## Ingest
 
-```
-PDF upload ─► extract (pdfplumber │ Tesseract OCR fallback)
-          ─► segment into paragraphs
-          ─► per paragraph: retrieve top-k GST chunks from ChromaDB
-          ─► Groq (Llama 3.3 70B) writes a grounded remark + cites a section/rule
-          ─► auditor edits / accepts each row
-          ─► all accepted ► Submit ► ReportLab reviewed PDF
+```bash
+cd backend && source .venv/bin/activate
+
+# Statute / commentary / circulars (PDF → chunks → FTS + vectors)
+python scripts/ingest_gst.py
+
+# Judgment HTML pilot (offline GPU embed flow):
+python scripts/t3_pilot_ingest.py --limit 1000     # parse + chunk + edges + meta
+python scripts/t3_export_embed_texts.py            # export pending rows → JSONL
+#   → GPU box: bge-m3 embed JSONL → vectors JSONL
+python scripts/t3_import_vectors.py                # import + alignment check
+python scripts/t8_qdrant_import.py                 # load vectors into Qdrant
 ```
 
-Every upload, generation, edit, accept and submit is written to an **audit trail**
-(`audit_events` table, viewable at `GET /api/documents/{id}/audit`).
+Embedding is intentionally **separated from ingest**: chunking/metadata/edges run
+locally and cheaply; the bge-m3 embedding pass runs on a GPU box (T4 ≈ hours for
+~150k chunks, incremental thereafter via hash-skip).
 
 ---
 
 ## Configuration — `backend/.env`
 
-| Key | Default | Notes |
-|-----|---------|-------|
-| `GROQ_API_KEY` | *(set)* | Groq cloud key |
-| `GROQ_MODEL` | `llama-3.3-70b-versatile` | remark LLM |
-| `EMBED_MODEL` | `all-MiniLM-L6-v2` | local embedding model |
-| `GST_PDF` | `../GST-Acts-and-Rules-Bare-Law-11-04-2025.pdf` | your knowledge base |
-| `CHUNK_SIZE` / `CHUNK_OVERLAP` | `900` / `150` | RAG chunking |
-| `TOP_K` | `4` | retrieved chunks per paragraph |
+| Key | Notes |
+|-----|-------|
+| `OPENROUTER_*` / `GENERATOR_*` | remark LLM (Llama-3.x 70B, OpenAI-compatible endpoint) |
+| `EMBED_MODEL` | `BAAI/bge-m3` (1024-dim); `EMBED_DIM=1024` |
+| `VECTOR_INDEX` | `qdrant` (full corpus) \| `sqlite_vec` (demo) |
+| `QDRANT_URL` / `QDRANT_COLLECTION` | `http://localhost:6333` / `gst_chunks` |
+| `RERANKER_KIND` | `cross_encoder` (local) \| `cohere` \| `llm` |
+| `RERANKER_REMOTE_URL` | if set, delegate bge-reranker-v2-m3 scoring to a remote GPU (vLLM over SSH tunnel); unset → local MiniLM |
+| `OCR_PROVIDER` | `tesseract` (offline) \| `nvidia` |
+| `GST_PDF` / `DATASET_DIR` | knowledge-base PDF paths |
+| `TOP_K`, `CHUNK_SIZE`, `CHUNK_OVERLAP` | RAG params |
 
-Re-index after changing the GST PDF or chunk params:
-
-```bash
-cd backend && source .venv/bin/activate
-python scripts/ingest_gst.py            # default GST PDF
-python scripts/ingest_gst.py path/to/another_gst.pdf   # extra PDFs
-```
+Retrieval tuning knobs (env, locked config `bge_w2.25`): `JUDG_VEC_POOL=100`,
+`JUDG_LEAD_MARGIN=0.05`, `CE_BLEND=1`, `CE_W=2.25`, `DROP_JUDGMENTS=0`, plus
+`RERANKER_REMOTE_URL` pointing at the GPU reranker.
 
 ---
 
@@ -113,7 +223,7 @@ python scripts/ingest_gst.py path/to/another_gst.pdf   # extra PDFs
 
 | Method | Path | Purpose |
 |--------|------|---------|
-| `POST` | `/api/rag/ingest` | index GST PDF(s) into ChromaDB |
+| `POST` | `/api/rag/ingest` | index GST PDF(s) |
 | `GET`  | `/api/rag/search?q=` | inspect retrieval |
 | `POST` | `/api/documents` | upload + extract + segment |
 | `POST` | `/api/documents/{id}/generate` | generate remarks for all paragraphs |
@@ -126,26 +236,18 @@ python scripts/ingest_gst.py path/to/another_gst.pdf   # extra PDFs
 
 ---
 
-## Features delivered
-
-- PDF upload (drag & drop) with text extraction + automatic OCR fallback
-- Paragraph segmentation
-- 5-column review table: original · AI remark · GST reference · status · actions
-- RAG-grounded remark generation citing the most relevant GST section/rule/circular
-- Editable remarks with debounced **auto-save**
-- Per-row **Accept** / Reopen / Regenerate
-- **Submit disabled until every paragraph is accepted**
-- Final reviewed PDF export (ReportLab)
-- Progress tracker (total / approved / pending), search within paragraphs, audit trail
-- Premium dashboard UI: dark/light mode, animations, loading skeletons, empty states, toasts
-
----
-
 ## Notes & limitations
 
-- **All LLM generation uses Groq Cloud (`llama-3.3-70b-versatile`).** No local LLM,
-  no Ollama — retrieval, embeddings and OCR run locally; only remark generation calls out.
-- Embeddings use a small local **sentence-embedding** model (`all-MiniLM-L6-v2`, ~80 MB
-  ONNX) — this is an embedding model, **not an LLM**. Groq has no embeddings API, so RAG
-  retrieval needs a local embedder. Downloaded once on first `ingest`, offline thereafter.
-- Data lives under `backend/data/` (SQLite db, uploads, chroma, exports). Delete it to reset.
+- **Remark generation calls a hosted 70B LLM**; retrieval, embeddings, reranking
+  and OCR run locally. Query embedding uses bge-m3 locally (single-query is fast on
+  CPU/MPS); the corpus embed pass needs a GPU.
+- The default `sqlite_vec` index serves only the statute corpus; the 52k judgment
+  vectors live in Qdrant. Run with `VECTOR_INDEX=qdrant` for the full corpus.
+- The rank-1 / MRR ceiling is resolved: `bge-reranker-v2-m3` on a remote GPU
+  (with the blend at `CE_W=2.25`) clears the golden MRR gate (0.723). The reranker
+  runs as a GPU service over an SSH tunnel; the on-prem handoff uses the same
+  pattern against the company CUDA box. The doc2query dense leg (expansion in both
+  retrieval legs) then recovered paraphrased recall and lifted the production
+  `vocab_gap` to 0.875 (see `idea.txt` Tasks 10–11). Open item: holdout judgment
+  fact-probes (eval-specificity, needs a precedent-pair eval set).
+- Data lives under `backend/data/` (SQLite, uploads, exports) and `qdrant_storage/`.

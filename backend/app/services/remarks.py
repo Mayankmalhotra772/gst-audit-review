@@ -14,8 +14,27 @@ SYSTEM_PROMPT = (
     "the provided GST law context. "
     "CITATION RULE: set gst_reference using ONLY the labels listed under ALLOWED "
     "REFERENCES, copied verbatim (you may combine two with ' and '). Never cite a "
-    "section, rule, circular, or notification that is not in that list — if none "
-    "fits, set gst_reference to \"\" and say the point needs manual review. "
+    "section, rule, circular, or notification that is not in that list. "
+    "Case law IS valid grounding: if an ALLOWED label is a court judgment (a "
+    "citation like '[YYYY] NN taxmann.com NN (Court)' or a name 'X v. Y'), write "
+    "the remark from the court's holding shown in the context and cite that case. "
+    "Pick the gst_reference that your remark's reasoning actually relies on — if "
+    "you explain a rule from a specific section/rule, cite THAT one, not a "
+    "neighbouring provision. Only if NOTHING in the list fits, set gst_reference "
+    "to \"\" and say the point needs manual review. "
+    # --- FAITHFULNESS GUARDRAILS (review_10 Obs 11/13/10) ---
+    "FAITHFULNESS RULES (mandatory): "
+    "(1) Use ONLY facts explicitly stated in the AUDIT RESPONSE PARAGRAPH. Never "
+    "introduce events, omissions, or failures it does not state — e.g. do NOT "
+    "infer that a return was not filed, an e-way bill was not generated, or a "
+    "payment was not made unless the paragraph says so. "
+    "(2) Do NOT assert a legal conclusion or that an action was valid/correct "
+    "unless the paragraph's facts explicitly support it. When the facts are "
+    "insufficient, hedge with 'appears', 'may', 'subject to verification', and "
+    "note the available remedy or next step rather than concluding. "
+    "(3) When the point rests on a principle from case law or a CBIC "
+    "instruction/circular, cite THAT case/instruction (if in the ALLOWED list), "
+    "not merely the bare section it interprets. "
     "Respond ONLY with strict JSON: "
     '{"remark": "...", "gst_reference": "..."}'
 )
@@ -47,7 +66,12 @@ def _context_block(hits: list[Hit]) -> str:
     # never reach the model and get echoed into the remark prose.
     parts = []
     for i, h in enumerate(hits, 1):
-        parts.append(f"[{i}] ({_clean_ref(h.reference)}) {h.text}")
+        # Prevent abnormally large chunks (such as judgment ingest anomalies)
+        # from exceeding the LLM's context window.
+        text = h.text
+        if len(text) > 8000:
+            text = text[:8000] + "... [truncated due to length]"
+        parts.append(f"[{i}] ({_clean_ref(h.reference)}) {text}")
     return "\n\n".join(parts)
 
 
@@ -92,7 +116,7 @@ def _clean_ref(s: str) -> str:
 # A label is a real citation if it names a provision/notification/circular/instruction
 # or a judgment ("X v. Y") — NOT a body sentence or stray heading fragment.
 _CITATION_LABEL = re.compile(
-    r"(?i)^(?:section|rule|schedule)\s+\d|\b(?:notification|circular|instruction)\b|\sv\.\s"
+    r"(?i)^(?:section|rule|schedule)\s+\d|\b(?:notification|circular|instruction)\b|\sv\.\s|taxmann\.com"
 )
 
 
@@ -100,33 +124,59 @@ def _is_citation_label(s: str) -> bool:
     return bool(_CITATION_LABEL.search(s))
 
 
-def _references(remark: str, model_ref: str, hits: list[Hit]) -> str:
+def _references(remark: str, model_ref: str, hits: list[Hit]) -> tuple[str, str]:
     """All provisions the remark actually relies on, grounded in retrieved context,
     de-duplicated, as a clean comma-separated list (the UI renders one chip each).
     Pulls citations from the remark prose + the model's chosen reference; drops any
     not present in the retrieved corpus (no phantom citations) and any non-citation
-    fallback (body fragments / stray headings)."""
+    fallback (body fragments / stray headings).
+
+    Returns (reference_str, warning). CITATION-VALIDATION (review_10 Obs 5): if the
+    remark prose names a provision (e.g. 'Rule 48') that was NOT retrieved, we do
+    NOT silently substitute an unrelated top hit (the old bug surfaced 'Section 9').
+    Instead the prose provision is emitted tagged '(unverified)' and a mismatch
+    warning is returned for the UI / audit log."""
+    # DETERMINISTIC BINDING (no trust in the model's free-text gst_reference,
+    # which drifts — reasons S17 but labels S41/S18):
+    #   1. the section/rule the REMARK PROSE relies on, IF it was retrieved
+    #      (grounded anchor — fixes the model naming a neighbour provision);
+    #   2. if the prose names none, the top retrieved statute/guidance hit;
+    #   3. plus the lead judgment when the paragraph is case-led.
     allowed = set().union(*(_ref_keys(h.reference) for h in hits)) if hits else set()
     out: list[str] = []
     seen: set[str] = set()
 
-    def _add(label: str) -> None:
-        label = _clean_ref(label)
-        if label and label.lower() not in seen:
+    def _add(label: str) -> bool:
+        label = _clean_ref(label or "")
+        if label and label.lower() not in seen and _is_citation_label(label):
             seen.add(label.lower())
             out.append(label)
+            return True
+        return False
 
-    for m in _REF_IN_TEXT.findall(remark) + _REF_IN_TEXT.findall(model_ref):
-        label = re.sub(r"\s+", " ", m).strip()
-        keys = _ref_keys(label)
-        if keys and (not allowed or keys <= allowed):  # grounded section/rule
-            _add(label)
-
-    # A non-section reference the model chose (judgment / circular), if grounded.
-    if model_ref and not _ref_keys(model_ref) and _is_citation_label(model_ref):
-        rl = model_ref.lower()
-        if any(rl in h.reference.lower() or h.reference.lower() in rl for h in hits):
-            _add(model_ref)
+    warning = ""
+    prose_named = [re.sub(r"\s+", " ", m).strip()
+                   for m in _REF_IN_TEXT.findall(remark) if _ref_keys(m)]
+    for m in prose_named:
+        if _ref_keys(m) <= allowed:                  # prose ref, grounded in retrieval
+            _add(m)
+    if not out and prose_named:
+        # CITATION VALIDATION: prose names provision(s) but NONE were retrieved.
+        # Do not bind an unrelated top hit (Obs 5: 'Rule 48' -> 'Section 9').
+        # Surface the prose ref flagged unverified + raise a mismatch warning.
+        warning = ("prose cites %s but it was not in the retrieved context "
+                   "— verify manually" % ", ".join(sorted(set(prose_named))))
+        for m in sorted(set(prose_named)):
+            lab = _clean_ref(m)
+            if lab and lab.lower() not in seen:
+                seen.add(lab.lower())
+                out.append(f"{lab} (unverified)")
+    if not out:                                       # prose named nothing → top hit
+        for h in hits:
+            if "taxmann.com" not in (h.reference or "").lower() and _add(h.reference):
+                break
+    if hits and "taxmann.com" in (hits[0].reference or "").lower():
+        _add(hits[0].reference)                       # lead judgment precedent
 
     # Fallback: the top retrieved reference — but only if it's a real citation
     # (skip filenames / body-fragment chunk titles, which would read as noise).
@@ -142,7 +192,7 @@ def _references(remark: str, model_ref: str, hits: list[Hit]) -> str:
             for r in out if re.match(r"(?i)^((?:section|rule|schedule)\s+\d+[a-z]?)\(", r)}
     out = [r for r in out
            if not (re.fullmatch(r"(?i)(section|rule|schedule)\s+\d+[a-z]?", r) and r.lower() in subs)]
-    return ", ".join(out)
+    return ", ".join(out), warning
 
 
 def generate_remark(paragraph: str, as_of_date: str | None = None,
@@ -175,7 +225,7 @@ def generate_remark(paragraph: str, as_of_date: str | None = None,
     )
 
     try:
-        raw = generator.complete(SYSTEM_PROMPT, user_prompt, temperature=0.2, max_tokens=2000) or "{}"
+        raw = generator.complete(SYSTEM_PROMPT, user_prompt, temperature=0.2, max_tokens=1024) or "{}"
         data = _extract_json(raw)
         remark = str(data.get("remark", "")).strip()
         model_ref = str(data.get("gst_reference", "")).strip()
@@ -190,10 +240,11 @@ def generate_remark(paragraph: str, as_of_date: str | None = None,
 
     # Structured citation: every grounded provision the remark relies on (clean
     # labels, de-duped), as a comma-separated list the UI renders one chip each.
-    reference = _references(remark, model_ref, hits)
+    reference, citation_warning = _references(remark, model_ref, hits)
 
     return {
         "remark": remark,
         "gst_reference": reference,
         "sources": [h.reference for h in hits],
+        "citation_warning": citation_warning,
     }

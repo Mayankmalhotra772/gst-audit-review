@@ -1,0 +1,43 @@
+# Retrieval eval — `t4b`
+
+Golden set: 133 queries. TOP_K=10.
+
+## Overall
+| mode | R@1 | R@3 | R@5 | R@10 | MRR | nDCG@5 | P@5 |
+|---|---|---|---|---|---|---|---|
+| fused | 0.459 | 0.782 | 0.872 | 0.970 | 0.630 | 0.681 | 0.191 |
+| cross_encoder | 0.496 | 0.812 | 0.865 | 0.955 | 0.669 | 0.710 | 0.191 |
+
+## fused — by category
+| category | n | R@1 | R@5 | R@10 | MRR |
+|---|---|---|---|---|---|
+| date_sensitive | 5 | 0.200 | 1.000 | 1.000 | 0.440 |
+| exact_citation | 15 | 0.467 | 1.000 | 1.000 | 0.702 |
+| judgment | 4 | 1.000 | 1.000 | 1.000 | 1.000 |
+| notification | 13 | 0.692 | 0.923 | 0.923 | 0.808 |
+| paraphrased | 20 | 0.200 | 0.700 | 0.900 | 0.397 |
+| semantic | 76 | 0.474 | 0.868 | 0.987 | 0.639 |
+
+### Misses (not in top-10): 4
+- [semantic] q71 exp=['Rule 8'] top3=['Rule 12', 'Rule 14', 'Rule 20'] « Application form and procedure for registration
+- [paraphrased] q108 exp=['Section 75'] top3=['Maya Store v. Union of India (High Court Of Calcutta, 2026)', 'Instruction No. 01/2023-24-GST', 'Section 101'] « No opportunity of personal hearing was given before passing 
+- [paraphrased] q111 exp=['Section 79', 'Section 75'] top3=['Instruction No. 0l', 'Section 63', 'Section 73'] « The department initiated recovery of self-assessed tax decla
+- [notification] q118 exp=['src:Instruction-02-19-20'] top3=['Instruction No. 02/2022-23', 'Section 69', 'Instruction No. 01/2025-GST'] « Instruction on the power to arrest under Section 69 of the C
+
+## cross_encoder — by category
+| category | n | R@1 | R@5 | R@10 | MRR |
+|---|---|---|---|---|---|
+| date_sensitive | 5 | 0.200 | 1.000 | 1.000 | 0.567 |
+| exact_citation | 15 | 0.733 | 1.000 | 1.000 | 0.850 |
+| judgment | 4 | 1.000 | 1.000 | 1.000 | 1.000 |
+| notification | 13 | 0.692 | 0.923 | 0.923 | 0.788 |
+| paraphrased | 20 | 0.250 | 0.500 | 0.850 | 0.405 |
+| semantic | 76 | 0.474 | 0.908 | 0.974 | 0.671 |
+
+### Misses (not in top-10): 6
+- [semantic] q3 exp=['Section 17'] top3=['Goexotic Plus91 Ltd. Motors (P.) Ltd, In re (Authority For Advance Ruling, Kerala Bench, 2025)', 'section 18', 'Rule 36'] « Can input tax credit be claimed on motor vehicles?
+- [semantic] q66 exp=['Rule 89'] top3=['AWL Agri Business Ltd v. Joint Commissioner (High Court Of Andhra Pradesh, 2026)', 'section 27', 'section 49'] « Refund of unutilised credit on account of inverted duty stru
+- [paraphrased] q97 exp=['Rule 89'] top3=['AWL Agri Business Ltd v. Joint Commissioner (High Court Of Andhra Pradesh, 2026)', 'Rule 95', 'section 55'] « The taxpayer submitted a recomputed statement for refund on 
+- [paraphrased] q107 exp=['Section 50'] top3=['Administrative instructions for recovery of interest on net cash tax liability', 'Section 43A', 'section 42'] « Interest was demanded on the gross tax liability instead of 
+- [paraphrased] q108 exp=['Section 75'] top3=['Maya Store v. Union of India (High Court Of Calcutta, 2026)', 'Section 113', 'Section 101'] « No opportunity of personal hearing was given before passing 
+- [notification] q118 exp=['src:Instruction-02-19-20'] top3=['Instruction No. 02/2022-23', 'Section 69', 'Arrest under GST - Filing of Caveat in Hon’ble Supreme Court-reg'] « Instruction on the power to arrest under Section 69 of the C

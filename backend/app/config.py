@@ -3,6 +3,17 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 
+# Load .env into the process environment so modules that read knobs via
+# os.getenv() (rag/retriever.py: CE_W, CE_BLEND, JUDG_*; providers/rerank/
+# cross_encoder.py: RERANKER_REMOTE_URL) see the same values pydantic Settings
+# reads below. override=False keeps CLI/shell overrides (e.g. `CE_W=3 python
+# run_eval.py`) authoritative — .env is the locked default, not a hard override.
+try:
+    from dotenv import load_dotenv
+    load_dotenv(BACKEND_DIR / ".env", override=False)
+except ImportError:  # python-dotenv ships with pydantic-settings; guard anyway
+    pass
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
@@ -58,6 +69,11 @@ class Settings(BaseSettings):
     # Index engines: demo defaults are embedded-in-SQLite (no server, no quota).
     lexical_index: str = "fts5"        # "fts5" | "opensearch"
     vector_index: str = "sqlite_vec"   # "sqlite_vec" | "qdrant"
+    # Qdrant (vector_index="qdrant") — self-hosted HNSW for the 17,662-judgment
+    # corpus (~150k chunks) where sqlite-vec's brute-force scan no longer holds
+    # (idea.txt §1). Config flip + re-index via the provider seam, not a rewrite.
+    qdrant_url: str = "http://localhost:6333"
+    qdrant_collection: str = "gst_chunks"
     # Cross-encoder (local, no rate-limit, higher quality) is the default; the
     # LLM-as-judge remains available for hosted-only setups.
     reranker_kind: str = "cross_encoder"   # "cross_encoder" | "llm" | "cohere"

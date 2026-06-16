@@ -1,0 +1,53 @@
+{
+  "metrics": {
+    "MRR": 0.3333333333333333,
+    "TopK@5": 0.3333333333333333,
+    "Recall@5": 0.3333333333333333,
+    "Accuracy": 0.0,
+    "Faithfulness": 0.6666666666666666
+  },
+  "targets": {
+    "MRR": 0.75,
+    "TopK@5": 0.85,
+    "Accuracy": 0.8,
+    "Recall@5": 0.85,
+    "Faithfulness": 0.9
+  },
+  "per_query": [
+    {
+      "id": 1,
+      "category": "audit_paragraph",
+      "first_rank": 1,
+      "accurate": false,
+      "faithfulness": 1.0,
+      "refs": "Section 16",
+      "expected": [
+        "Rule 36",
+        "Section 16"
+      ]
+    },
+    {
+      "id": 2,
+      "category": "audit_paragraph",
+      "first_rank": null,
+      "accurate": false,
+      "faithfulness": 0.5,
+      "refs": "Section 13",
+      "expected": [
+        "Section 9"
+      ]
+    },
+    {
+      "id": 3,
+      "category": "audit_paragraph",
+      "first_rank": null,
+      "accurate": false,
+      "faithfulness": 0.5,
+      "refs": "Section 52, [2024] 162 taxmann.com 340 (Madras)",
+      "expected": [
+        "Section 44",
+        "Section 73"
+      ]
+    }
+  ]
+}

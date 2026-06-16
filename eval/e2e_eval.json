@@ -1,0 +1,354 @@
+{
+  "_about": "End-to-end (generation) eval set derived from holdout paragraph-style queries. paragraph = audit observation; expected = acceptable gold provisions (OR semantics). judgment category excluded (eval-specificity, F9.1). Used by 2026-06-15-eval-e2e.py for Answer-Accuracy + Faithfulness (LLM judge) alongside retrieval MRR/Top-k/Recall.",
+  "queries": [
+    {
+      "id": 1,
+      "category": "audit_paragraph",
+      "paragraph": "On verification of returns for FY 2020-21, it was observed that the taxpayer availed ITC of Rs. 18,42,650 in GSTR-3B for March 2021, whereas eligible credit as per GSTR-2A/2B was only Rs. 11,20,400. The excess availment of Rs. 7,22,250 is irregular and liable to be reversed along with applicable interest.",
+      "expected": [
+        "Rule 36",
+        "Section 16"
+      ],
+      "as_of": "2021-03-31"
+    },
+    {
+      "id": 2,
+      "category": "audit_paragraph",
+      "paragraph": "The taxpayer failed to discharge tax liability under reverse charge mechanism on legal services received from an advocate firm during FY 2021-22. Tax of Rs. 1,15,000 along with applicable interest is recoverable.",
+      "expected": [
+        "Section 9"
+      ],
+      "as_of": "2022-03-31"
+    },
+    {
+      "id": 3,
+      "category": "audit_paragraph",
+      "paragraph": "Scrutiny of the annual return revealed aggregate turnover of Rs. 4.2 crore whereas turnover declared in monthly returns totalled Rs. 3.9 crore; the difference of Rs. 30 lakh remained unexplained and attracts tax with interest.",
+      "expected": [
+        "Section 44",
+        "Section 73"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 4,
+      "category": "audit_paragraph",
+      "paragraph": "The taxpayer did not furnish returns for six consecutive months despite reminders; the registration is liable for cancellation under the Act.",
+      "expected": [
+        "Section 29"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 5,
+      "category": "audit_paragraph",
+      "paragraph": "ITC was availed on goods and services used for construction of immovable property for the taxpayer's own office premises; such credit is blocked and inadmissible.",
+      "expected": [
+        "Section 17"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 6,
+      "category": "audit_paragraph",
+      "paragraph": "Goods were transported without a valid e-way bill; the vehicle was intercepted and goods detained. Penalty proceedings for movement in contravention of the rules are warranted.",
+      "expected": [
+        "Section 129",
+        "Rule 138"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 7,
+      "category": "audit_paragraph",
+      "paragraph": "The taxpayer issued tax invoices without actual supply of goods, enabling the recipients to avail ineligible input tax credit. Penal action is warranted for issuing invoices without supply.",
+      "expected": [
+        "Section 122",
+        "Section 132"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 8,
+      "category": "audit_paragraph",
+      "paragraph": "Refund of accumulated input tax credit on account of export of services without payment of tax under LUT was claimed; deficiencies were noticed in reconciliation of foreign inward remittance certificates with the refund claim.",
+      "expected": [
+        "Section 54",
+        "Rule 89"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 9,
+      "category": "audit_paragraph",
+      "paragraph": "Tax liability for April 2021 was discharged in June 2021 by debiting the electronic cash ledger; however, interest for the period of delay was not deposited.",
+      "expected": [
+        "Section 50"
+      ],
+      "as_of": "2022-03-31"
+    },
+    {
+      "id": 10,
+      "category": "audit_paragraph",
+      "paragraph": "The taxpayer opted for the composition levy but effected inter-State outward supplies during the period, violating the conditions of the composition scheme.",
+      "expected": [
+        "Section 10"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 11,
+      "category": "audit_paragraph",
+      "paragraph": "Show cause notice was issued for FY 2019-20 invoking the extended period of limitation alleging suppression of facts with intent to evade payment of tax.",
+      "expected": [
+        "Section 74"
+      ],
+      "as_of": "2020-03-31"
+    },
+    {
+      "id": 12,
+      "category": "audit_paragraph",
+      "paragraph": "The adjudicating authority passed the order without granting an adjournment despite a written request from the noticee; the order suffers from violation of principles of natural justice.",
+      "expected": [
+        "Section 75"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 13,
+      "category": "audit_paragraph",
+      "paragraph": "The Government department failed to deduct tax at source on payments exceeding the prescribed threshold made to the works contractor.",
+      "expected": [
+        "Section 51"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 14,
+      "category": "audit_paragraph",
+      "paragraph": "Outward supplies made to a related party were undervalued compared to open market value; the value of supply requires re-determination as per the prescribed valuation rules.",
+      "expected": [
+        "Section 15",
+        "Rule 28"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 15,
+      "category": "audit_paragraph",
+      "paragraph": "During physical verification of stock at the principal place of business, discrepancies were noticed between book stock and physical stock; the taxpayer failed to maintain true and correct accounts.",
+      "expected": [
+        "Section 35"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 16,
+      "category": "us_citation",
+      "paragraph": "Demand u/s 73(9) of the CGST Act for FY 2019-20",
+      "expected": [
+        "Section 73"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 17,
+      "category": "us_citation",
+      "paragraph": "Penalty u/s 122(1)(vii) for issuing invoice without supply",
+      "expected": [
+        "Section 122"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 18,
+      "category": "us_citation",
+      "paragraph": "Interest u/s 50(3) on ITC wrongly availed and utilised",
+      "expected": [
+        "Section 50"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 19,
+      "category": "us_citation",
+      "paragraph": "Cancellation proceedings u/s 29(2)(c) for continuous non-filing",
+      "expected": [
+        "Section 29"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 20,
+      "category": "us_citation",
+      "paragraph": "Detention and release of goods u/s 129(3)",
+      "expected": [
+        "Section 129"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 21,
+      "category": "us_citation",
+      "paragraph": "Provisional attachment of bank account u/s 83",
+      "expected": [
+        "Section 83"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 22,
+      "category": "us_citation",
+      "paragraph": "Appeal u/s 107(1) before the Appellate Authority",
+      "expected": [
+        "Section 107"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 23,
+      "category": "us_citation",
+      "paragraph": "Recovery u/s 79(1)(c) by garnishee notice to the bank",
+      "expected": [
+        "Section 79"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 24,
+      "category": "vocab_gap",
+      "paragraph": "ASMT-10 notice was issued for discrepancies noticed on scrutiny of returns; taxpayer did not furnish satisfactory explanation.",
+      "expected": [
+        "Section 61",
+        "Rule 99"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 25,
+      "category": "vocab_gap",
+      "paragraph": "Voluntary payment was made through DRC-03 before issuance of show cause notice and intimation was given to the proper officer.",
+      "expected": [
+        "Section 73"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 26,
+      "category": "vocab_gap",
+      "paragraph": "A deficiency memo in RFD-03 was issued against the refund application requiring fresh filing.",
+      "expected": [
+        "Rule 90",
+        "Section 54"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 27,
+      "category": "vocab_gap",
+      "paragraph": "The credit ledger was blocked citing fake invoice allegations without recording reasons or communicating them to the taxpayer.",
+      "expected": [
+        "Rule 86A"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 28,
+      "category": "vocab_gap",
+      "paragraph": "The e-way bill expired before delivery due to vehicle breakdown and the goods were detained in transit.",
+      "expected": [
+        "Rule 138",
+        "Section 129"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 29,
+      "category": "vocab_gap",
+      "paragraph": "Liability declared in GSTR-1 was higher than tax paid through GSTR-3B; recovery of the differential self-assessed tax was initiated.",
+      "expected": [
+        "Section 75",
+        "Section 79"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 30,
+      "category": "vocab_gap",
+      "paragraph": "Order in REG-19 cancelling the registration was passed without specifying any reason in the order.",
+      "expected": [
+        "Rule 22",
+        "Section 29"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 31,
+      "category": "vocab_gap",
+      "paragraph": "Balance lying in the electronic cash ledger was transferred between major heads using PMT-09.",
+      "expected": [
+        "Section 49",
+        "Rule 87"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 40,
+      "category": "multi_provision",
+      "paragraph": "ITC was claimed on invoices issued by a supplier whose registration was cancelled retrospectively; payment to the supplier was also not made within 180 days of invoice.",
+      "expected": [
+        "Section 16",
+        "Rule 37"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 41,
+      "category": "multi_provision",
+      "paragraph": "Inputs sent to a job worker were not received back within the prescribed period and were not declared as deemed supply.",
+      "expected": [
+        "Section 143",
+        "Section 19"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 42,
+      "category": "multi_provision",
+      "paragraph": "Amounts collected as tax from customers were not deposited with the Government for a period exceeding three months.",
+      "expected": [
+        "Section 76",
+        "Section 122"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 43,
+      "category": "multi_provision",
+      "paragraph": "Audit u/s 65 was conducted and findings were communicated; demand proceedings were initiated for the short payment detected during audit.",
+      "expected": [
+        "Section 65",
+        "Section 73"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 44,
+      "category": "multi_provision",
+      "paragraph": "Export of goods was effected without furnishing a Letter of Undertaking and without payment of integrated tax.",
+      "expected": [
+        "Rule 96A"
+      ],
+      "as_of": null
+    },
+    {
+      "id": 45,
+      "category": "multi_provision",
+      "paragraph": "Benefit of reduction in the rate of tax was not passed on to consumers by way of commensurate reduction in prices.",
+      "expected": [
+        "Section 171"
+      ],
+      "as_of": null
+    }
+  ]
+}
