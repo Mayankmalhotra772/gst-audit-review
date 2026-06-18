@@ -24,3 +24,6 @@ Pillow==11.1.0
 
 # PDF export
 reportlab==4.2.5
+
+# Vector database client for production
+qdrant-client>=1.9.0
