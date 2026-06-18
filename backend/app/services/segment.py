@@ -45,6 +45,9 @@ def segment_paragraphs(text: str) -> list[str]:
     if not text.strip():
         return []
 
+    # Remove evaluation mapping tags (e.g. [multi_provision -> ...])
+    text = re.sub(r"\[[^\]]*->[^\]]*\]", "", text)
+
     # 1) Fully de-wrap: collapse all line breaks/whitespace to single spaces.
     #    This erases hard-wrap noise from PDFs and OCR (which breaks lines, even
     #    mid-sentence) so segmentation never depends on the source's line breaks.
