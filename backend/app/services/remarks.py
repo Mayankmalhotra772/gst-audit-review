@@ -107,7 +107,8 @@ def _clean_ref(s: str) -> str:
     # Reduce a notification/circular/instruction mention to its clean number form.
     m = re.search(r"(?i)\b(notification|circular|instruction)\s+no\.?\s*([\d/]+\s*-?\s*[A-Za-z]*)", s)
     if m:
-        return f"{m.group(1).title()} No. {re.sub(r'\s*-\s*', '-', m.group(2)).strip()}"
+        num_part = re.sub(r'\s*-\s*', '-', m.group(2)).strip()
+        return f"{m.group(1).title()} No. {num_part}"
     # Normalize the statutory keyword's case: "rule 8" → "Rule 8".
     s = re.sub(r"(?i)^(section|rule|schedule)\b", lambda mm: mm.group(1).capitalize(), s)
     return re.sub(r"\s{2,}", " ", s).strip(" -–—,;")
