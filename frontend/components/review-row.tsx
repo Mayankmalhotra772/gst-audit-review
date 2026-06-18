@@ -22,6 +22,16 @@ import { cn } from "@/lib/utils";
 import type { Paragraph } from "@/lib/types";
 import { toast } from "sonner";
 
+// Strip eval/test annotation tags baked into sample memos, e.g.
+// "[paraphrased / vocab_gap -> Rule 36(4)]", "[exact_citation: S.17(5)]",
+// "[semantic -> S.17(5)(d)]", "[notification]", "[judgment -> ...]".
+// Display-only — the stored text is untouched.
+const ANNOTATION_RE =
+  /\s*\[[^\]]*(?:exact_citation|paraphrased|semantic|vocab_gap|corpus-gap|notification|judgment|multi_provision|circular|->)[^\]]*\]/gi;
+function cleanParagraph(text: string): string {
+  return (text || "").replace(ANNOTATION_RE, "").replace(/[ \t]+\n/g, "\n").trim();
+}
+
 export function ReviewRow({
   p,
   index,
@@ -143,7 +153,7 @@ export function ReviewRow({
           <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md bg-muted text-[11px] font-medium text-muted-foreground tabular-nums">
             {index + 1}
           </span>
-          <p className="text-sm leading-relaxed text-foreground/90">{p.original_text}</p>
+          <p className="text-sm leading-relaxed text-foreground/90">{cleanParagraph(p.original_text)}</p>
         </div>
       </td>
 
