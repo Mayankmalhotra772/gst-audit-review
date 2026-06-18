@@ -73,3 +73,10 @@ graphify-out/
 
 # Claude config directory
 .claude/
+
+# Data / Corpus
+cases/
+dataset/
+images/
+*.pptx
+*.ppt
