@@ -16,7 +16,7 @@ and `eval/` for benchmark artifacts.
 ## Architecture (current)
 
 ```
-PDF upload ─► extract (pdfplumber │ Tesseract OCR fallback)
+PDF upload ─► extract (pdfplumber │ Nemotron OCR │ Tesseract OCR fallback)
           ─► segment into paragraphs
           ─► per paragraph:  HYBRID RETRIEVAL
                  ├─ lexical leg : SQLite FTS5 (BM25)   over statute + judgments
@@ -59,9 +59,9 @@ Key design decisions (full justification in `idea.txt`):
 | Vector index | Qdrant (HNSW) — `sqlite-vec` fallback for small/demo corpora |
 | Lexical index| SQLite FTS5 (BM25) |
 | Reranker     | `BAAI/bge-reranker-v2-m3` on a remote GPU (SSH-tunnelled vLLM); `ms-marco-MiniLM-L-6-v2` local fallback; CE⊕fused rank blend (`CE_W=2.25`) |
-| Remark LLM   | Llama-3.x 70B via OpenAI-compatible endpoint (NVIDIA NIM / Groq) |
+| Remark LLM   | Llama-3.x 70B via OpenAI-compatible endpoint (NVIDIA NIM / Groq / local vLLM) |
 | Citation graph | `citation_edges` + `judgment_meta` (SQLite) |
-| PDF / OCR    | pdfplumber, pdf2image, pytesseract, ReportLab |
+| PDF / OCR    | pdfplumber, pdf2image, pytesseract, Nemotron OCR (remote GPU), ReportLab |
 | Persistence  | SQLite + filesystem (`backend/data/`), Qdrant (`qdrant_storage/`) |
 
 The provider layer (`backend/app/providers/`) abstracts embedder, vector index,
@@ -150,10 +150,14 @@ One residual miss, an eval/recall limit, not retrieval logic:
 # 1. Install system deps, Python venv, Node deps, sample PDFs
 ./setup.sh
 
-# 2. (For the full judgment corpus) start Qdrant and set VECTOR_INDEX=qdrant in backend/.env
+# 2. (Optional: If utilizing GPU cluster services for vLLM, Reranker, and Nemotron OCR)
+# Start the SSH tunnels and remote GPU servers:
+./start_gpu_services.sh
+
+# 3. (For the full judgment corpus) start Qdrant and set VECTOR_INDEX=qdrant in backend/.env
 docker run -p 6333:6333 -v "$PWD/qdrant_storage:/qdrant/storage" qdrant/qdrant
 
-# 3. Run backend + frontend
+# 4. Run backend + frontend locally
 ./run.sh
 # Backend  -> http://localhost:8000  (Swagger at /docs)
 # Frontend -> http://localhost:3000
@@ -209,7 +213,8 @@ locally and cheaply; the bge-m3 embedding pass runs on a GPU box (T4 ≈ hours f
 | `QDRANT_URL` / `QDRANT_COLLECTION` | `http://localhost:6333` / `gst_chunks` |
 | `RERANKER_KIND` | `cross_encoder` (local) \| `cohere` \| `llm` |
 | `RERANKER_REMOTE_URL` | if set, delegate bge-reranker-v2-m3 scoring to a remote GPU (vLLM over SSH tunnel); unset → local MiniLM |
-| `OCR_PROVIDER` | `tesseract` (offline) \| `nvidia` |
+| `OCR_PROVIDER` | `tesseract` (offline) \| `nvidia` \| `nemotron` (local GPU server via SSH tunnel) |
+| `NEMOTRON_OCR_URL` | URL of the local/tunneled Nemotron OCR server (e.g. `http://localhost:8002/ocr`) |
 | `GST_PDF` / `DATASET_DIR` | knowledge-base PDF paths |
 | `TOP_K`, `CHUNK_SIZE`, `CHUNK_OVERLAP` | RAG params |
 
@@ -251,3 +256,4 @@ Retrieval tuning knobs (env, locked config `bge_w2.25`): `JUDG_VEC_POOL=100`,
   `vocab_gap` to 0.875 (see `idea.txt` Tasks 10–11). Open item: holdout judgment
   fact-probes (eval-specificity, needs a precedent-pair eval set).
 - Data lives under `backend/data/` (SQLite, uploads, exports) and `qdrant_storage/`.
+- Slurm cluster deployment details can be found in [deployment_runbook.md](file:///Users/mayankmalhotra/Developer/thesis/gst-audit-review/deployment_runbook.md).
