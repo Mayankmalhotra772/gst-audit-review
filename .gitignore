@@ -82,3 +82,4 @@ images/
 *.ppt
 CLAUDE.md
 deployment_runbook.md
+ssh_requirements/
