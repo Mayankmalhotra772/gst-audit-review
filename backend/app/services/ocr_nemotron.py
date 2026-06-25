@@ -3,7 +3,9 @@ import io
 import requests
 from PIL import Image
 
-OCR_URL = "http://localhost:8002/ocr"
+import os
+
+OCR_URL = os.getenv("NEMOTRON_OCR_URL", "http://localhost:9002/ocr")
 
 def _b64_jpeg(img: Image.Image) -> str:
     buf = io.BytesIO()

@@ -7,9 +7,11 @@ import {
   Download,
   FileSearch,
   Loader2,
+  Lock,
   Send,
   ShieldCheck,
   Sparkles,
+  User,
 } from "lucide-react";
 import { toast } from "sonner";
 import { DocSidebar } from "@/components/doc-sidebar";
@@ -26,6 +28,11 @@ import { api } from "@/lib/api";
 import type { Counts, DocumentDetail, DocumentMeta, Paragraph, RagStatus } from "@/lib/types";
 
 export default function Page() {
+  const [authorized, setAuthorized] = React.useState(false);
+  const [username, setUsername] = React.useState("");
+  const [password, setPassword] = React.useState("");
+  const [authError, setAuthError] = React.useState("");
+
   const [documents, setDocuments] = React.useState<DocumentMeta[]>([]);
   const [rag, setRag] = React.useState<RagStatus | null>(null);
   const [groqReady, setGroqReady] = React.useState<boolean | null>(null);
@@ -55,6 +62,14 @@ export default function Page() {
   const hasRemarks = paras.some((p) => p.remark);
 
   React.useEffect(() => {
+    if (typeof window !== "undefined") {
+      const isAuth = localStorage.getItem("gst_authorized") === "true";
+      setAuthorized(isAuth);
+    }
+  }, []);
+
+  React.useEffect(() => {
+    if (!authorized) return;
     void refreshMeta();
     api
       .health()
@@ -63,7 +78,20 @@ export default function Page() {
         setGroqModel(String(h.llm_model ?? ""));
       })
       .catch(() => setGroqReady(false));
-  }, []);
+  }, [authorized]);
+
+  function handleLogin(e: React.FormEvent) {
+    e.preventDefault();
+    const correctUsername = process.env.NEXT_PUBLIC_DEMO_USERNAME || "admin";
+    const correctPassword = process.env.NEXT_PUBLIC_DEMO_PASSWORD || "DEMO_2026";
+    if (username === correctUsername && password === correctPassword) {
+      localStorage.setItem("gst_authorized", "true");
+      setAuthorized(true);
+      setAuthError("");
+    } else {
+      setAuthError("Incorrect username or password");
+    }
+  }
 
   async function refreshMeta() {
     try {
@@ -299,6 +327,63 @@ export default function Page() {
   }
 
   const reviewed = detail?.document.status === "reviewed";
+
+  if (!authorized) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-zinc-950 p-4">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+          className="w-full max-w-md overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/60 p-8 shadow-2xl backdrop-blur-md"
+        >
+          <div className="flex flex-col items-center text-center space-y-6">
+            <div className="flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/20">
+              <ShieldCheck className="size-6" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold tracking-tight text-white">GST Audit Review</h1>
+              <p className="mt-1 text-sm text-zinc-400">AI Remark Studio · RAG-grounded</p>
+            </div>
+
+            <form onSubmit={handleLogin} className="w-full space-y-4">
+              <div className="relative">
+                <User className="absolute left-3 top-3 size-4 text-zinc-500" />
+                <input
+                  type="text"
+                  placeholder="Username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  className="flex h-10 w-full rounded-lg border border-zinc-800 bg-zinc-950/80 pl-10 pr-3 py-2 text-sm text-white placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-transparent"
+                  required
+                />
+              </div>
+
+              <div className="relative">
+                <Lock className="absolute left-3 top-3 size-4 text-zinc-500" />
+                <input
+                  type="password"
+                  placeholder="Password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="flex h-10 w-full rounded-lg border border-zinc-800 bg-zinc-950/80 pl-10 pr-3 py-2 text-sm text-white placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-transparent"
+                  required
+                />
+              </div>
+
+              {authError && (
+                <p className="text-xs text-red-500 font-medium">{authError}</p>
+              )}
+
+              <Button type="submit" className="w-full font-medium">
+                Unlock Studio
+              </Button>
+            </form>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-screen flex-col overflow-hidden">
