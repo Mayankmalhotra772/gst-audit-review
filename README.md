@@ -146,38 +146,59 @@ One residual miss, an eval/recall limit, not retrieval logic:
 
 ## Quick start
 
+First, perform the one-time project setup:
 ```bash
-# 1. Install system deps, Python venv, Node deps, sample PDFs
 ./setup.sh
-
-# 2. (Optional: If utilizing GPU cluster services for vLLM, Reranker, and Nemotron OCR)
-# Start the SSH tunnels and remote GPU servers:
-./start_gpu_services.sh
-
-# 3. (For the full judgment corpus) start Qdrant and set VECTOR_INDEX=qdrant in backend/.env
-docker run -p 6333:6333 -v "$PWD/qdrant_storage:/qdrant/storage" qdrant/qdrant
-
-# 4. Run backend + frontend locally
-./run.sh
-# Backend  -> http://localhost:8000  (Swagger at /docs)
-# Frontend -> http://localhost:3000
 ```
 
-> **Important:** the dense leg for judgments lives in Qdrant. Launch the app with
-> `VECTOR_INDEX=qdrant` in `backend/.env`, otherwise the judgment corpus is
-> FTS-only (lexical) and case-law retrieval is erratic. The default
-> (`sqlite_vec`) is the small-corpus / demo fallback only.
+Then, run the application using one of the two modes below:
 
-### Manual run (two terminals)
+### Mode A: Local Dev with Remote GPU Acceleration (Active Mode)
+This mode connects your local Mac web app to the remote GPU cluster (`slurm-comp01`) for heavy LLM generation, reranking, and Nemotron OCR, while running the database and servers locally.
 
-```bash
-# Terminal 1 — backend
-cd backend && source .venv/bin/activate
-uvicorn app.main:app --port 8000 --reload   # NOTE: --reload re-reads .py, NOT .env
+1. **Start the GPU services and SSH tunnels**:
+   ```bash
+   ./start_gpu_services.sh
+   ```
+   *(Note: This script automatically starts your local Qdrant Docker container if it isn't running, boots up the remote cluster models, and forwards ports `8080`, `8001`, and `8002` to your Mac).*
 
-# Terminal 2 — frontend
-cd frontend && npm run dev
-```
+2. **Start the application**:
+   In a new terminal window, run:
+   ```bash
+   ./run.sh
+   ```
+   * Frontend: `http://localhost:3000`
+   * Backend: `http://localhost:8000`
+
+---
+
+### Mode B: Fully Local / Offline Mode (Demo Fallback)
+This mode runs the entire system locally on your Mac using offline fallbacks (local CPU embeddings, local MiniLM reranking, and local Tesseract OCR).
+
+1. **Start Qdrant locally**:
+   ```bash
+   docker run -d --name qdrant -p 6333:6333 -v "$PWD/qdrant_storage:/qdrant/storage" qdrant/qdrant
+   ```
+
+2. **Start the application**:
+   ```bash
+   ./run.sh
+   ```
+
+---
+
+### Manual Run (Alternative to `./run.sh`)
+If you want to run the frontend and backend in separate terminal windows:
+
+* **Terminal 1 — Backend (FastAPI)**:
+  ```bash
+  cd backend && source .venv/bin/activate
+  uvicorn app.main:app --port 8000 --reload
+  ```
+* **Terminal 2 — Frontend (Next.js)**:
+  ```bash
+  cd frontend && npm run dev
+  ```
 
 ---
 
