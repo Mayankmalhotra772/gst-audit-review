@@ -79,5 +79,6 @@ cases/
 dataset/
 images/
 *.pptx
-*.pptCLAUDE.md
+*.ppt
+CLAUDE.md
 deployment_runbook.md
