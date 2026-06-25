@@ -83,7 +83,7 @@ export default function Page() {
   function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     const correctUsername = process.env.NEXT_PUBLIC_DEMO_USERNAME || "admin";
-    const correctPassword = process.env.NEXT_PUBLIC_DEMO_PASSWORD || "DEMO";
+    const correctPassword = process.env.NEXT_PUBLIC_DEMO_PASSWORD || "DEMO_2026";
     if (username === correctUsername && password === correctPassword) {
       localStorage.setItem("gst_authorized", "true");
       setAuthorized(true);

@@ -45,7 +45,16 @@ def get_generator():
     """LLM for remark generation (role: generator → NVIDIA NIM in the demo)."""
     from .generate.openai_compat import OpenAICompatGenerator
     
-    # Check if local/tunneled vLLM is active on port 8001
+    # 1. If a custom generator URL is explicitly set (e.g. in remote production), respect it first
+    is_custom_local = ("localhost" in settings.openrouter_base_url or "127.0.0.1" in settings.openrouter_base_url) and "openrouter.ai" not in settings.openrouter_base_url
+    if settings.generator_base_url or is_custom_local:
+        cfg = settings.generator
+        return OpenAICompatGenerator(
+            cfg["api_key"], cfg["model"], cfg["base_url"],
+            default_headers={"HTTP-Referer": "http://localhost:3000", "X-Title": "GST Audit Review"},
+        )
+
+    # 2. Otherwise, check if local/tunneled vLLM is active on port 8001 (default local developer shortcut)
     import socket
     import sys
     vllm_active = False
@@ -61,6 +70,7 @@ def get_generator():
             "dummy", "Qwen/Qwen2.5-14B-Instruct-AWQ", "http://localhost:8001/v1"
         )
 
+    # 3. Fall back to settings (default NVIDIA NIM, etc.)
     cfg = settings.generator
     return OpenAICompatGenerator(
         cfg["api_key"], cfg["model"], cfg["base_url"],
