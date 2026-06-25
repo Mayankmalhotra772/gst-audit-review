@@ -126,7 +126,7 @@ ssh -t "${SSH_OPTS[@]}" \
     VLLM_PID=$!
 
     echo -e "${BLUE}==>[Remote]${NC} Starting Nemotron OCR on port $REMOTE_OCR_PORT..."
-    (source "$CONDA_PROFILE" && conda activate ocr_env && python ~/mayank_malhotra/ocr_server.py > logs/ocr.log 2>&1) &
+    (source "$CONDA_PROFILE" && conda activate ocr_env && export PYTHONNOUSERSITE=1 && python ~/mayank_malhotra/ocr_server.py $REMOTE_OCR_PORT > logs/ocr.log 2>&1) &
     OCR_PID=$!
 
 

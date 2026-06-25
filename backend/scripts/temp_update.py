@@ -1,4 +1,5 @@
 import sqlite3
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -8,7 +9,13 @@ DATABASES = [
     ROOT / "backend" / "data" / "app.db.dev"
 ]
 
-TARGET_STR = " [multi_provision -> Section 74 r/w Section 122 and Rule 138]"
+# Regex to match any tag like [something -> something]
+TAG_PATTERN = re.compile(r"\s*\[[^\]]*->[^\]]*\]")
+
+def clean_text(text: str) -> str:
+    cleaned = TAG_PATTERN.sub("", text)
+    # Collapse double spaces if any were left by the removal
+    return " ".join(cleaned.split()).strip()
 
 def main():
     for db_path in DATABASES:
@@ -17,26 +24,26 @@ def main():
             continue
         try:
             conn = sqlite3.connect(db_path)
-            # Find matching rows
-            rows = conn.execute(
-                "SELECT id, original_text FROM paragraphs WHERE original_text LIKE ?",
-                (f"%{TARGET_STR}%",)
-            ).fetchall()
+            conn.row_factory = sqlite3.Row
+            rows = conn.execute("SELECT id, original_text FROM paragraphs").fetchall()
             
-            if not rows:
-                print(f"No matching rows in {db_path.name}")
-                conn.close()
-                continue
-                
-            print(f"Found {len(rows)} matching rows in {db_path.name}. Updating...")
+            updated_count = 0
+            for row in rows:
+                orig = row["original_text"]
+                cleaned = clean_text(orig)
+                if orig != cleaned:
+                    conn.execute(
+                        "UPDATE paragraphs SET original_text = ? WHERE id = ?",
+                        (cleaned, row["id"])
+                    )
+                    updated_count += 1
             
-            conn.execute(
-                "UPDATE paragraphs SET original_text = REPLACE(original_text, ?, '') WHERE original_text LIKE ?",
-                (TARGET_STR, f"%{TARGET_STR}%")
-            )
-            conn.commit()
+            if updated_count > 0:
+                conn.commit()
+                print(f"Successfully updated {updated_count} rows in {db_path.name}")
+            else:
+                print(f"No rows needed updating in {db_path.name}")
             conn.close()
-            print(f"Successfully updated {db_path.name}")
         except Exception as e:
             print(f"Error updating {db_path.name}: {e}")
 
