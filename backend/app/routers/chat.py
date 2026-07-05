@@ -45,6 +45,18 @@ _SYSTEM_GENERAL = (
     "needs exact provisions, say the knowledge base found no match and "
     "recommend verifying against the bare Act.")
 
+_SYSTEM_ENRICH = (
+    "You are a GST (Goods and Services Tax, India) expert assistant. The "
+    "user's question is GENERAL/DEFINITIONAL. Answer primarily from your own "
+    "well-established GST knowledge: give a crisp 2-3 sentence definition "
+    "first, then a few key points in Markdown. Keep it concise unless the "
+    "user asks for depth. The GST LAW CONTEXT below is SUPPLEMENTARY ONLY — "
+    "use it to confirm facts or add an authoritative detail where it "
+    "directly relates, and silently ignore chunks that do not. Cite a "
+    "document label from the context only when it directly supports a "
+    "statement; never force citations, never invent document numbers."
+    "\n\nGST LAW CONTEXT:\n{context}")
+
 _SYSTEM_RAG = (
     "You are a GST (Goods and Services Tax, India) expert assistant. "
     "STRUCTURE: start with a direct 1-2 sentence answer/definition to the "
@@ -92,6 +104,26 @@ def _top_similarity(query: str) -> float | None:
         return None
 
 
+def _is_specific(query: str) -> bool:
+    """True when the question targets a concrete provision/instrument (RAG is
+    then the PRIMARY source); False for generic/definitional questions (model
+    knowledge primary, context supplementary) — 2026-07-05 hybrid-mode fix."""
+    try:
+        import sys
+        from pathlib import Path
+        v2 = str(Path(__file__).resolve().parents[3] / "v2")
+        if v2 not in sys.path:
+            sys.path.insert(0, v2)
+        from gstrag.citations import extract_refs
+        if extract_refs(query):
+            return True
+    except Exception:
+        pass
+    return bool(re.search(
+        r"(?i)\b(section|rule|schedule|circular|notification|instruction|"
+        r"article|form)\s*(no\.?\s*)?[0-9]", query))
+
+
 def _gate_and_retrieve(query: str) -> tuple[bool, list[Hit]]:
     try:
         hits = retrieve(query, top_k=5)
@@ -124,7 +156,10 @@ def _reference_labels(hits: list[Hit]) -> list[str]:
     return out
 
 
-def _used_refs(answer: str, hits: list[Hit]) -> list[str]:
+_ART_RE = re.compile(r"(?i)\barticle\s+(\d+[A-Z]?)\b")
+
+
+def _used_refs(answer: str, hits: list[Hit], primary: bool = True) -> list[str]:
     """References the ANSWER actually relies on (2026-07-05 eval fix): raw
     retrieved labels included semantically-near noise (Notification 1/2017 on
     a blocked-credit question). Keep (a) statutory refs the prose names, at
@@ -141,12 +176,24 @@ def _used_refs(answer: str, hits: list[Hit]) -> list[str]:
             seen.add(lab.lower())
             out.append(lab)
 
-    allowed: set[str] = set()
-    for lb in labels:
-        allowed |= _ref_keys(lb)
-    for pr in _prose_refs(answer):                 # statute, prose precision
-        if _ref_keys(pr) <= allowed:
-            add(pr)
+    # Statutory prose refs — PRIMARY (provision-specific) questions only. On
+    # generic questions these were junk: 101st-Amendment chunks titled bare
+    # "Section 9"/"Section 18" grounded and chipped meaninglessly ("Section 9
+    # of what?" — 2026-07-05 eval).
+    if primary:
+        allowed: set[str] = set()
+        for lb in labels:
+            allowed |= _ref_keys(lb)
+        for pr in _prose_refs(answer):             # statute, prose precision
+            if _ref_keys(pr) <= allowed:
+                add(pr)
+    # Constitution articles the answer relies on, grounded in retrieved text.
+    for am in _ART_RE.finditer(answer or ""):
+        art = am.group(1).upper()
+        if any(re.search(rf"(?i)\barticle\s+{art}\b",
+                         (h.reference or "") + " " + (h.text or "")[:3000])
+               for h in hits):
+            add(f"Article {art}, Constitution of India")
     for lb in labels:                              # guidance / judgments cited
         low = lb.lower()
         if low in seen:
@@ -158,7 +205,7 @@ def _used_refs(answer: str, hits: list[Hit]) -> list[str]:
         if (is_guid and core and core in ans) or (
                 is_case and re.sub(r"\s*\([^)]*\)\s*$", "", lb).strip().lower() in ans):
             add(lb)
-    if not out:                                    # prose named nothing usable
+    if not out and primary:                        # prose named nothing usable
         for lb in labels:
             if re.match(r"(?i)^(section|rule|schedule)\s", lb):
                 add(lb)
@@ -229,8 +276,13 @@ def stream(body: StreamBody):
 
     history = chat_store.get_messages(chat_id)[-(_HISTORY_TURNS + 1):]
     rag, hits = _gate_and_retrieve(msg)
-    system = (_SYSTEM_RAG.format(context=_context_block(hits)) if rag
-              else _SYSTEM_GENERAL)
+    specific = _is_specific(msg)
+    if rag and specific:
+        system = _SYSTEM_RAG.format(context=_context_block(hits))
+    elif rag:
+        system = _SYSTEM_ENRICH.format(context=_context_block(hits))
+    else:
+        system = _SYSTEM_GENERAL
 
     oai_msgs = [{"role": "system", "content": system}]
     for m in history:
@@ -259,7 +311,7 @@ def stream(body: StreamBody):
                 if text:
                     acc.append(text)
                     yield _sse({"type": "delta", "text": text})
-            final_refs = _used_refs("".join(acc), hits) if rag else []
+            final_refs = _used_refs("".join(acc), hits, specific) if rag else []
             yield _sse({"type": "refs", "references": final_refs, "rag": rag,
                         "note": None if rag else _NO_MATCH_NOTE})
             yield _sse({"type": "done"})
@@ -272,7 +324,7 @@ def stream(body: StreamBody):
             if answer:
                 chat_store.add_message(
                     chat_id, "assistant", answer,
-                    refs=_used_refs(answer, hits) if rag else [],
+                    refs=_used_refs(answer, hits, specific) if rag else [],
                     rag_used=rag, thinking=body.thinking)
 
     return StreamingResponse(event_gen(), media_type="text/event-stream",
