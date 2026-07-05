@@ -397,7 +397,19 @@ def get_by_reference(reference: str, limit: int = 3, as_of: str | None = None) -
                 ).fetchall()
                 conn2.close()
                 if v2_rows:
-                    return [{"text": r["text"],
+                    # STRICT FILTER FOR V2 TOO (2026-07-05): this branch returns
+                    # early, so the legacy companion filter never ran — giant
+                    # amendment notifications (Ntf 10/2017, 177K chars) matched
+                    # via text LIKE because they CONTAIN the inserted rule's
+                    # text. When the provision's own titled row matched, drop
+                    # text-only hits; also cap card size for the popup.
+                    _tokv2 = _re.compile(rf"\b{_re.escape(term)}\b", _re.I)
+                    _titled = [r for r in v2_rows if _tokv2.search(r["title"] or "")]
+                    if _titled:
+                        v2_rows = _titled
+                    def _cap(t: str) -> str:
+                        return t if len(t) <= 12000 else t[:12000] + " … [truncated]"
+                    return [{"text": _cap(r["text"]),
                              "reference": r["title"] or r["notification_ref"],
                              "source": r["src_label"] or r["src_file"] or "GST corpus (V2)",
                              "page": r["page_start"] or 0}
