@@ -46,6 +46,20 @@ _SYSTEM_GENERAL = (
     "needs exact provisions, say the knowledge base found no match and "
     "recommend verifying against the bare Act.")
 
+# Verified, period-wise position on supplier non-filing — regeneration once
+# flipped this answer to "yes, 2(aa) is merely procedural" (2026-07-05 eval).
+_FACTS_SUPPLIER = (
+    "SUPPLIER NON-FILING (verified, answer PERIOD-WISE): for tax periods "
+    "from 01.01.2022, Section 16(2)(aa) read with Rule 36(4) makes GSTR-2B "
+    "reflection a mandatory statutory CONDITION — if the supplier has not "
+    "reported the invoice, ITC is NOT available even if the supplier "
+    "otherwise paid tax; it is NOT a mere procedural facilitator. Circular "
+    "No. 183/15/2022-GST is transitional verification relief for FY 2017-18 "
+    "and 2018-19 ONLY; Circular No. 193/05/2023-GST extends that procedure "
+    "to 01.04.2019–31.12.2021 subject to the Rule 36(4) caps then in force. "
+    "Do not apply pre-2(aa) 'substantive right' rulings to post-01.01.2022 "
+    "periods. ")
+
 _SYSTEM_ENRICH = (
     "You are a GST (Goods and Services Tax, India) expert assistant. The "
     "user's question is GENERAL/DEFINITIONAL. Answer primarily from your own "
@@ -79,6 +93,7 @@ _SYSTEM_ENRICH = (
     "and Rule 88A (IGST credit first, w.e.f. 01.02.2019). Section 9 is levy & "
     "collection / reverse charge — never cite it for ITC. The CGST Act has NO "
     "Section 9A or 9B; never cite a provision you cannot verify exists. "
+    + _FACTS_SUPPLIER +
     "When citing context, prefer the document's name over bare [n] markers."
     "\n\nGST LAW CONTEXT:\n{context}")
 
@@ -144,7 +159,8 @@ _SYSTEM_RAG = (
     "or disposed as gifts/free samples, (i) tax paid under sections 74/129/"
     "130. Section 17(5) has NO 'exempt supplies' clause — exempt apportionment "
     "is Section 17(2)-(3); Rule 31 is a valuation rule, unrelated to blocked "
-    "credit. DEPTH: match depth to the question — for multi-clause provisions "
+    "credit. " + _FACTS_SUPPLIER +
+    "DEPTH: match depth to the question — for multi-clause provisions "
     "give the major categories and offer clause-wise detail on request, and "
     "keep tangential items (e.g. one exception the user didn't ask about) to "
     "a sentence. When citing a notification/circular, append a 3-6 word "
@@ -390,7 +406,8 @@ def _statute_keys() -> set[str]:
     return keys
 
 
-def _used_refs(answer: str, hits: list[Hit], primary: bool = True) -> list[str]:
+def _used_refs(answer: str, hits: list[Hit], primary: bool = True,
+               question: str = "") -> list[str]:
     """References the ANSWER actually relies on (2026-07-05 eval fix): raw
     retrieved labels included semantically-near noise (Notification 1/2017 on
     a blocked-credit question). Keep (a) statutory refs the prose names, at
@@ -436,6 +453,18 @@ def _used_refs(answer: str, hits: list[Hit], primary: bool = True) -> list[str]:
         keys = _ref_keys(pr)
         if not keys or not keys <= set(hit_by_key):
             continue
+        # OVERVIEW-CHIP GUARD (2026-07-05): on generic questions ('what is
+        # GST?') the model names side-topic provisions in later feature
+        # bullets, which became misleading chips (Section 16 chip implying
+        # it defines GST). Keep a statute chip on a GENERIC question only if
+        # the provision is named in the QUESTION or its first mention falls
+        # in the answer's first half (definitional core, e.g. Section 16 on
+        # 'what is ITC?'). Specific questions (primary=True) are unaffected.
+        if not primary:
+            pos = ans.find(pr.lower())
+            if pr.lower() not in (question or "").lower() and (
+                    pos < 0 or pos > len(ans) * 0.5):
+                continue
         h = hit_by_key[next(iter(keys))]
         head = (h.reference or "") + " " + (h.text or "")[:200]
         amend = bool(re.search(r"(?i)amendment act|insertion of|constitution", head))
@@ -625,7 +654,8 @@ def stream(body: StreamBody):
                         + ". Verify before relying on them.")
                 acc.append(warn)
                 yield _sse({"type": "delta", "text": warn})
-            final_refs = _used_refs("".join(acc), hits, specific) if rag else []
+            final_refs = _used_refs("".join(acc), hits, specific,
+                                    question=msg) if rag else []
             yield _sse({"type": "refs", "references": final_refs, "rag": rag,
                         "note": None if (rag or smalltalk) else _NO_MATCH_NOTE})
             yield _sse({"type": "done"})
@@ -638,7 +668,8 @@ def stream(body: StreamBody):
             if answer:
                 chat_store.add_message(
                     chat_id, "assistant", answer,
-                    refs=_used_refs(answer, hits, specific) if rag else [],
+                    refs=_used_refs(answer, hits, specific,
+                                    question=msg) if rag else [],
                     rag_used=rag, thinking=body.thinking)
 
     return StreamingResponse(event_gen(), media_type="text/event-stream",
