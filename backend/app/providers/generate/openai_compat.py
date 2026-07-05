@@ -43,7 +43,7 @@ class OpenAICompatGenerator:
                  max_tokens: int = 1024) -> str:
         if not self.configured:
             return ""
-        resp = self._get_client().chat.completions.create(
+        kwargs = dict(
             model=self.model,
             messages=[
                 {"role": "system", "content": system},
@@ -52,6 +52,16 @@ class OpenAICompatGenerator:
             temperature=temperature,
             max_tokens=max_tokens,
         )
+        # Disable Qwen-style thinking (vLLM chat_template_kwargs): reasoning
+        # burns the token budget and can leave content empty → blank remarks.
+        # Backends that reject the extra field get one plain retry.
+        try:
+            resp = self._get_client().chat.completions.create(
+                **kwargs,
+                extra_body={"chat_template_kwargs": {"enable_thinking": False}},
+            )
+        except Exception:
+            resp = self._get_client().chat.completions.create(**kwargs)
         raw = resp.choices[0].message.content or ""
         # Strip reasoning blocks some models emit before the answer.
         return _THINK_RE.sub("", raw).strip()
