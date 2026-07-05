@@ -158,13 +158,29 @@ _MIN_BODY = 300
 
 def build_statute_map(conn: sqlite3.Connection) -> dict[str, str]:
     """{CGST:S:16 → node_id} — case-sensitive title match, stubs excluded."""
+    # PIN POISONING FIX (2026-07-05): the 101st Constitutional Amendment Act
+    # is ingested with doc_type='act', so its "Section 17" (Seventh Schedule
+    # amendment) claimed the CGST:S:17 pin over the real CGST provision.
+    # Exclude amendment/constitution sources and amendment-verb titles.
     rows = conn.execute(
-        "SELECT node_id, title, doc_type, length(text) L FROM chunks"
-        " WHERE doc_type IN ('act','rule') AND scope='global'"
-        " AND effective_to IS NULL AND excluded=0 ORDER BY id").fetchall()
+        "SELECT c.node_id, c.title, c.doc_type, length(c.text) L FROM chunks c"
+        " JOIN sources s ON s.id = c.source_id"
+        " WHERE c.doc_type IN ('act','rule') AND c.scope='global'"
+        " AND c.effective_to IS NULL AND c.excluded=0"
+        " AND LOWER(s.filename) NOT LIKE '%amendment%'"
+        " AND LOWER(s.filename) NOT LIKE '%constitution%'"
+        " AND LOWER(COALESCE(s.label,'')) NOT LIKE '%amendment%'"
+        " AND LOWER(COALESCE(s.label,'')) NOT LIKE '%constitution%'"
+        " ORDER BY c.id").fetchall()
+    # Careful: CGST has "Section 28. Amendment of registration" — match only
+    # constitutional-amendment phrasings, not the word 'amendment' alone.
+    _amend_title = re.compile(
+        r"(?i)(amendment of (the|article|first|sixth|seventh)|"
+        r"insertion of new|substitution of new|omission of|"
+        r"compensation to states for loss|of the constitution)")
     cands: dict[str, list] = defaultdict(list)
     for node_id, title, doc_type, L in rows:
-        if "(cont." in (title or ""):
+        if "(cont." in (title or "") or _amend_title.search(title or ""):
             continue
         m = _TITLE_RE.match(title or "")
         if not m:

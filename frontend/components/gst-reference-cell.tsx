@@ -155,11 +155,16 @@ export function RefChip({
                       // provision's identically-numbered sub-rules further
                       // down), and slice is BOUNDED to the next sub-provision
                       // anchor — never to end-of-chunk.
-                      const lineAnchorRegex = new RegExp(`(?:^|\\n)\\s*\\(${subNum}\\)\\s+[A-Z]`);
+                      // Bare-act text prefixes amended sub-rules with footnote
+                      // markers ("1[(4) Input tax…") — allow them, and accept
+                      // any letter/quote after the anchor (2026-07-05 fix:
+                      // Rule 36(4) popup opened at the top of Rule 36).
+                      const lineAnchorRegex = new RegExp(
+                        `(?:^|\\n)\\s*(?:\\d+\\s*\\[)?\\s*\\(${subNum}\\)\\s*(?:\\d+\\s*\\[)?\\s*["'A-Za-z]`);
                       const matchIdx = mainBodyText.search(lineAnchorRegex);
                       if (matchIdx >= 0) {
                         const rest = mainBodyText.slice(matchIdx);
-                        const next = rest.slice(6).search(/(?:^|\n)\s*\(\d+\)\s+[A-Z]/);
+                        const next = rest.slice(6).search(/(?:^|\n)\s*(?:\d+\s*\[)?\s*\(\d+[a-z]?\)\s*(?:\d+\s*\[)?\s*["'A-Za-z]/);
                         displayText = (next >= 0 ? rest.slice(0, next + 6) : rest).trim();
                         sliced = true;
                       } else {
