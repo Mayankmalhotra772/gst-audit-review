@@ -53,22 +53,37 @@ SYSTEM_PROMPT = (
 
 
 def _extract_json(raw: str) -> dict:
-    """Extract first valid JSON object from model reply, tolerating extra text."""
+    """Extract first valid JSON object from model reply, tolerating markdown blocks & raw prose."""
+    if not raw:
+        return {}
     # Strip thinking blocks from various models.
     raw = re.sub(r"<think>.*?</think>", "", raw, flags=re.DOTALL)
-    raw = re.sub(r"<thought>.*?</thought>", "", raw, flags=re.DOTALL)
-    raw = raw.strip()
+    raw = re.sub(r"<thought>.*?</thought>", "", raw, flags=re.DOTALL).strip()
+    
+    # 1. Check for markdown codeblocks ```json { ... } ```
+    match = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", raw, re.DOTALL)
+    if match:
+        try:
+            return json.loads(match.group(1))
+        except json.JSONDecodeError:
+            pass
+
+    # 2. Try progressively shorter { ... } slices
     start = raw.find("{")
-    if start == -1:
-        return {}
-    # Try progressively shorter slices until json.loads succeeds.
-    for end in range(len(raw) - 1, start, -1):
-        if raw[end] == "}":
-            try:
-                return json.loads(raw[start:end + 1])
-            except json.JSONDecodeError:
-                continue
+    if start != -1:
+        for end in range(len(raw) - 1, start, -1):
+            if raw[end] == "}":
+                try:
+                    return json.loads(raw[start:end + 1])
+                except json.JSONDecodeError:
+                    continue
+                    
+    # 3. Fallback: if model returned plain text prose instead of JSON, use text directly as remark
+    if raw and len(raw) > 10 and not raw.startswith("["):
+        return {"remark": raw, "gst_reference": ""}
+        
     return {}
+
 
 
 def _context_block(hits: list[Hit]) -> str:
