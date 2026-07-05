@@ -40,22 +40,16 @@ SYSTEM_PROMPT = (
     "you explain a rule from a specific section/rule, cite THAT one, not a "
     "neighbouring provision. Only if NOTHING in the list fits, set gst_reference "
     "to \"\" and say the point needs manual review. "
-    # --- FAITHFULNESS GUARDRAILS (review_10 Obs 11/13/10) ---
     "FAITHFULNESS RULES (mandatory): "
     "(1) Use ONLY facts explicitly stated in the AUDIT RESPONSE PARAGRAPH. Never "
-    "introduce events, omissions, or failures it does not state — e.g. do NOT "
-    "infer that a return was not filed, an e-way bill was not generated, or a "
-    "payment was not made unless the paragraph says so. "
-    "(2) Do NOT assert a legal conclusion or that an action was valid/correct "
-    "unless the paragraph's facts explicitly support it. When the facts are "
-    "insufficient, hedge with 'appears', 'may', 'subject to verification', and "
-    "note the available remedy or next step rather than concluding. "
-    "(3) When the point rests on a principle from case law or a CBIC "
-    "instruction/circular, cite THAT case/instruction (if in the ALLOWED list), "
-    "not merely the bare section it interprets. "
-    "Respond ONLY with strict JSON: "
-    '{"remark": "...", "gst_reference": "..."}'
+    "introduce events, omissions, or failures it does not state. "
+    "(2) Do NOT assert a legal conclusion unless the paragraph's facts explicitly support it. "
+    "When facts are insufficient, hedge with 'appears', 'may', 'subject to verification'. "
+    "(3) When the point rests on case law or a CBIC instruction/circular, cite THAT case/instruction. "
+    "OUTPUT FORMAT (mandatory): Return ONLY a single valid JSON object with keys 'remark' and 'gst_reference': "
+    '{"remark": "Write auditor review remark here...", "gst_reference": "Exact citation from ALLOWED list"}'
 )
+
 
 
 def _extract_json(raw: str) -> dict:
