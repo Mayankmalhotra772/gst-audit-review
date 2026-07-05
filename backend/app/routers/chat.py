@@ -57,7 +57,9 @@ _SYSTEM_ENRICH = (
     "document label from the context only when it directly supports a "
     "statement; never force citations, never invent document numbers. "
     "PRECISION: if you are not certain of a specific mechanism, figure or "
-    "date, state the general principle instead of guessing details. "
+    "date, state the general principle instead of guessing details. If a "
+    "rule's numeric limits changed over time, say so rather than quoting one "
+    "era's value as current. "
     "When citing context, prefer the document's name over bare [n] markers."
     "\n\nGST LAW CONTEXT:\n{context}")
 
@@ -81,7 +83,16 @@ _SYSTEM_RAG = (
     "shown. LAYOUT: when a notification/rule has amendment history, separate "
     "'Original position', 'Amendments' and 'Current position'; when both "
     "statute and case law are used, separate 'Legal Provision' and 'Judicial "
-    "Interpretation' sections.\n\nGST LAW CONTEXT:\n{context}")
+    "Interpretation' sections. "
+    "TEMPORAL ACCURACY (critical): GST provisions change over time (e.g. the "
+    "Rule 36(4) provisional-credit limit went 20% → 10% → 5% → replaced by "
+    "GSTR-2B matching). NEVER state a period-specific value as the current "
+    "rule. Anchor every rate/limit/threshold to its period ('For Oct 2019, "
+    "per Circular 123/42/2019-GST, the limit was 20%'), use amendment "
+    "footnotes (w.e.f. dates) in the context to build the timeline, end with "
+    "the current position per the latest material in context — and if the "
+    "context does not show the latest position, say so explicitly."
+    "\n\nGST LAW CONTEXT:\n{context}")
 
 
 class StreamBody(BaseModel):
