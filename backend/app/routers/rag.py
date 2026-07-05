@@ -14,12 +14,30 @@ router = APIRouter(prefix="/api/rag", tags=["rag"])
 
 @router.get("/status")
 def status():
+    try:
+        import sqlite3
+        from pathlib import Path
+        v2_db = Path(__file__).resolve().parents[3] / "v2" / "data" / "app_v2.db"
+        if v2_db.exists():
+            conn = sqlite3.connect(v2_db)
+            c = conn.execute("SELECT COUNT(*) FROM chunks WHERE excluded=0").fetchone()[0]
+            conn.close()
+            if c > 0:
+                return {
+                    "indexed_chunks": c,
+                    "dataset_dir": str(settings.dataset_path),
+                    "dataset_present": True,
+                    "index_type": "v2 hybrid (fts5 + qdrant)",
+                }
+    except Exception:
+        pass
     return {
         "indexed_chunks": section_count(),
         "dataset_dir": str(settings.dataset_path),
         "dataset_present": settings.dataset_path.is_dir(),
         "index_type": f"hybrid ({settings.lexical_index} + {settings.vector_index})",
     }
+
 
 
 @router.post("/ingest")
