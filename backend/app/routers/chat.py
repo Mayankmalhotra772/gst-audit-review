@@ -91,7 +91,13 @@ _SYSTEM_RAG = (
     "per Circular 123/42/2019-GST, the limit was 20%'), use amendment "
     "footnotes (w.e.f. dates) in the context to build the timeline, end with "
     "the current position per the latest material in context — and if the "
-    "context does not show the latest position, say so explicitly."
+    "context does not show the latest position, say so explicitly. "
+    "SUB-PROVISIONS & NUMBERS: when asked about a specific sub-section/"
+    "sub-rule, locate its actual text in the context and quote or closely "
+    "paraphrase it — NEVER infer what a sub-rule says from its number. Every "
+    "percentage, threshold or date you state must appear in the context; if "
+    "the sub-provision's text is not visible in the context, say exactly "
+    "that. These rules apply even when the user asks for a short answer."
     "\n\nGST LAW CONTEXT:\n{context}")
 
 
@@ -189,12 +195,19 @@ _FOLLOWUP_RE = re.compile(
     r"(?i)^\s*(and|what about|how about|also|then|why|what if|so |ok |"
     r"does (it|that|this)|is (it|that|this)|can (it|that|this)|same|its|it's)\b")
 
+_SMALLTALK_RE = re.compile(
+    r"(?i)^\s*(hi+|hello+|hey+|yo|thanks?(\s+you)?|thank\s+you|ok(ay)?|bye|"
+    r"goodbye|good\s+(morning|afternoon|evening|night)|how\s+are\s+you|"
+    r"namaste|great|nice|cool|hmm+)\s*[!.?]*\s*$")
+
 
 def _retrieval_query(msg: str, prior: list[dict]) -> str:
     """Follow-up-aware retrieval (2026-07-05), strictly gated: ONLY when the
     message cites nothing itself AND reads as an anaphoric follow-up, append
     provisions cited in recent turns to the SEARCH query (message, prompt and
     stored chat are untouched). Self-contained questions pass through as-is."""
+    if _SMALLTALK_RE.match(msg):                # "hi" is not a follow-up
+        return msg
     if _v2_extract_refs(msg):
         return msg
     if len(msg.split()) > 10 and not _FOLLOWUP_RE.match(msg):
@@ -334,7 +347,9 @@ def _used_refs(answer: str, hits: list[Hit], primary: bool = True) -> list[str]:
         if (is_guid and core and core in ans) or (
                 is_case and re.sub(r"\s*\([^)]*\)\s*$", "", lb).strip().lower() in ans):
             add(lb)
-    if not out and primary:                        # prose named nothing usable
+    # Fallback only for substantive answers — a one-liner ("Hello!") must
+    # never carry statute chips (2026-07-05: "hi" got Section 50/16 chips).
+    if not out and primary and len((answer or "").strip()) >= 120:
         for lb in labels:
             if re.match(r"(?i)^(section|rule|schedule)\s", lb):
                 add(lb)
@@ -404,9 +419,13 @@ def stream(body: StreamBody):
         chat_store.add_message(chat_id, "user", msg, thinking=body.thinking)
 
     history = chat_store.get_messages(chat_id)[-(_HISTORY_TURNS + 1):]
-    retrieval_q = _retrieval_query(msg, history[:-1])   # exclude current turn
-    rag, hits = _gate_and_retrieve(retrieval_q)
-    specific = _is_specific(retrieval_q)
+    smalltalk = bool(_SMALLTALK_RE.match(msg))
+    if smalltalk:                       # greetings never trigger RAG or notes
+        rag, hits, specific = False, [], False
+    else:
+        retrieval_q = _retrieval_query(msg, history[:-1])   # exclude current turn
+        rag, hits = _gate_and_retrieve(retrieval_q)
+        specific = _is_specific(retrieval_q)
     if rag and specific:
         system = _SYSTEM_RAG.format(context=_context_block(hits))
         missing = _missing_targets(msg, hits)
@@ -433,7 +452,7 @@ def stream(body: StreamBody):
             resp = gen._get_client().chat.completions.create(
                 model=gen.model,
                 messages=oai_msgs,
-                temperature=0.4,
+                temperature=0.2,
                 max_tokens=8192 if body.thinking else 3072,
                 stream=True,
                 extra_body={"chat_template_kwargs":
@@ -450,7 +469,7 @@ def stream(body: StreamBody):
                     yield _sse({"type": "delta", "text": text})
             final_refs = _used_refs("".join(acc), hits, specific) if rag else []
             yield _sse({"type": "refs", "references": final_refs, "rag": rag,
-                        "note": None if rag else _NO_MATCH_NOTE})
+                        "note": None if (rag or smalltalk) else _NO_MATCH_NOTE})
             yield _sse({"type": "done"})
         except GeneratorExit:            # client pressed Stop / disconnected
             raise
