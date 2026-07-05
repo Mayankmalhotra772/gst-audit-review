@@ -172,6 +172,44 @@ def _missing_targets(query: str, hits: list[Hit]) -> list[str]:
     return out
 
 
+def _v2_extract_refs(text: str):
+    try:
+        import sys
+        from pathlib import Path
+        v2 = str(Path(__file__).resolve().parents[3] / "v2")
+        if v2 not in sys.path:
+            sys.path.insert(0, v2)
+        from gstrag.citations import extract_refs
+        return extract_refs(text or "")
+    except Exception:
+        return []
+
+
+_FOLLOWUP_RE = re.compile(
+    r"(?i)^\s*(and|what about|how about|also|then|why|what if|so |ok |"
+    r"does (it|that|this)|is (it|that|this)|can (it|that|this)|same|its|it's)\b")
+
+
+def _retrieval_query(msg: str, prior: list[dict]) -> str:
+    """Follow-up-aware retrieval (2026-07-05), strictly gated: ONLY when the
+    message cites nothing itself AND reads as an anaphoric follow-up, append
+    provisions cited in recent turns to the SEARCH query (message, prompt and
+    stored chat are untouched). Self-contained questions pass through as-is."""
+    if _v2_extract_refs(msg):
+        return msg
+    if len(msg.split()) > 10 and not _FOLLOWUP_RE.match(msg):
+        return msg
+    spans: list[str] = []
+    for m in prior[-4:]:
+        for _e, _k, span in _v2_extract_refs(m.get("content", "")):
+            s = span.strip()
+            if s and s not in spans:
+                spans.append(s)
+    if not spans:
+        return msg
+    return f"{msg} (in the context of: {'; '.join(spans[:6])})"
+
+
 def _gate_and_retrieve(query: str) -> tuple[bool, list[Hit]]:
     try:
         hits = retrieve(query, top_k=5)
@@ -366,8 +404,9 @@ def stream(body: StreamBody):
         chat_store.add_message(chat_id, "user", msg, thinking=body.thinking)
 
     history = chat_store.get_messages(chat_id)[-(_HISTORY_TURNS + 1):]
-    rag, hits = _gate_and_retrieve(msg)
-    specific = _is_specific(msg)
+    retrieval_q = _retrieval_query(msg, history[:-1])   # exclude current turn
+    rag, hits = _gate_and_retrieve(retrieval_q)
+    specific = _is_specific(retrieval_q)
     if rag and specific:
         system = _SYSTEM_RAG.format(context=_context_block(hits))
         missing = _missing_targets(msg, hits)
