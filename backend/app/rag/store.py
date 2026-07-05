@@ -254,7 +254,9 @@ def get_by_reference(reference: str, limit: int = 3, as_of: str | None = None) -
     ref = reference.strip()
     # Chat chips carry an Act suffix for readability ("Section 16, CGST Act,
     # 2017") — strip it for lookup, titles store the bare provision.
-    ref = _re.sub(r"(?i),\s*(cgst|igst|sgst|utgst).*$", "", ref).strip()
+    # "Article 279A, Constitution of India" → "Article 279A" (2026-07-05:
+    # unstripped suffix made every Article popup return no passage).
+    ref = _re.sub(r"(?i),\s*(cgst|igst|sgst|utgst|constitution).*$", "", ref).strip()
 
     # Judgment neutral citation ("[2025] 181 taxmann.com 389 (Karnataka)") →
     # resolve to the case by notification_ref (the trailing court is display-only),
@@ -375,7 +377,7 @@ def get_by_reference(reference: str, limit: int = 3, as_of: str | None = None) -
         # case quoting some other statute's provision number must not become
         # the popup card for a CGST provision.
         if not rows:
-            _stat_look = bool(_re.match(r"(?i)^(section|rule|schedule)\s+\d", ref))
+            _stat_look = bool(_re.match(r"(?i)^(section|rule|schedule|article)\s+\d", ref))
             rows = conn.execute(
                 "SELECT * FROM gst_sections WHERE text LIKE ?"
                 + (" AND doc_type != 'judgment'" if _stat_look else "")
@@ -492,7 +494,7 @@ def get_by_reference(reference: str, limit: int = 3, as_of: str | None = None) -
                     _titled = [r for r in v2_rows if _tokv2.search(r["title"] or "")]
                     if _titled:
                         v2_rows = _titled
-                    elif _re.match(r"(?i)^(section|rule|schedule)\s+\d", term):
+                    elif _re.match(r"(?i)^(section|rule|schedule|article)\s+\d", term):
                         # NONEXISTENT-PROVISION GUARD (2026-07-05): a statute
                         # lookup with NO titled card anywhere must never fall
                         # back to loose text matches on judgments ('Section
