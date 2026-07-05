@@ -36,6 +36,21 @@ def health():
     }
 
 
+import os
+import sys
+from pathlib import Path
+
+v2_path = str(Path(__file__).resolve().parents[2] / "v2")
+if v2_path not in sys.path:
+    sys.path.insert(0, v2_path)
+
+try:
+    from gstrag.api import router as v2_router
+    app.include_router(v2_router)
+except Exception as exc:
+    print(f"[V2 Router Mount Warning]: {exc}")
+
 app.include_router(rag.router)
 app.include_router(documents.router)
 app.include_router(paragraphs.router)
+

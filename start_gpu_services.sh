@@ -87,60 +87,66 @@ ssh -t "${SSH_OPTS[@]}" \
   -L "${LOCAL_RERANKER_PORT}:127.0.0.1:${REMOTE_RERANKER_PORT}" \
   -L "${LOCAL_VLLM_PORT}:127.0.0.1:${REMOTE_VLLM_PORT}" \
   -L "${LOCAL_OCR_PORT}:127.0.0.1:${REMOTE_OCR_PORT}" \
-  "$DEST_HOST" "export REMOTE_RERANKER_PORT=$REMOTE_RERANKER_PORT REMOTE_VLLM_PORT=$REMOTE_VLLM_PORT REMOTE_OCR_PORT=$REMOTE_OCR_PORT CONDA_PROFILE=$CONDA_PROFILE VENV_PATH=$VENV_PATH REMOTE_DIR=$REMOTE_DIR; bash -l -c '"'
-    BLUE="\033[1;34m"
-    GREEN="\033[1;32m"
-    YELLOW="\033[1;33m"
-    NC="\033[0m"
+  "$DEST_HOST" "REMOTE_RERANKER_PORT=$REMOTE_RERANKER_PORT REMOTE_VLLM_PORT=$REMOTE_VLLM_PORT REMOTE_OCR_PORT=$REMOTE_OCR_PORT CONDA_PROFILE=$CONDA_PROFILE VENV_PATH=$VENV_PATH REMOTE_DIR=$REMOTE_DIR bash -l -c '
+    BLUE=\"\033[1;34m\"
+    GREEN=\"\033[1;32m\"
+    YELLOW=\"\033[1;33m\"
+    NC=\"\033[0m\"
 
-    echo -e "${BLUE}==>[Remote]${NC} Initializing environment on slurm-comp01..."
-    source "$CONDA_PROFILE"
-    conda activate "$VENV_PATH"
-    # Only default to GPU 4 if CUDA_VISIBLE_DEVICES is not already set by Slurm/srun
-    if [ -z "${CUDA_VISIBLE_DEVICES:-}" ]; then
+    echo -e \"\${BLUE}==>[Remote]\${NC} Initializing environment on slurm-comp01...\"
+    source \"\$CONDA_PROFILE\"
+    conda activate \"\$VENV_PATH\"
+    if [ -z \"\${CUDA_VISIBLE_DEVICES:-}\" ]; then
       export CUDA_VISIBLE_DEVICES=4
     fi
-    echo -e "${BLUE}==>[Remote]${NC} Using GPU: ${GREEN}\$CUDA_VISIBLE_DEVICES${NC}"
+    echo -e \"\${BLUE}==>[Remote]\${NC} Using GPU: \${GREEN}\\\$CUDA_VISIBLE_DEVICES\${NC}\"
     
-    # Configure custom temp directory to prevent Triton compiler crashes due to a full /tmp partition
     mkdir -p ~/tmp
     export TMPDIR=~/tmp
+
+    if [ -x \"/usr/local/cuda/bin/nvcc\" ]; then
+      export CUDA_HOME=\"/usr/local/cuda\"
+    else
+      unset CUDA_HOME
+    fi
+    export LIBRARY_PATH=\"\$VENV_PATH/lib:\$VENV_PATH/lib64:\$VENV_PATH/lib/python3.10/site-packages/nvidia/cuda_runtime/lib:\${LIBRARY_PATH:-}\"
+    export LD_LIBRARY_PATH=\"\$VENV_PATH/lib:\$VENV_PATH/lib64:\$VENV_PATH/lib/python3.10/site-packages/nvidia/cuda_runtime/lib:\$VENV_PATH/lib/python3.10/site-packages/torch/lib:\${LD_LIBRARY_PATH:-}\"
+    export FLASHINFER_ENABLE_SAMPLING=0
+    export VLLM_USE_FLASHINFER_SAMPLER=0
+    export VLLM_USE_FLASHINFER=0
     
-    cd "$REMOTE_DIR"
+    cd \"\$REMOTE_DIR\"
 
-
-    echo -e "${BLUE}==>[Remote]${NC} Cleaning up old processes on ports $REMOTE_RERANKER_PORT, $REMOTE_VLLM_PORT, and $REMOTE_OCR_PORT..."
-    kill $(lsof -t -i :$REMOTE_RERANKER_PORT) 2>/dev/null || true
-    kill $(lsof -t -i :$REMOTE_VLLM_PORT) 2>/dev/null || true
-    kill $(lsof -t -i :$REMOTE_OCR_PORT) 2>/dev/null || true
+    echo -e \"\${BLUE}==>[Remote]\${NC} Cleaning up old processes on ports \$REMOTE_RERANKER_PORT, \$REMOTE_VLLM_PORT, and \$REMOTE_OCR_PORT...\"
+    kill \$(lsof -t -i :\$REMOTE_RERANKER_PORT) 2>/dev/null || true
+    kill \$(lsof -t -i :\$REMOTE_VLLM_PORT) 2>/dev/null || true
+    kill \$(lsof -t -i :\$REMOTE_OCR_PORT) 2>/dev/null || true
 
     mkdir -p logs
     touch logs/reranker.log logs/vllm.log logs/ocr.log
 
-    echo -e "${BLUE}==>[Remote]${NC} Starting Reranker on port $REMOTE_RERANKER_PORT..."
-    python -m uvicorn gpu_server:app --host 0.0.0.0 --port $REMOTE_RERANKER_PORT > logs/reranker.log 2>&1 &
-    RERANKER_PID=$!
+    echo -e \"\${BLUE}==>[Remote]\${NC} Starting Reranker on port \$REMOTE_RERANKER_PORT...\"
+    python -m uvicorn gpu_server:app --host 0.0.0.0 --port \$REMOTE_RERANKER_PORT > logs/reranker.log 2>&1 &
+    RERANKER_PID=\$!
 
-    echo -e "${BLUE}==>[Remote]${NC} Starting vLLM on port $REMOTE_VLLM_PORT (GPU utilization 80%, max len 16384)..."
-    vllm serve Qwen/Qwen2.5-14B-Instruct-AWQ --port $REMOTE_VLLM_PORT --gpu-memory-utilization 0.80 --max-model-len 16384 > logs/vllm.log 2>&1 &
-    VLLM_PID=$!
+    echo -e \"\${BLUE}==>[Remote]\${NC} Starting vLLM on port \$REMOTE_VLLM_PORT (GPU utilization 80%, max len 16384)...\"
+    vllm serve Qwen/Qwen2.5-14B-Instruct-AWQ --port \$REMOTE_VLLM_PORT --gpu-memory-utilization 0.80 --max-model-len 16384 --enforce-eager > logs/vllm.log 2>&1 &
+    VLLM_PID=\$!
 
-    echo -e "${BLUE}==>[Remote]${NC} Starting Nemotron OCR on port $REMOTE_OCR_PORT..."
-    (source "$CONDA_PROFILE" && conda activate ocr_env && export PYTHONNOUSERSITE=1 && python ~/mayank_malhotra/ocr_server.py $REMOTE_OCR_PORT > logs/ocr.log 2>&1) &
-    OCR_PID=$!
+    echo -e \"\${BLUE}==>[Remote]\${NC} Starting Nemotron OCR on port \$REMOTE_OCR_PORT...\"
+    (source \"\$CONDA_PROFILE\" && conda activate ocr_env && export PYTHONNOUSERSITE=1 && export PYTHONPATH=/export/home/<cluster-user>/mayank_malhotra/nemotron_project/nemotron-ocr-v2/nemotron-ocr/src:\${PYTHONPATH:-} && python ~/mayank_malhotra/ocr_server.py \$REMOTE_OCR_PORT > logs/ocr.log 2>&1) &
+    OCR_PID=\$!
 
+    trap \"echo -e \\\"\\\\n\${YELLOW}==>[Remote] Cleaning up remote background processes...\${NC}\\\"; kill \\\$RERANKER_PID \\\$VLLM_PID \\\$OCR_PID 2>/dev/null || true; exit\" INT TERM EXIT HUP
 
-    # Setup cleanup trap with the resolved PIDs
-    trap "echo -e \"\\\n${YELLOW}==>[Remote] Cleaning up remote background processes...${NC}\"; kill \$RERANKER_PID \$VLLM_PID \$OCR_PID 2>/dev/null || true; exit" INT TERM EXIT HUP
+    echo -e \"\${GREEN}==>[Remote] Services launched successfully!\${NC}\"
+    echo -e \"    - Reranker PID: \${GREEN}\\\$RERANKER_PID\${NC}\"
+    echo -e \"    - vLLM PID:     \${GREEN}\\\$VLLM_PID\${NC}\"
+    echo -e \"    - OCR PID:      \${GREEN}\\\$OCR_PID\${NC}\"
+    echo -e \"\${YELLOW}==>[Remote] Tailing logs. Press Ctrl+C locally to stop and tear down.\${NC}\"
 
-    echo -e "${GREEN}==>[Remote] Services launched successfully!${NC}"
-    echo -e "    - Reranker PID: ${GREEN}\$RERANKER_PID${NC}"
-    echo -e "    - vLLM PID:     ${GREEN}\$VLLM_PID${NC}"
-    echo -e "    - OCR PID:      ${GREEN}\$OCR_PID${NC}"
-    echo -e "${YELLOW}==>[Remote] Tailing logs. Press Ctrl+C locally to stop and tear down.${NC}"
-
-    echo "--------------------------------------------------------------------"
+    echo \"--------------------------------------------------------------------\"
 
     tail -n 20 -f logs/reranker.log logs/vllm.log logs/ocr.log
-  '"'"
+'"
 

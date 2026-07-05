@@ -5,8 +5,26 @@ from __future__ import annotations
 import json
 import re
 
+import sys
+from pathlib import Path
+
 from ..providers.registry import get_generator
-from ..rag.retriever import Hit, retrieve
+
+v2_path = str(Path(__file__).resolve().parents[3] / "v2")
+if v2_path not in sys.path:
+    sys.path.insert(0, v2_path)
+
+try:
+    from gstrag.retriever import Hit as HitV2
+    from gstrag.retriever import retrieve as retrieve_v2
+
+    def retrieve(query: str, top_k: int = 4, as_of_date: str | None = None, scope: str | None = None):
+        return retrieve_v2(query, top_k=top_k, as_of_date=as_of_date, scope=scope)
+
+    Hit = HitV2
+except Exception:
+    from ..rag.retriever import Hit, retrieve
+
 
 SYSTEM_PROMPT = (
     "You are a GST audit reviewer in India. For each paragraph from a taxpayer's "
@@ -88,11 +106,36 @@ def _allowed_refs(hits: list[Hit]) -> list[str]:
 
 
 def _ref_keys(s: str) -> set[str]:
-    return set(re.findall(r"(?i)\b(?:section|rule|schedule)\s+\d+[a-z]?", s))
+    # lowercase: prose writes "section 65", hit labels write "Section 65" —
+    # case-sensitive keys silently failed the grounding check (fix 2026-07-04).
+    return {m.lower() for m in
+            re.findall(r"(?i)\b(?:section|rule|schedule)\s+\d+[a-z]?", s)}
 
 
 # A statutory citation as written in prose: "Section 17(2)", "Rule 42(1)(h)", "Rule 43".
 _REF_IN_TEXT = re.compile(r"(?i)\b(?:Section|Rule|Schedule)\s+\d+[A-Z]?(?:\([0-9a-z]+\))*")
+
+# PLURAL LIST FIX (2026-07-04): prose writes "sections 73(1) and 74(1)" /
+# "Sections 29 and 30" — the singular pattern above matches NOTHING there, so
+# those provisions never became chips. Expand keyword+list into single refs.
+_REF_LIST = re.compile(
+    r"(?i)\b(section|rule|schedule)s?\s+"
+    r"(\d+[A-Z]?(?:\([0-9a-z]+\))*"
+    r"(?:\s*(?:,|and|or)\s+\d+[A-Z]?(?:\([0-9a-z]+\))*)*)")
+_REF_TOK = re.compile(r"(?i)\d+[A-Z]?(?:\([0-9a-z]+\))*")
+
+
+def _prose_refs(remark: str) -> list[str]:
+    """['Section 73(1)', 'Section 74(1)', 'Rule 23', ...] from remark prose,
+    handling plural keywords and and/or/comma lists."""
+    out: list[str] = []
+    for m in _REF_LIST.finditer(remark or ""):
+        kind = m.group(1).capitalize()
+        for tok in _REF_TOK.findall(m.group(2)):
+            ref = f"{kind} {tok}"
+            if ref not in out:
+                out.append(ref)
+    return out
 
 
 def _clean_ref(s: str) -> str:
@@ -156,22 +199,25 @@ def _references(remark: str, model_ref: str, hits: list[Hit]) -> tuple[str, str]
         return False
 
     warning = ""
-    prose_named = [re.sub(r"\s+", " ", m).strip()
-                   for m in _REF_IN_TEXT.findall(remark) if _ref_keys(m)]
+    prose_named = [m for m in _prose_refs(remark) if _ref_keys(m)]
+    # PER-REF BINDING (UI-mismatch fix, 2026-07-04): EVERY provision the prose
+    # names becomes a chip — grounded ones plain, non-retrieved ones tagged
+    # '(unverified)'. The old code emitted unverified chips only when NO prose
+    # ref grounded, silently dropping e.g. Section 122 whenever Section 50 also
+    # grounded — the remark text and the chip panel then disagreed.
+    unverified: list[str] = []
     for m in prose_named:
         if _ref_keys(m) <= allowed:                  # prose ref, grounded in retrieval
             _add(m)
-    if not out and prose_named:
-        # CITATION VALIDATION: prose names provision(s) but NONE were retrieved.
-        # Do not bind an unrelated top hit (Obs 5: 'Rule 48' -> 'Section 9').
-        # Surface the prose ref flagged unverified + raise a mismatch warning.
-        warning = ("prose cites %s but it was not in the retrieved context "
-                   "— verify manually" % ", ".join(sorted(set(prose_named))))
-        for m in sorted(set(prose_named)):
+        else:
             lab = _clean_ref(m)
-            if lab and lab.lower() not in seen:
+            if lab and lab.lower() not in seen and _is_citation_label(lab):
                 seen.add(lab.lower())
-                out.append(f"{lab} (unverified)")
+                unverified.append(lab)
+    if unverified:
+        warning = ("prose cites %s but it was not in the retrieved context "
+                   "— verify manually" % ", ".join(sorted(unverified)))
+        out.extend(f"{lab} (unverified)" for lab in sorted(unverified))
     if not out:                                       # prose named nothing → top hit
         for h in hits:
             if "taxmann.com" not in (h.reference or "").lower() and _add(h.reference):

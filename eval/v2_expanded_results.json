@@ -1,0 +1,799 @@
+{
+  "v2_expanded_queries_full": {
+    "set": "v2_expanded_queries",
+    "mode": "full",
+    "elapsed_s": 68.9,
+    "overall": {
+      "recall@1": 0.6,
+      "nDCG@1": 0.6,
+      "recall@3": 0.78,
+      "nDCG@3": 0.7030929753571458,
+      "recall@5": 0.82,
+      "nDCG@5": 0.7185670876465273,
+      "recall@10": 0.82,
+      "nDCG@10": 0.7185670876465273,
+      "MRR": 0.6846666666666666,
+      "n": 50
+    },
+    "by_category": {
+      "date_sensitive": {
+        "recall@1": 0.6,
+        "nDCG@1": 0.6,
+        "recall@3": 1.0,
+        "nDCG@3": 0.8261859507142916,
+        "recall@5": 1.0,
+        "nDCG@5": 0.8261859507142916,
+        "recall@10": 1.0,
+        "nDCG@10": 0.8261859507142916,
+        "MRR": 0.7666666666666667,
+        "n": 5
+      },
+      "guidance_operational": {
+        "recall@1": 0.7142857142857143,
+        "nDCG@1": 0.7142857142857143,
+        "recall@3": 0.9285714285714286,
+        "nDCG@3": 0.8401328219387797,
+        "recall@5": 0.9285714285714286,
+        "nDCG@5": 0.8401328219387797,
+        "recall@10": 0.9285714285714286,
+        "nDCG@10": 0.8401328219387797,
+        "MRR": 0.8095238095238095,
+        "n": 14
+      },
+      "judgment_precedent": {
+        "recall@1": 0.5333333333333333,
+        "nDCG@1": 0.5333333333333333,
+        "recall@3": 0.5333333333333333,
+        "nDCG@3": 0.5333333333333333,
+        "recall@5": 0.5333333333333333,
+        "nDCG@5": 0.5333333333333333,
+        "recall@10": 0.5333333333333333,
+        "nDCG@10": 0.5333333333333333,
+        "MRR": 0.5333333333333333,
+        "n": 15
+      },
+      "multi_provision": {
+        "recall@1": 0.3333333333333333,
+        "nDCG@1": 0.3333333333333333,
+        "recall@3": 0.8333333333333334,
+        "nDCG@3": 0.6051549589285763,
+        "recall@5": 0.8333333333333334,
+        "nDCG@5": 0.6051549589285763,
+        "recall@10": 0.8333333333333334,
+        "nDCG@10": 0.6051549589285763,
+        "MRR": 0.5277777777777778,
+        "n": 6
+      },
+      "statute_paraphrased": {
+        "recall@1": 0.7,
+        "nDCG@1": 0.7,
+        "recall@3": 0.8,
+        "nDCG@3": 0.7630929753571458,
+        "recall@5": 1.0,
+        "nDCG@5": 0.8404635368040541,
+        "recall@10": 1.0,
+        "nDCG@10": 0.8404635368040541,
+        "MRR": 0.79,
+        "n": 10
+      }
+    },
+    "per_query": [
+      {
+        "id": 1,
+        "category": "guidance_operational",
+        "expected": [
+          "Circular No. 183/15/2022"
+        ],
+        "fr": 1,
+        "top3": [
+          "Circular No. 183/15/2022-GST",
+          "Circular No. 25/2019-CUSTOMS",
+          "Rule 37"
+        ],
+        "query": "Taxpayer availed ITC in GSTR-3B for FY 2017-18 that does not appear in GSTR-2A b"
+      },
+      {
+        "id": 2,
+        "category": "guidance_operational",
+        "expected": [
+          "Circular No. 193/05/2023"
+        ],
+        "fr": 1,
+        "top3": [
+          "Circular No. 193/05/2023-GST",
+          "Circular No. 183/15/2022-GST",
+          "[2025] 181 taxmann.com 389 (Karnataka)"
+        ],
+        "query": "Procedure for dealing with ITC difference between GSTR-3B and GSTR-2A for the pe"
+      },
+      {
+        "id": 3,
+        "category": "guidance_operational",
+        "expected": [
+          "Circular No. 142/12/2020"
+        ],
+        "fr": 1,
+        "top3": [
+          "Circular No. 142/12/2020-",
+          "Notification No. 13/2021",
+          "Rule 36"
+        ],
+        "query": "During COVID months of Feb 2020 to Aug 2020, how was the Rule 36(4) provisional "
+      },
+      {
+        "id": 4,
+        "category": "guidance_operational",
+        "expected": [
+          "Notification No. 31/2021"
+        ],
+        "fr": 2,
+        "top3": [
+          "Rule 80",
+          "Notification No. 31/2021",
+          "Notification No. 10/2022"
+        ],
+        "query": "Is annual return filing exempt for registered persons with aggregate turnover up"
+      },
+      {
+        "id": 5,
+        "category": "guidance_operational",
+        "expected": [
+          "Notification No. 68/2020"
+        ],
+        "fr": 1,
+        "top3": [
+          "Notification No. 68/2020",
+          "Notification No. 76/2018",
+          "Rule 80"
+        ],
+        "query": "Late fee waiver for delayed filing of final return GSTR-10 when furnished betwee"
+      },
+      {
+        "id": 6,
+        "category": "guidance_operational",
+        "expected": [
+          "Notification No. 13/2020"
+        ],
+        "fr": 2,
+        "top3": [
+          "Notification No. 70/2019-CENTRAL",
+          "Notification No. 13/2020",
+          "Rule 80"
+        ],
+        "query": "Which notification mandated e-invoice preparation for registered persons whose t"
+      },
+      {
+        "id": 7,
+        "category": "guidance_operational",
+        "expected": [
+          "Circular No. 80/54/2018"
+        ],
+        "fr": 1,
+        "top3": [
+          "Circular No. 80/54/2018-GST",
+          "Notification No. 2/2017-CENTRAL",
+          "Section 9"
+        ],
+        "query": "GST rate clarification on supply of Chhatua or Sattu and fish meal used for maki"
+      },
+      {
+        "id": 8,
+        "category": "guidance_operational",
+        "expected": [
+          "Circular No. 19/19/2017"
+        ],
+        "fr": 1,
+        "top3": [
+          "Circular No. 19/19/2017-GST",
+          "Circular No. 153/09/2021-GST",
+          "Section 17"
+        ],
+        "query": "Is custom milling of paddy for the state government a taxable supply or exempt?"
+      },
+      {
+        "id": 9,
+        "category": "guidance_operational",
+        "expected": [
+          "Circular No. 152/08/2021"
+        ],
+        "fr": 1,
+        "top3": [
+          "Circular No. 152/08/2021-GST",
+          "Rule 7",
+          "Schedule II, and"
+        ],
+        "query": "Applicable tax rate on turnkey construction of a ropeway provided to a governmen"
+      },
+      {
+        "id": 10,
+        "category": "guidance_operational",
+        "expected": [
+          "Notification No. 6/2022"
+        ],
+        "fr": 1,
+        "top3": [
+          "Notification No. 6/2022-CENTRAL",
+          "Letter: FREQUENTLY ASKED QUESTIONS ON QUARTERLY RETURN, MONTHLY PAYMENT OF TAXES (QRMP)",
+          "Rule 62"
+        ],
+        "query": "Extension of due date for depositing tax in FORM GST PMT-06 for April 2022 under"
+      },
+      {
+        "id": 11,
+        "category": "guidance_operational",
+        "expected": [
+          "Instruction No. 05/2017"
+        ],
+        "fr": 3,
+        "top3": [
+          "Rule 3",
+          "Instruction No. 04/2017-GST",
+          "Instruction No. 05/2017-GST"
+        ],
+        "query": "Time limit extension for filing FORM GST CMP-03 intimation of stock held before "
+      },
+      {
+        "id": 12,
+        "category": "guidance_operational",
+        "expected": [
+          "Notification No. 16/2019"
+        ],
+        "fr": null,
+        "top3": [
+          "Rule 88",
+          "Section 53",
+          "Circular No. 98/17/2019-GST"
+        ],
+        "query": "Which amendment rules inserted Rule 88A on order of utilisation of input tax cre"
+      },
+      {
+        "id": 13,
+        "category": "guidance_operational",
+        "expected": [
+          "Rule 86A",
+          "Guidelines"
+        ],
+        "fr": 1,
+        "top3": [
+          "Guidelines for disallowing debit of electronic credit ledger under Rule 86A of the",
+          "Guideline: GUIDELINES FOR DISALLOWING DEBIT OF ELECTRONIC CREDIT LEDGER UNDER RULE 86A OF T",
+          "Rule 86B"
+        ],
+        "query": "Guidelines for blocking debit of the electronic credit ledger where credit is be"
+      },
+      {
+        "id": 14,
+        "category": "guidance_operational",
+        "expected": [
+          "src:104010000000107212",
+          "RECOVERY PROCEEDIN"
+        ],
+        "fr": 1,
+        "top3": [
+          "Guideline: SECTION 78 OF THE CENTRAL GOODS AND SERVICES TAX ACT, 2017 - RECOVERY PROCEEDING",
+          "Section 84",
+          "Section 111"
+        ],
+        "query": "Guidelines for recovery of outstanding dues where the first appeal is decided bu"
+      },
+      {
+        "id": 15,
+        "category": "judgment_precedent",
+        "expected": [
+          "Prabin Jha"
+        ],
+        "fr": 1,
+        "top3": [
+          "[2025] 173 taxmann.com 479 (Gauhati)",
+          "Section 132",
+          "Letter: SECTION 69, READ WITH SECTION 132 OF THE CENTRAL GOODS AND SERVICES TAX ACT, 201"
+        ],
+        "query": "Accused arrested under section 132(5) for fake invoices without supply of goods;"
+      },
+      {
+        "id": 16,
+        "category": "judgment_precedent",
+        "expected": [
+          "Gautam Semwal",
+          "Revital"
+        ],
+        "fr": null,
+        "top3": [
+          "[2019] 112 taxmann.com 369 (National Anti-Profiteering Authority)",
+          "Section 171",
+          "Rule 127"
+        ],
+        "query": "Builder did not pass on input tax credit benefit to flat buyers; anti-profiteeri"
+      },
+      {
+        "id": 17,
+        "category": "judgment_precedent",
+        "expected": [
+          "Hema Garg"
+        ],
+        "fr": null,
+        "top3": [
+          "[2021] 129 taxmann.com 248 (Rajasthan)",
+          "Letter: SECTION 132, READ WITH SECTION 69, OF THE CENTRAL GOODS AND SERVICES TAX ACT, 20",
+          "Letter: DIRECTORATE GENERAL OF GST INTELLIGENCE, MUMBAI, ARRESTS FOUR PERSONS FOR PASSIN"
+        ],
+        "query": "Bail rejected where the accused availed input tax credit of Rs 36 crore on the s"
+      },
+      {
+        "id": 18,
+        "category": "judgment_precedent",
+        "expected": [
+          "Surendra Steel"
+        ],
+        "fr": null,
+        "top3": [
+          "[2018] 94 taxmann.com 228 (Allahabad)",
+          "Letter: NATIONAL INFORMATICS CENTRE",
+          "Rule 140"
+        ],
+        "query": "Goods and vehicle seized for absence of e-way bill during the period when the ce"
+      },
+      {
+        "id": 19,
+        "category": "judgment_precedent",
+        "expected": [
+          "Annanmar"
+        ],
+        "fr": null,
+        "top3": [
+          "[2026] 185 taxmann.com 434 (Madras)",
+          "Section 107",
+          "Section 112"
+        ],
+        "query": "Ex parte assessment order challenged after the appeal limitation expired; taxpay"
+      },
+      {
+        "id": 20,
+        "category": "judgment_precedent",
+        "expected": [
+          "Rohul Amin"
+        ],
+        "fr": null,
+        "top3": [
+          "[2025] 179 taxmann.com 484 (Gauhati)",
+          "Rule 26",
+          "Section 73"
+        ],
+        "query": "Department issued only a summary show cause notice in DRC-01 with an unauthentic"
+      },
+      {
+        "id": 21,
+        "category": "judgment_precedent",
+        "expected": [
+          "Kasturi"
+        ],
+        "fr": 1,
+        "top3": [
+          "[2024] 164 taxmann.com 594 (Madras)",
+          "Rule 108",
+          "Rule 110"
+        ],
+        "query": "Whether the date of online filing on the common portal counts as the date of fil"
+      },
+      {
+        "id": 22,
+        "category": "judgment_precedent",
+        "expected": [
+          "Paritosh Kumar Singh"
+        ],
+        "fr": 1,
+        "top3": [
+          "[2023] 146 taxmann.com 142 (Chhattisgarh)",
+          "Section 16",
+          "Section 18"
+        ],
+        "query": "Applicants in jail for 23 months for ineligible ITC availment, investigation com"
+      },
+      {
+        "id": 23,
+        "category": "judgment_precedent",
+        "expected": [
+          "DK Enterprises"
+        ],
+        "fr": 1,
+        "top3": [
+          "[2025] 177 taxmann.com 271 (Delhi)",
+          "Section 107",
+          "Section 112"
+        ],
+        "query": "Writ petition against adjudication order alleging goods-less invoices and fraudu"
+      },
+      {
+        "id": 24,
+        "category": "judgment_precedent",
+        "expected": [
+          "Sun Tamil Nadu"
+        ],
+        "fr": 1,
+        "top3": [
+          "[2025] 179 taxmann.com 120 (Madras)",
+          "Section 50",
+          "Section 56"
+        ],
+        "query": "Taxpayer paid full tax dues and applied under the amnesty waiver scheme in time "
+      },
+      {
+        "id": 25,
+        "category": "judgment_precedent",
+        "expected": [
+          "INI Design"
+        ],
+        "fr": 1,
+        "top3": [
+          "[2021] 123 taxmann.com 435 (AAR)",
+          "Notification No. 12/2017-CENTRAL",
+          "Section 96"
+        ],
+        "query": "Advance ruling on whether architecture and engineering consulting services provi"
+      },
+      {
+        "id": 26,
+        "category": "judgment_precedent",
+        "expected": [
+          "Security Agencies Association"
+        ],
+        "fr": 1,
+        "top3": [
+          "[2019] 112 taxmann.com 20 (AAR)",
+          "Section 95",
+          "Section 15"
+        ],
+        "query": "Security agency deploying personnel to hospitals where the recipient bears the b"
+      },
+      {
+        "id": 27,
+        "category": "judgment_precedent",
+        "expected": [
+          "Pihu Enterprises"
+        ],
+        "fr": null,
+        "top3": [
+          "Section 30",
+          "Section 29",
+          "Section 45"
+        ],
+        "query": "Registration cancellation of an allegedly bogus firm pending department inquiry "
+      },
+      {
+        "id": 28,
+        "category": "judgment_precedent",
+        "expected": [
+          "Ashish Katiyar"
+        ],
+        "fr": null,
+        "top3": [
+          "Notification: CLARIFICATION ON ISSUE OF CLAIMING REFUND UNDER INVERTED DUTY STRUCTURE WHERE TH",
+          "Circular No. 181/13/2022-GST",
+          "Section 3"
+        ],
+        "query": "PIL seeking enquiry into refunds of accumulated compensation cess under inverted"
+      },
+      {
+        "id": 29,
+        "category": "judgment_precedent",
+        "expected": [
+          "Shireen Travels"
+        ],
+        "fr": 1,
+        "top3": [
+          "[2018] 90 taxmann.com 225",
+          "Rule 32",
+          "Section 2"
+        ],
+        "query": "Sales agent of a foreign airline earning commission on ticket and cargo sales \u2014 "
+      },
+      {
+        "id": 30,
+        "category": "statute_paraphrased",
+        "expected": [
+          "Section 17"
+        ],
+        "fr": 5,
+        "top3": [
+          "Section 41",
+          "Section 140",
+          "Section 18"
+        ],
+        "query": "Registered person claimed credit on a car purchased for director's personal comm"
+      },
+      {
+        "id": 31,
+        "category": "statute_paraphrased",
+        "expected": [
+          "Rule 36",
+          "Section 16"
+        ],
+        "fr": 1,
+        "top3": [
+          "Rule 36",
+          "Section 16",
+          "Section 49A"
+        ],
+        "query": "What documents must a buyer possess before availing input tax credit, and what h"
+      },
+      {
+        "id": 32,
+        "category": "statute_paraphrased",
+        "expected": [
+          "Section 50"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 50",
+          "Section 56",
+          "Notification No. 13/2017-CENTRAL"
+        ],
+        "query": "Taxpayer paid tax three months late; at what rate is interest charged on the del"
+      },
+      {
+        "id": 33,
+        "category": "statute_paraphrased",
+        "expected": [
+          "Section 29",
+          "Section 30"
+        ],
+        "fr": 5,
+        "top3": [
+          "[2025] 175 taxmann.com 364 (Gauhati)",
+          "Rule 23",
+          "Rule 22"
+        ],
+        "query": "Officer wants to cancel registration of a dealer who has not filed returns for s"
+      },
+      {
+        "id": 34,
+        "category": "statute_paraphrased",
+        "expected": [
+          "Section 54",
+          "Rule 89"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 54",
+          "Section 16",
+          "Circular No. 18/18/2017-GST"
+        ],
+        "query": "Exporter seeks refund of unutilised credit accumulated because output supplies a"
+      },
+      {
+        "id": 35,
+        "category": "statute_paraphrased",
+        "expected": [
+          "Section 74"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 74",
+          "Section 73",
+          "Instruction No. 05/2023-GST"
+        ],
+        "query": "Show cause notice for tax short paid due to suppression of facts with intention "
+      },
+      {
+        "id": 36,
+        "category": "statute_paraphrased",
+        "expected": [
+          "Rule 42",
+          "Section 17"
+        ],
+        "fr": 1,
+        "top3": [
+          "Rule 42",
+          "Rule 43",
+          "Section 3"
+        ],
+        "query": "Common credit used partly for taxable and partly for exempt supplies \u2014 how is th"
+      },
+      {
+        "id": 37,
+        "category": "statute_paraphrased",
+        "expected": [
+          "Section 129"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 129",
+          "Section 68",
+          "Rule 140"
+        ],
+        "query": "Vehicle intercepted carrying goods without valid documents; goods detained and p"
+      },
+      {
+        "id": 38,
+        "category": "statute_paraphrased",
+        "expected": [
+          "Section 82"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 82",
+          "Rule 147",
+          "Rule 151"
+        ],
+        "query": "Do unpaid GST dues take priority as a charge over the defaulter's property again"
+      },
+      {
+        "id": 39,
+        "category": "statute_paraphrased",
+        "expected": [
+          "Section 122"
+        ],
+        "fr": 2,
+        "top3": [
+          "Section 132",
+          "Section 122",
+          "Section 31"
+        ],
+        "query": "Penalty for issuing an invoice without any supply of goods or services"
+      },
+      {
+        "id": 40,
+        "category": "multi_provision",
+        "expected": [
+          "Rule 36",
+          "Section 16",
+          "Section 50"
+        ],
+        "fr": 3,
+        "top3": [
+          "Circular No. 183/15/2022-GST",
+          "Rule 37",
+          "Rule 36"
+        ],
+        "query": "On scrutiny of FY 2021-22 returns, ITC of Rs. 12,40,000 availed in GSTR-3B excee"
+      },
+      {
+        "id": 41,
+        "category": "multi_provision",
+        "expected": [
+          "Section 44",
+          "Section 73"
+        ],
+        "fr": 3,
+        "top3": [
+          "Section 74",
+          "Notification No. 47/2019-CENTRAL",
+          "Section 73"
+        ],
+        "query": "The taxpayer did not file the annual return for FY 2020-21 despite turnover abov"
+      },
+      {
+        "id": 42,
+        "category": "multi_provision",
+        "expected": [
+          "Section 29",
+          "Rule 86A"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 29",
+          "Section 30",
+          "Rule 23"
+        ],
+        "query": "Registration was obtained by fraud; the proper officer proposes cancellation and"
+      },
+      {
+        "id": 43,
+        "category": "multi_provision",
+        "expected": [
+          "Section 54",
+          "Rule 89"
+        ],
+        "fr": null,
+        "top3": [
+          "Circular No. 56/30/2018-GST",
+          "Circular No. 181/13/2022-GST",
+          "Rule 121"
+        ],
+        "query": "Refund of accumulated ITC under inverted duty structure was claimed; the officer"
+      },
+      {
+        "id": 44,
+        "category": "multi_provision",
+        "expected": [
+          "Section 129",
+          "Section 130",
+          "Rule 138"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 129",
+          "Circular No. 41/15/2018-GST",
+          "Section 68"
+        ],
+        "query": "Goods moved without an e-way bill were detained in transit and the owner seeks r"
+      },
+      {
+        "id": 45,
+        "category": "multi_provision",
+        "expected": [
+          "Section 10"
+        ],
+        "fr": 2,
+        "top3": [
+          "Rule 6",
+          "Section 10",
+          "Letter: CENTRAL GOODS AND SERVICES TAX ACT, 2017 - MAJOR DECISIONS TAKEN BY CENTRAL GOVE"
+        ],
+        "query": "Composition dealer crossed the turnover threshold mid-year but continued paying "
+      },
+      {
+        "id": 46,
+        "category": "date_sensitive",
+        "expected": [
+          "Rule 36",
+          "Section 16"
+        ],
+        "fr": 1,
+        "top3": [
+          "Rule 36",
+          "Section 41",
+          "Section 43A"
+        ],
+        "query": "For an audit of FY 2020-21, what were the documentary conditions for availing in"
+      },
+      {
+        "id": 47,
+        "category": "date_sensitive",
+        "expected": [
+          "Section 16"
+        ],
+        "fr": 3,
+        "top3": [
+          "Rule 37",
+          "Section 42",
+          "Section 16"
+        ],
+        "query": "Audit period ending March 2019: provision governing reversal of credit where the"
+      },
+      {
+        "id": 48,
+        "category": "date_sensitive",
+        "expected": [
+          "Section 50"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 50",
+          "Notification No. 13/2017-CENTRAL",
+          "Section 56"
+        ],
+        "query": "For a tax period ending March 2022, the applicable interest provision on delayed"
+      },
+      {
+        "id": 49,
+        "category": "date_sensitive",
+        "expected": [
+          "Section 17"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 17",
+          "Circular No. 130/2019",
+          "Rule 101"
+        ],
+        "query": "Blocked credit rules on motor vehicles for seating capacity up to thirteen perso"
+      },
+      {
+        "id": 50,
+        "category": "date_sensitive",
+        "expected": [
+          "Notification No. 31/2021",
+          "Section 44"
+        ],
+        "fr": 2,
+        "top3": [
+          "Rule 80",
+          "Notification No. 31/2021",
+          "Notification No. 47/2019"
+        ],
+        "query": "Annual return exemption status for small taxpayers with turnover under two crore"
+      }
+    ]
+  }
+}
