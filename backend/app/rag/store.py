@@ -384,20 +384,23 @@ def get_by_reference(reference: str, limit: int = 3, as_of: str | None = None) -
                 # silently caught, so every v2-only popup showed "No stored
                 # passage found". Exact title match ranks first.
                 v2_rows = conn2.execute(
-                    "SELECT title, text, notification_ref FROM chunks"
-                    " WHERE excluded=0 AND (LOWER(title) = LOWER(?)"
-                    " OR LOWER(title) LIKE LOWER(?)"
-                    " OR LOWER(notification_ref) LIKE LOWER(?)"
-                    " OR text LIKE ?)"
-                    " ORDER BY (LOWER(title) = LOWER(?)) DESC,"
-                    " length(text) DESC LIMIT ?",
+                    "SELECT c.title, c.text, c.notification_ref, c.page_start,"
+                    " s.filename AS src_file, s.label AS src_label FROM chunks c"
+                    " LEFT JOIN sources s ON s.id = c.source_id"
+                    " WHERE c.excluded=0 AND (LOWER(c.title) = LOWER(?)"
+                    " OR LOWER(c.title) LIKE LOWER(?)"
+                    " OR LOWER(c.notification_ref) LIKE LOWER(?)"
+                    " OR c.text LIKE ?)"
+                    " ORDER BY (LOWER(c.title) = LOWER(?)) DESC,"
+                    " length(c.text) DESC LIMIT ?",
                     (term, f"%{term}%", f"%{term}%", f"%{term}%", term, limit)
                 ).fetchall()
                 conn2.close()
                 if v2_rows:
                     return [{"text": r["text"],
                              "reference": r["title"] or r["notification_ref"],
-                             "source": "GST corpus (V2)", "page": 0}
+                             "source": r["src_label"] or r["src_file"] or "GST corpus (V2)",
+                             "page": r["page_start"] or 0}
                             for r in v2_rows]
         except Exception as exc:
             print(f"[store] v2 reference lookup failed: {exc}")
