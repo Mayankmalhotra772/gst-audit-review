@@ -60,6 +60,12 @@ _SYSTEM_ENRICH = (
     "date, state the general principle instead of guessing details. If a "
     "rule's numeric limits changed over time, say so rather than quoting one "
     "era's value as current. "
+    "CITE THE GOVERNING PROVISION: ITC eligibility/conditions = Section 16; "
+    "apportionment & blocked credits = Section 17; payment & utilisation of "
+    "credit = Section 49, with the order of utilisation in Sections 49A/49B "
+    "and Rule 88A (IGST credit first, w.e.f. 01.02.2019). Section 9 is levy & "
+    "collection / reverse charge — never cite it for ITC. The CGST Act has NO "
+    "Section 9A or 9B; never cite a provision you cannot verify exists. "
     "When citing context, prefer the document's name over bare [n] markers."
     "\n\nGST LAW CONTEXT:\n{context}")
 
@@ -97,7 +103,15 @@ _SYSTEM_RAG = (
     "paraphrase it — NEVER infer what a sub-rule says from its number. Every "
     "percentage, threshold or date you state must appear in the context; if "
     "the sub-provision's text is not visible in the context, say exactly "
-    "that. These rules apply even when the user asks for a short answer."
+    "that. These rules apply even when the user asks for a short answer. "
+    "CITE THE GOVERNING PROVISION: match each cited provision to the point it "
+    "governs — ITC eligibility/conditions = Section 16; apportionment & "
+    "blocked credits = Section 17; payment & utilisation of credit = Section "
+    "49, order of utilisation = Sections 49A/49B and Rule 88A (IGST credit "
+    "first, w.e.f. 01.02.2019). Section 9 is levy & collection / reverse "
+    "charge — never cite it for ITC. The CGST Act has NO Section 9A or 9B; "
+    "never cite a provision you cannot verify exists in the context or the "
+    "Act."
     "\n\nGST LAW CONTEXT:\n{context}")
 
 
@@ -258,6 +272,40 @@ def _reference_labels(hits: list[Hit]) -> list[str]:
 _ART_RE = re.compile(r"(?i)\barticle\s+(\d+[A-Z]?)\b")
 _MARK_RE = re.compile(r"\[(\d{1,2})\]")
 
+_STATUTE_KEYS: set[str] | None = None
+
+
+def _statute_keys() -> set[str]:
+    """{'section 16', 'rule 88d', …} — provisions that EXIST somewhere in the
+    statute lane of the V2 corpus (titles AND text of act/rule/notification
+    chunks; text included because amendment-inserted provisions like Rule 88D
+    live inside other chunks). Judgments are EXCLUDED so a case quoting some
+    other statute's 'Section 9B' cannot validate a CGST chip (2026-07-05:
+    fabricated 'Section 9B, CGST Act' chip — no such provision exists)."""
+    global _STATUTE_KEYS
+    if _STATUTE_KEYS is not None:
+        return _STATUTE_KEYS
+    keys: set[str] = set()
+    try:
+        import sqlite3
+        from pathlib import Path
+        v2_db = Path(__file__).resolve().parents[3] / "v2" / "data" / "app_v2.db"
+        if not v2_db.exists():
+            return set()                      # don't cache — env may differ
+        conn = sqlite3.connect(v2_db)
+        rows = conn.execute(
+            "SELECT title, text FROM chunks WHERE excluded=0"
+            " AND doc_type IN ('act','rule','notification')").fetchall()
+        conn.close()
+        for title, text in rows:
+            for m in _REF_IN_TEXT.finditer((title or "") + "\n" + (text or "")):
+                keys.add(re.sub(r"\(.*$", "", m.group(0)).strip().lower())
+    except Exception as exc:
+        print(f"[chat] statute key set unavailable ({exc})")
+        return set()
+    _STATUTE_KEYS = keys
+    return keys
+
 
 def _used_refs(answer: str, hits: list[Hit], primary: bool = True) -> list[str]:
     """References the ANSWER actually relies on (2026-07-05 eval fix): raw
@@ -318,6 +366,18 @@ def _used_refs(answer: str, hits: list[Hit], primary: bool = True) -> list[str]:
             # a rule chunk quoted the section; "Section 13, CGST" when the
             # answer said IGST — 2026-07-05 eval).
             suffix = _act_suffix(pr)
+            # NONEXISTENT-PROVISION GUARD (2026-07-05): text-grounding is
+            # permissive (any hit TEXT containing the token grounds it), so a
+            # hallucinated 'Section 9B' slipped through when a chunk quoted a
+            # different statute's 9B. A CGST-labeled Section/Rule chip must
+            # exist in the bare-law corpus; unknown provisions are dropped.
+            # IGST/UTGST-labeled chips skip this (corpus is CGST-centric).
+            if "CGST" in suffix:
+                bare = re.sub(r"\(.*$", "", pr).strip().lower()
+                sk = _statute_keys()
+                if sk and re.match(r"(?i)^(section|rule)\s", bare) \
+                        and bare not in sk:
+                    continue
         add(pr + suffix)
     # Context markers ([1], [5]) → the exact chunks the answer leaned on.
     # Gives generic answers their due citation (e.g. the CBIC FAQ) and makes

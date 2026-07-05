@@ -371,9 +371,15 @@ def get_by_reference(reference: str, limit: int = 3, as_of: str | None = None) -
                 rows = (sub + list(rows))[:limit]   # authority first, stub trails
 
         # 3. Full-text body search (amended sub-rules like Rule 88D inside Rule 88).
+        # STATUTE LOOKUPS NEVER MATCH JUDGMENTS BY BODY TEXT (2026-07-05): a
+        # case quoting some other statute's provision number must not become
+        # the popup card for a CGST provision.
         if not rows:
+            _stat_look = bool(_re.match(r"(?i)^(section|rule|schedule)\s+\d", ref))
             rows = conn.execute(
-                "SELECT * FROM gst_sections WHERE text LIKE ?" + date_sql + " LIMIT ?",
+                "SELECT * FROM gst_sections WHERE text LIKE ?"
+                + (" AND doc_type != 'judgment'" if _stat_look else "")
+                + date_sql + " LIMIT ?",
                 (f"%{ref}%", *date_params, limit),
             ).fetchall()
 
@@ -445,7 +451,8 @@ def get_by_reference(reference: str, limit: int = 3, as_of: str | None = None) -
                 # passage found". Exact title match ranks first.
                 v2_rows = conn2.execute(
                     "SELECT c.title, c.text, c.notification_ref, c.page_start,"
-                    " s.filename AS src_file, s.label AS src_label FROM chunks c"
+                    " c.doc_type, s.filename AS src_file, s.label AS src_label"
+                    " FROM chunks c"
                     " LEFT JOIN sources s ON s.id = c.source_id"
                     " WHERE c.excluded=0 AND (LOWER(c.title) = LOWER(?)"
                     " OR LOWER(c.title) LIKE LOWER(?)"
@@ -485,6 +492,20 @@ def get_by_reference(reference: str, limit: int = 3, as_of: str | None = None) -
                     _titled = [r for r in v2_rows if _tokv2.search(r["title"] or "")]
                     if _titled:
                         v2_rows = _titled
+                    elif _re.match(r"(?i)^(section|rule|schedule)\s+\d", term):
+                        # NONEXISTENT-PROVISION GUARD (2026-07-05): a statute
+                        # lookup with NO titled card anywhere must never fall
+                        # back to loose text matches on judgments ('Section
+                        # 9B' popup showed the NMDC royalty AAR labeled 'Exact
+                        # match'). Keep only statute-lane docs whose text
+                        # contains the exact token (real embedded provisions
+                        # like Rule 88D); otherwise report not found.
+                        v2_rows = [r for r in v2_rows
+                                   if (r.get("doc_type") if isinstance(r, dict)
+                                       else r["doc_type"]) != "judgment"
+                                   and _tokv2.search(r["text"] or "")]
+                        if not v2_rows:
+                            return []
                     def _cap(t: str) -> str:
                         return t if len(t) <= 12000 else t[:12000] + " … [truncated]"
                     return [{"text": _cap(r["text"]),
