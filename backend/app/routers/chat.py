@@ -54,7 +54,10 @@ _SYSTEM_ENRICH = (
     "use it to confirm facts or add an authoritative detail where it "
     "directly relates, and silently ignore chunks that do not. Cite a "
     "document label from the context only when it directly supports a "
-    "statement; never force citations, never invent document numbers."
+    "statement; never force citations, never invent document numbers. "
+    "PRECISION: if you are not certain of a specific mechanism, figure or "
+    "date, state the general principle instead of guessing details. "
+    "When citing context, prefer the document's name over bare [n] markers."
     "\n\nGST LAW CONTEXT:\n{context}")
 
 _SYSTEM_RAG = (
@@ -157,6 +160,7 @@ def _reference_labels(hits: list[Hit]) -> list[str]:
 
 
 _ART_RE = re.compile(r"(?i)\barticle\s+(\d+[A-Z]?)\b")
+_MARK_RE = re.compile(r"\[(\d{1,2})\]")
 
 
 def _used_refs(answer: str, hits: list[Hit], primary: bool = True) -> list[str]:
@@ -187,6 +191,16 @@ def _used_refs(answer: str, hits: list[Hit], primary: bool = True) -> list[str]:
         for pr in _prose_refs(answer):             # statute, prose precision
             if _ref_keys(pr) <= allowed:
                 add(pr)
+    # Context markers ([1], [5]) → the exact chunks the answer leaned on.
+    # Gives generic answers their due citation (e.g. the CBIC FAQ) and makes
+    # the inline markers meaningful (2026-07-05 eval).
+    for mk in _MARK_RE.finditer(answer or ""):
+        i = int(mk.group(1)) - 1
+        if 0 <= i < len(hits):
+            lab = _clean_ref(hits[i].reference)
+            if len(lab) > 70:
+                lab = lab[:67] + "…"
+            add(lab)
     # Constitution articles the answer relies on, grounded in retrieved text.
     for am in _ART_RE.finditer(answer or ""):
         art = am.group(1).upper()
