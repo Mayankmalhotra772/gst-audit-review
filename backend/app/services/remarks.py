@@ -176,7 +176,8 @@ def _is_citation_label(s: str) -> bool:
     return bool(_CITATION_LABEL.search(s))
 
 
-def _references(remark: str, model_ref: str, hits: list[Hit]) -> tuple[str, str]:
+def _references(remark: str, model_ref: str, hits: list[Hit],
+                allow_fallback: bool = True) -> tuple[str, str]:
     """All provisions the remark actually relies on, grounded in retrieved context,
     de-duplicated, as a clean comma-separated list (the UI renders one chip each).
     Pulls citations from the remark prose + the model's chosen reference; drops any
@@ -226,17 +227,23 @@ def _references(remark: str, model_ref: str, hits: list[Hit]) -> tuple[str, str]
         warning = ("prose cites %s but it was not in the retrieved context "
                    "— verify manually" % ", ".join(sorted(unverified)))
         out.extend(f"{lab} (unverified)" for lab in sorted(unverified))
-    if not out:                                       # prose named nothing → top hit
-        for h in hits:
+    # STATUTE-FIRST FALLBACK (2026-07-05): when the prose names no provision,
+    # chip the top act/rule/schedule hit before any circular/notification —
+    # guidance often outranks the statute and produced mismatched-looking chips
+    # (e.g. a header row chipped with an unrelated Notification).
+    ranked = sorted(hits, key=lambda h: 0 if getattr(h, "doc_type", "")
+                    in ("act", "rule", "schedule") else 1)
+    if not out and allow_fallback:                    # prose named nothing → top hit
+        for h in ranked:
             if "taxmann.com" not in (h.reference or "").lower() and _add(h.reference):
                 break
-    if hits and "taxmann.com" in (hits[0].reference or "").lower():
+    if allow_fallback and hits and "taxmann.com" in (hits[0].reference or "").lower():
         _add(hits[0].reference)                       # lead judgment precedent
 
     # Fallback: the top retrieved reference — but only if it's a real citation
     # (skip filenames / body-fragment chunk titles, which would read as noise).
-    if not out:
-        for h in hits:
+    if not out and allow_fallback:
+        for h in ranked:
             label = _clean_ref(h.reference)
             if label and _is_citation_label(label):
                 _add(label)
@@ -293,7 +300,9 @@ def generate_remark(paragraph: str, as_of_date: str | None = None,
 
     # Never return an empty remark — for headers/metadata without statutory claims,
     # display a clean informational description.
+    is_admin = False
     if not remark or remark == "No specific provision identified — review manually.":
+        is_admin = True
         if any(w in paragraph.lower() for w in ["government of india", "principal place of business", "period of audit", "gstin"]):
             remark = "Document header / taxpayer identification metadata — no audit discrepancy observed."
         else:
@@ -302,7 +311,10 @@ def generate_remark(paragraph: str, as_of_date: str | None = None,
 
     # Structured citation: every grounded provision the remark relies on (clean
     # labels, de-duped), as a comma-separated list the UI renders one chip each.
-    reference, citation_warning = _references(remark, model_ref, hits)
+    # Header/procedural rows get NO fallback chip — a nearest-neighbour circular
+    # on an administrative header reads as a wrong citation (UI bug 2026-07-05).
+    reference, citation_warning = _references(remark, model_ref, hits,
+                                              allow_fallback=not is_admin)
 
     return {
         "remark": remark,
