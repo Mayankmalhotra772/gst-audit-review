@@ -15,8 +15,12 @@ class QdrantIndex:
     def _c(self):
         if self._client is None:
             from qdrant_client import QdrantClient
-            self._client = QdrantClient(url=settings.qdrant_url, timeout=30.0)
+            if settings.qdrant_url.startswith("http"):
+                self._client = QdrantClient(url=settings.qdrant_url, timeout=30.0)
+            else:
+                self._client = QdrantClient(path=settings.qdrant_url)
         return self._client
+
 
     def ensure_collection(self) -> None:
         from qdrant_client.models import Distance, PayloadSchemaType, VectorParams
