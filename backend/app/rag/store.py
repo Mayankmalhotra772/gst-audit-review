@@ -392,17 +392,26 @@ def get_by_reference(reference: str, limit: int = 3, as_of: str | None = None) -
     best: dict[tuple, dict] = {}
     order: list[tuple] = []
     for r in rows:
-        m = _stat_re.match((r["title"] or "").strip())
+        rd = dict(r)
+        m = _stat_re.match((rd["title"] or "").strip())
         if m:  # statutory card → ONE canonical card per provision name
             key = (m.group(1).lower(), m.group(2).lower())
         else:  # guidance/judgment cards → collapse only verbatim duplicates
-            key = (" ".join((r["title"] or "").lower().split()),
-                   " ".join((r["text"] or "")[:300].lower().split()))
+            key = (" ".join((rd["title"] or "").lower().split()),
+                   " ".join((rd["text"] or "")[:300].lower().split()))
         if key not in best:
-            best[key] = r
+            best[key] = rd
             order.append(key)
-        elif _src_rank(r["source"]) < _src_rank(best[key]["source"]):
-            best[key] = r
+        elif _src_rank(rd["source"]) < _src_rank(best[key]["source"]):
+            best[key] = rd
+        elif m and rd["source"] == best[key]["source"] and (rd["text"] or "") \
+                and rd["text"] not in (best[key]["text"] or ""):
+            # CONTINUATION MERGE (2026-07-05): later sub-rules live in
+            # "(cont. n)" chunks — dedupe was dropping them, so "Rule 36(4)"
+            # popups showed only sub-rules (1)-(2). Append same-source
+            # continuation text so every sub-provision anchor can resolve.
+            if len(best[key]["text"] or "") < 20000:
+                best[key]["text"] = (best[key]["text"] or "") + "\n" + rd["text"]
     def _page(r) -> int:
         try:
             return int(r["page_num"] or 0)
