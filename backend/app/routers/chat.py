@@ -60,6 +60,10 @@ _SYSTEM_ENRICH = (
     "date, state the general principle instead of guessing details. If a "
     "rule's numeric limits changed over time, say so rather than quoting one "
     "era's value as current. "
+    "CASE LAW: never name a specific case that is not in the context "
+    "VERBATIM — refer to 'judicial rulings' generically instead; never repeat "
+    "citations that carry a citation-check warning in an earlier answer. "
+    "When citing a notification/circular, append a 3-6 word subject. "
     "CITE THE GOVERNING PROVISION: ITC eligibility/conditions = Section 16; "
     "apportionment & blocked credits = Section 17; payment & utilisation of "
     "credit = Section 49, with the order of utilisation in Sections 49A/49B "
@@ -84,15 +88,30 @@ _SYSTEM_RAG = (
     "(e.g. Section 17(5)(a), not just Section 17). If the context is "
     "insufficient for part of the answer, still answer helpfully and note "
     "what the user should verify. "
-    "CASE LAW: cite ONLY judgments present in the GST LAW CONTEXT, with their "
-    "exact citation and deciding court — never a case from memory, never a "
-    "higher court than shown. LAYOUT: when a notification/rule has amendment history, separate "
+    "CASE LAW: cite ONLY judgments present in the GST LAW CONTEXT, copying "
+    "party names, citation and court VERBATIM from the context — never a case "
+    "from memory, never a higher court than shown, never rename parties. If "
+    "no judgment on the point was retrieved, say exactly that instead of "
+    "naming one. NEVER reuse a case name from an earlier turn unless it also "
+    "appears in the CURRENT context; never repeat citations that carry a "
+    "citation-check warning in an earlier answer. KNOWN ANCHOR (verified): "
+    "inverted-duty-structure refund — Union of India v. VKC Footsteps India "
+    "Pvt Ltd (Supreme Court, 13.09.2021) upheld Section 54(3)(ii): refund of "
+    "unutilised ITC is limited to inputs (goods); input services are excluded "
+    "(Rule 89(5) formula). LAYOUT: when a notification/rule has amendment history, separate "
     "'Original position', 'Amendments' and 'Current position'; when both "
     "statute and case law are used, separate 'Legal Provision' and 'Judicial "
     "Interpretation' sections. "
-    "TEMPORAL ACCURACY (critical): GST provisions change over time (e.g. the "
-    "Rule 36(4) provisional-credit limit went 20% → 10% → 5% → replaced by "
-    "GSTR-2B matching). NEVER state a period-specific value as the current "
+    "TEMPORAL ACCURACY (critical): GST provisions change over time. VERIFIED "
+    "Rule 36(4) timeline (do not deviate): 20% w.e.f. 09.10.2019 (Ntf "
+    "49/2019-CT) → 10% w.e.f. 01.01.2020 (Ntf 75/2019-CT) → 5% w.e.f. "
+    "01.01.2021 (Ntf 94/2020-CT) → w.e.f. 01.01.2022 (Ntf 40/2021-CT) no "
+    "provisional credit at all: ITC only for invoices in GSTR-2B, with "
+    "Section 16(2)(aa) (Finance Act 2021, effective 01.01.2022). Rule 36(4) "
+    "was AMENDED into the GSTR-2B form — it was never omitted and still "
+    "exists. NEVER invent a w.e.f. date or notification number for an "
+    "amendment; if the chain is not in context and not stated here, say the "
+    "timeline needs verification. NEVER state a period-specific value as the current "
     "rule. Anchor every rate/limit/threshold to its period ('For Oct 2019, "
     "per Circular 123/42/2019-GST, the limit was 20%'), use amendment "
     "footnotes (w.e.f. dates) in the context to build the timeline, end with "
@@ -104,6 +123,23 @@ _SYSTEM_RAG = (
     "percentage, threshold or date you state must appear in the context; if "
     "the sub-provision's text is not visible in the context, say exactly "
     "that. These rules apply even when the user asks for a short answer. "
+    "SECTION 17(5) CLAUSE MAP (verified — do not deviate): (a) motor vehicles "
+    "≤13 seats, (aa) vessels/aircraft, (ab) their insurance/servicing/repair, "
+    "(b) food & beverages, outdoor catering, beauty treatment, health "
+    "services, club & fitness memberships, travel benefits to employees, (c) "
+    "works contract services for immovable property (other than plant & "
+    "machinery / further supply of works contract), (d) goods or services for "
+    "construction of immovable property on own account, (e) composition-"
+    "scheme supplies, (f) supplies received by a non-resident taxable person, "
+    "(g) personal consumption, (h) goods lost, stolen, destroyed, written off "
+    "or disposed as gifts/free samples, (i) tax paid under sections 74/129/"
+    "130. Section 17(5) has NO 'exempt supplies' clause — exempt apportionment "
+    "is Section 17(2)-(3); Rule 31 is a valuation rule, unrelated to blocked "
+    "credit. DEPTH: match depth to the question — for multi-clause provisions "
+    "give the major categories and offer clause-wise detail on request, and "
+    "keep tangential items (e.g. one exception the user didn't ask about) to "
+    "a sentence. When citing a notification/circular, append a 3-6 word "
+    "subject ('Ntf 40/2021-CT — GSTR-2B ITC condition'). "
     "CITE THE GOVERNING PROVISION: match each cited provision to the point it "
     "governs — ITC eligibility/conditions = Section 16; apportionment & "
     "blocked credits = Section 17; payment & utilisation of credit = Section "
@@ -271,6 +307,44 @@ def _reference_labels(hits: list[Hit]) -> list[str]:
 
 _ART_RE = re.compile(r"(?i)\barticle\s+(\d+[A-Z]?)\b")
 _MARK_RE = re.compile(r"\[(\d{1,2})\]")
+
+_CASE_NAME_RE = re.compile(
+    r"\b((?:M/s\.?\s*)*[A-Z][\w.&'\-]*(?:[ ][A-Z][\w.&'\-]*){0,5})"
+    r"\s+v(?:s)?\.?\s+"
+    r"((?:Union of India|State of [A-Z]\w+|(?:M/s\.?\s*)*[A-Z][\w.&'\-]*(?:[ ][A-Z][\w.&'\-]*){0,5}))")
+_CASE_STOP = {"union", "india", "state", "government", "commissioner", "the",
+              "others", "ltd", "pvt", "private", "limited", "anr", "ors",
+              "company", "corporation", "officer", "assistant", "deputy"}
+_KNOWN_CASES = {"vkc footsteps"}    # verified anchors allowed from the prompt
+
+
+def _unverified_cases(answer: str, hits: list[Hit]) -> list[str]:
+    """Case names in the answer with NO grounding in any single retrieved hit
+    (2026-07-05 eval: model fabricated 'S.K. Industries vs. Union of India'
+    as SC/Delhi HC authority across three answers — real case was VKC
+    Footsteps). A case is grounded when each party contributes a distinctive
+    token (len ≥4, not in stoplist) to the SAME hit's ref+text; parties with
+    no distinctive token (e.g. 'Union of India') auto-pass."""
+    blobs = [((h.reference or "") + " " + (h.text or "")[:6000]).lower()
+             for h in hits]
+
+    def _toks(party: str) -> list[str]:
+        return [t for t in re.findall(r"[a-z]{4,}", party.lower())
+                if t not in _CASE_STOP]
+
+    bad: list[str] = []
+    for m in _CASE_NAME_RE.finditer(answer or ""):
+        full = re.sub(r"\s+", " ", m.group(0)).strip()
+        if any(k in full.lower() for k in _KNOWN_CASES):
+            continue
+        t1, t2 = _toks(m.group(1)), _toks(m.group(2))
+        grounded = any(
+            all(any(t in b for t in ts) for ts in (t1, t2) if ts)
+            for b in blobs) if (t1 or t2) and blobs else False
+        if not grounded and full not in bad:
+            bad.append(full)
+    return bad
+
 
 _STATUTE_KEYS: set[str] | None = None
 
@@ -527,6 +601,21 @@ def stream(body: StreamBody):
                 if text:
                     acc.append(text)
                     yield _sse({"type": "delta", "text": text})
+            # POST-STREAM CITATION CHECK (2026-07-05): fabricated case names
+            # can't be retracted from an already-streamed answer, so append a
+            # visible warning delta. It is also stored with the message, so
+            # later turns see it in history (prompt forbids repeating warned
+            # citations — breaks the self-reinforcement loop that carried
+            # 'S.K. Industries' through three answers).
+            bad_cases = _unverified_cases("".join(acc), hits)
+            if bad_cases:
+                warn = ("\n\n> ⚠️ **Citation check:** the following case "
+                        "name(s) were NOT found in the retrieved documents "
+                        "and must be treated as unverified: "
+                        + "; ".join(f"*{c}*" for c in bad_cases)
+                        + ". Verify before relying on them.")
+                acc.append(warn)
+                yield _sse({"type": "delta", "text": warn})
             final_refs = _used_refs("".join(acc), hits, specific) if rag else []
             yield _sse({"type": "refs", "references": final_refs, "rag": rag,
                         "note": None if (rag or smalltalk) else _NO_MATCH_NOTE})
