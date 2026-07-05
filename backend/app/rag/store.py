@@ -419,10 +419,18 @@ def get_by_reference(reference: str, limit: int = 3, as_of: str | None = None) -
             return 0
 
     # Fallback to V2 database (app_v2.db) when the legacy table has nothing —
-    # OR only heading stubs (Rule 86A: legacy holds an ~80-char heading while
-    # the full provision lives in the V2 corpus; a stub must not block it,
-    # 2026-07-05).
-    if not rows or all(len(r["text"] or "") < 200 for r in rows):
+    # OR only heading stubs (Rule 86A) — OR the requested SUB-provision's text
+    # is absent from every kept card (legacy Rule 36 chunk ends at (2), so a
+    # Rule 36(4) popup must switch to the full V2 provision, 2026-07-05).
+    _sub_m = _re.search(r"\((\d+[a-z]?)\)", ref)
+
+    def _sub_present() -> bool:
+        if not _sub_m or not order:
+            return True
+        pat = _re.compile(rf"(?:^|\n)\s*(?:\d+\s*\[)?\s*\({_sub_m.group(1)}\)")
+        return any(pat.search(best[k]["text"] or "") for k in order)
+
+    if not rows or all(len(r["text"] or "") < 200 for r in rows) or not _sub_present():
         try:
             import sqlite3
             from pathlib import Path
@@ -444,10 +452,28 @@ def get_by_reference(reference: str, limit: int = 3, as_of: str | None = None) -
                     " OR LOWER(c.notification_ref) LIKE LOWER(?)"
                     " OR c.text LIKE ?)"
                     " ORDER BY (LOWER(c.title) = LOWER(?)) DESC,"
-                    " length(c.text) DESC LIMIT ?",
-                    (term, f"%{term}%", f"%{term}%", f"%{term}%", term, limit)
+                    " c.id ASC LIMIT ?",
+                    (term, f"%{term}%", f"%{term}%", f"%{term}%", term, limit + 4)
                 ).fetchall()
                 conn2.close()
+                # STITCH SPLIT PROVISIONS (2026-07-05): V2 stores Rule 36 as
+                # 3 chunks; dedupe elsewhere collapsed them to the FIRST, so
+                # sub-rule (4) vanished. Merge same-title rows in document
+                # order (c.id) into one passage.
+                if v2_rows:
+                    _stitched: dict[str, dict] = {}
+                    _vorder: list[str] = []
+                    for r in v2_rows:
+                        k = " ".join((r["title"] or "").lower().split())
+                        if k not in _stitched:
+                            _stitched[k] = dict(r)
+                            _vorder.append(k)
+                        else:
+                            kept = _stitched[k]
+                            if (r["text"] and r["text"] not in kept["text"]
+                                    and len(kept["text"]) < 20000):
+                                kept["text"] = kept["text"] + "\n" + r["text"]
+                    v2_rows = [_stitched[k] for k in _vorder][:limit]
                 if v2_rows:
                     # STRICT FILTER FOR V2 TOO (2026-07-05): this branch returns
                     # early, so the legacy companion filter never ran — giant
