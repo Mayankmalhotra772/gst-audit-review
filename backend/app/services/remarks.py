@@ -281,7 +281,7 @@ def generate_remark(paragraph: str, as_of_date: str | None = None,
     )
 
     try:
-        raw = generator.complete(SYSTEM_PROMPT, user_prompt, temperature=0.2, max_tokens=1024) or "{}"
+        raw = generator.complete(SYSTEM_PROMPT, user_prompt, temperature=0.2, max_tokens=2048) or "{}"
         raw_clean = re.sub(r"<think>.*?</think>", "", raw, flags=re.DOTALL).strip()
         data = _extract_json(raw_clean)
         remark = str(data.get("remark", "")).strip()
@@ -289,6 +289,7 @@ def generate_remark(paragraph: str, as_of_date: str | None = None,
     except Exception as exc:
         remark = f"[Remark generation failed: {exc}]"
         model_ref = ""
+
 
 
     # Never return an empty remark — a blank would leave the paragraph looking
