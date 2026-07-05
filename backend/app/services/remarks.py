@@ -234,9 +234,11 @@ def _references(remark: str, model_ref: str, hits: list[Hit],
                 seen.add(lab.lower())
                 unverified.append(lab)
     if unverified:
+        # Chip label stays clean (2026-07-05 UI request) — the not-retrieved
+        # signal lives ONLY in citation_warning for the UI badge / audit log.
         warning = ("prose cites %s but it was not in the retrieved context "
                    "— verify manually" % ", ".join(sorted(unverified)))
-        out.extend(f"{lab} (unverified)" for lab in sorted(unverified))
+        out.extend(sorted(unverified))
     # STATUTE-FIRST FALLBACK (2026-07-05): when the prose names no provision,
     # chip the top act/rule/schedule hit before any circular/notification —
     # guidance often outranks the statute and produced mismatched-looking chips
