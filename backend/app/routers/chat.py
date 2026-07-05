@@ -180,17 +180,25 @@ def _used_refs(answer: str, hits: list[Hit], primary: bool = True) -> list[str]:
             seen.add(lab.lower())
             out.append(lab)
 
-    # Statutory prose refs — PRIMARY (provision-specific) questions only. On
-    # generic questions these were junk: 101st-Amendment chunks titled bare
-    # "Section 9"/"Section 18" grounded and chipped meaninglessly ("Section 9
-    # of what?" — 2026-07-05 eval).
-    if primary:
-        allowed: set[str] = set()
-        for lb in labels:
-            allowed |= _ref_keys(lb)
-        for pr in _prose_refs(answer):             # statute, prose precision
-            if _ref_keys(pr) <= allowed:
-                add(pr)
+    # Statutory prose refs, grounded per-hit (2026-07-05 rework): chips carry
+    # the Act for disambiguation ("Section 16, CGST Act, 2017" — never a bare
+    # "Section 9 of what?"), and on generic questions 101st-Amendment stub
+    # chunks ("Section 9. Insertion of new article…") are skipped as junk.
+    hit_by_key: dict[str, Hit] = {}
+    for h in hits:
+        for k in _ref_keys(_clean_ref(h.reference)):
+            hit_by_key.setdefault(k, h)
+    for pr in _prose_refs(answer):                 # statute, prose precision
+        keys = _ref_keys(pr)
+        if not keys or not keys <= set(hit_by_key):
+            continue
+        h = hit_by_key[next(iter(keys))]
+        head = (h.reference or "") + " " + (h.text or "")[:200]
+        if not primary and re.search(r"(?i)insertion|amendment act", head):
+            continue
+        suffix = {"act": ", CGST Act, 2017",
+                  "rule": ", CGST Rules, 2017"}.get(getattr(h, "doc_type", ""), "")
+        add(pr + suffix)
     # Context markers ([1], [5]) → the exact chunks the answer leaned on.
     # Gives generic answers their due citation (e.g. the CBIC FAQ) and makes
     # the inline markers meaningful (2026-07-05 eval).

@@ -252,6 +252,9 @@ def get_by_reference(reference: str, limit: int = 3, as_of: str | None = None) -
     """
     import re as _re
     ref = reference.strip()
+    # Chat chips carry an Act suffix for readability ("Section 16, CGST Act,
+    # 2017") — strip it for lookup, titles store the bare provision.
+    ref = _re.sub(r"(?i),\s*(cgst|igst|sgst|utgst).*$", "", ref).strip()
 
     # Judgment neutral citation ("[2025] 181 taxmann.com 389 (Karnataka)") →
     # resolve to the case by notification_ref (the trailing court is display-only),
