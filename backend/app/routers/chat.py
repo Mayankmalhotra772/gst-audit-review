@@ -78,9 +78,9 @@ _SYSTEM_RAG = (
     "(e.g. Section 17(5)(a), not just Section 17). If the context is "
     "insufficient for part of the answer, still answer helpfully and note "
     "what the user should verify. "
-    "CASE LAW: when relying on a judgment, give its exact citation as shown "
-    "in the context and the deciding court — never imply a higher court than "
-    "shown. LAYOUT: when a notification/rule has amendment history, separate "
+    "CASE LAW: cite ONLY judgments present in the GST LAW CONTEXT, with their "
+    "exact citation and deciding court — never a case from memory, never a "
+    "higher court than shown. LAYOUT: when a notification/rule has amendment history, separate "
     "'Original position', 'Amendments' and 'Current position'; when both "
     "statute and case law are used, separate 'Legal Provision' and 'Judicial "
     "Interpretation' sections. "
@@ -143,6 +143,33 @@ def _is_specific(query: str) -> bool:
     return bool(re.search(
         r"(?i)\b(section|rule|schedule|circular|notification|instruction|"
         r"article|form)\s*(no\.?\s*)?[0-9]", query))
+
+
+def _missing_targets(query: str, hits: list[Hit]) -> list[str]:
+    """Instruments the user asked about by number that retrieval did NOT
+    return — the model must say so instead of reconstructing them from memory
+    (2026-07-05: fabricated 'Notification 61/2020 = GSTR-8 exemption')."""
+    try:
+        import sys
+        from pathlib import Path
+        v2 = str(Path(__file__).resolve().parents[3] / "v2")
+        if v2 not in sys.path:
+            sys.path.insert(0, v2)
+        from gstrag.citations import extract_refs
+        refs = extract_refs(query)
+    except Exception:
+        return []
+    blob = " ".join(
+        _clean_ref(h.reference) + " " + (h.text or "")[:1500] for h in hits).lower()
+    kinds = {"NTF": "Notification", "CIR": "Circular", "INS": "Instruction"}
+    out = []
+    for _etype, key, _span in refs:
+        pfx = key.split(":", 1)[0]
+        if pfx in kinds:
+            num = key.split(":", 1)[1].split("-")[0].lower()
+            if num and num not in blob:
+                out.append(f"{kinds[pfx]} No. {key.split(':', 1)[1]}")
+    return out
 
 
 def _gate_and_retrieve(query: str) -> tuple[bool, list[Hit]]:
@@ -235,9 +262,11 @@ def _used_refs(answer: str, hits: list[Hit], primary: bool = True) -> list[str]:
         if amend:                       # label truthfully, never "CGST" (17-vs-17 bug)
             suffix = ", Constitution (101st Amendment) Act, 2016"
         else:
-            suffix = {"act": ", CGST Act, 2017",
-                      "rule": ", CGST Rules, 2017"}.get(
-                getattr(h, "doc_type", ""), "") or _act_suffix(pr)
+            # Always from the answer's own wording — the grounding chunk's
+            # doc_type mislabeled cross-quotes ("Section 65, CGST Rules" when
+            # a rule chunk quoted the section; "Section 13, CGST" when the
+            # answer said IGST — 2026-07-05 eval).
+            suffix = _act_suffix(pr)
         add(pr + suffix)
     # Context markers ([1], [5]) → the exact chunks the answer leaned on.
     # Gives generic answers their due citation (e.g. the CBIC FAQ) and makes
@@ -341,6 +370,13 @@ def stream(body: StreamBody):
     specific = _is_specific(msg)
     if rag and specific:
         system = _SYSTEM_RAG.format(context=_context_block(hits))
+        missing = _missing_targets(msg, hits)
+        if missing:
+            system += (
+                "\n\nWARNING: the user asked about " + ", ".join(missing) +
+                " but the knowledge base did NOT return that document. Say "
+                "this clearly and DO NOT describe its contents from memory — "
+                "offer what related retrieved material shows instead.")
     elif rag:
         system = _SYSTEM_ENRICH.format(context=_context_block(hits))
     else:
