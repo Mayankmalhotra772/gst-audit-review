@@ -3,6 +3,7 @@ import * as React from "react";
 import { motion } from "framer-motion";
 import { BookOpenText, Bot, Check, Copy, Info, RotateCcw, User } from "lucide-react";
 import { Markdown } from "./markdown";
+import { RefChip } from "@/components/gst-reference-cell";
 import type { ChatMessage } from "@/lib/chat-api";
 
 function CopyBtn({ text }: { text: string }) {
@@ -55,13 +56,11 @@ export function Message({
                 <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-indigo-400">
                   <BookOpenText className="h-3.5 w-3.5" /> GST References
                 </div>
-                <ul className="space-y-1 text-sm">
+                <div className="flex flex-wrap gap-1.5">
                   {refs.map((r) => (
-                    <li key={r} className="flex items-start gap-1.5">
-                      <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-indigo-400" /> {r}
-                    </li>
+                    <RefChip key={r} reference={r} context={m.content.slice(0, 400)} />
                   ))}
-                </ul>
+                </div>
               </div>
             )}
 
