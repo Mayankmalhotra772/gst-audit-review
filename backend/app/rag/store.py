@@ -369,5 +369,29 @@ def get_by_reference(reference: str, limit: int = 3, as_of: str | None = None) -
         except Exception:
             return 0
 
+    # Fallback to V2 database (app_v2.db) if no rows found in legacy table
+    if not rows:
+        try:
+            import sqlite3
+            from pathlib import Path
+            v2_db = Path(__file__).resolve().parents[3] / "v2" / "data" / "app_v2.db"
+            if v2_db.exists():
+                conn2 = sqlite3.connect(v2_db)
+                conn2.row_factory = sqlite3.Row
+                term = base or ref
+                v2_rows = conn2.execute(
+                    "SELECT * FROM chunks WHERE excluded=0 AND (LOWER(reference) = LOWER(?)"
+                    " OR LOWER(reference) LIKE LOWER(?)"
+                    " OR text LIKE ?) ORDER BY length(text) DESC LIMIT ?",
+                    (term, f"%{term}%", f"%{term}%", limit)
+                ).fetchall()
+                conn2.close()
+                if v2_rows:
+                    return [{"text": r["text"], "reference": r["reference"],
+                             "source": r["source"], "page": 0} for r in v2_rows]
+        except Exception as exc:
+            print(f"[store] v2 reference lookup failed: {exc}")
+
     return [{"text": best[k]["text"], "reference": best[k]["title"],
              "source": best[k]["source"], "page": _page(best[k])} for k in order]
+
