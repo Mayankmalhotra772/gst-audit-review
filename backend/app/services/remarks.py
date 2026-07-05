@@ -133,6 +133,9 @@ def _ref_keys(s: str) -> set[str]:
 # A statutory citation as written in prose: "Section 17(2)", "Rule 42(1)(h)", "Rule 43".
 _REF_IN_TEXT = re.compile(r"(?i)\b(?:Section|Rule|Schedule)\s+\d+[A-Z]?(?:\([0-9a-z]+\))*")
 
+# Guidance cited in prose: "Circular No. 183/15/2022-GST", "Notification No. 19/2022".
+_GUID_IN_TEXT = re.compile(r"(?i)\b(circular|notification|instruction)\s+no\.?\s*([0-9]+(?:/[0-9]+)*)")
+
 # PLURAL LIST FIX (2026-07-04): prose writes "sections 73(1) and 74(1)" /
 # "Sections 29 and 30" — the singular pattern above matches NOTHING there, so
 # those provisions never became chips. Expand keyword+list into single refs.
@@ -233,6 +236,23 @@ def _references(remark: str, model_ref: str, hits: list[Hit],
             if lab and lab.lower() not in seen and _is_citation_label(lab):
                 seen.add(lab.lower())
                 unverified.append(lab)
+    # GUIDANCE IN PROSE (2026-07-05, Obs 12): remarks rely on circulars /
+    # notifications by number, but the statute-only regex above never saw them,
+    # so they never became chips. Ground each against the retrieved labels;
+    # ungrounded ones join `unverified` (warning + clean chip).
+    hit_labels = [_clean_ref(h.reference) for h in hits]
+    for gm in _GUID_IN_TEXT.finditer(remark or ""):
+        kind, core = gm.group(1).title(), gm.group(2)
+        matched = next((lb for lb in hit_labels
+                        if core in lb and kind.lower() in lb.lower()), None)
+        if matched:
+            _add(matched)
+        else:
+            lab = _clean_ref(f"{kind} No. {core}")
+            if lab and lab.lower() not in seen and _is_citation_label(lab):
+                seen.add(lab.lower())
+                unverified.append(lab)
+
     if unverified:
         # Chip label stays clean (2026-07-05 UI request) — the not-retrieved
         # signal lives ONLY in citation_warning for the UI badge / audit log.
