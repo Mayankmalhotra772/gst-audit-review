@@ -379,16 +379,26 @@ def get_by_reference(reference: str, limit: int = 3, as_of: str | None = None) -
                 conn2 = sqlite3.connect(v2_db)
                 conn2.row_factory = sqlite3.Row
                 term = base or ref
+                # SCHEMA FIX (2026-07-05): v2 chunks has title/notification_ref,
+                # NOT reference/source — the old query raised OperationalError,
+                # silently caught, so every v2-only popup showed "No stored
+                # passage found". Exact title match ranks first.
                 v2_rows = conn2.execute(
-                    "SELECT * FROM chunks WHERE excluded=0 AND (LOWER(reference) = LOWER(?)"
-                    " OR LOWER(reference) LIKE LOWER(?)"
-                    " OR text LIKE ?) ORDER BY length(text) DESC LIMIT ?",
-                    (term, f"%{term}%", f"%{term}%", limit)
+                    "SELECT title, text, notification_ref FROM chunks"
+                    " WHERE excluded=0 AND (LOWER(title) = LOWER(?)"
+                    " OR LOWER(title) LIKE LOWER(?)"
+                    " OR LOWER(notification_ref) LIKE LOWER(?)"
+                    " OR text LIKE ?)"
+                    " ORDER BY (LOWER(title) = LOWER(?)) DESC,"
+                    " length(text) DESC LIMIT ?",
+                    (term, f"%{term}%", f"%{term}%", f"%{term}%", term, limit)
                 ).fetchall()
                 conn2.close()
                 if v2_rows:
-                    return [{"text": r["text"], "reference": r["reference"],
-                             "source": r["source"], "page": 0} for r in v2_rows]
+                    return [{"text": r["text"],
+                             "reference": r["title"] or r["notification_ref"],
+                             "source": "GST corpus (V2)", "page": 0}
+                            for r in v2_rows]
         except Exception as exc:
             print(f"[store] v2 reference lookup failed: {exc}")
 
