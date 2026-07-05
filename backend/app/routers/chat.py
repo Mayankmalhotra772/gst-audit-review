@@ -467,7 +467,13 @@ def _used_refs(answer: str, hits: list[Hit], primary: bool = True,
                 continue
         h = hit_by_key[next(iter(keys))]
         head = (h.reference or "") + " " + (h.text or "")[:200]
-        amend = bool(re.search(r"(?i)amendment act|insertion of|constitution", head))
+        # PRECISE AMENDMENT-ACT TEST (2026-07-05): the loose pattern fired on
+        # 'constitutional validity of Section 54(3)' in the VKC judgment head
+        # and mislabeled the refund chip 'Section 54, Constitution (101st
+        # Amendment) Act, 2016'. Only genuine Amendment-Act phrasings count.
+        amend = bool(re.search(
+            r"(?i)\b(101st|one hundred and first|amendment act, 2016|"
+            r"insertion of new article|amendment of article)\b", head))
         if not primary and amend:
             continue
         if amend:                       # label truthfully, never "CGST" (17-vs-17 bug)
