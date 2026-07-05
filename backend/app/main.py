@@ -6,7 +6,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from .config import settings
 from .db import init_db
 from .rag.store import section_count
-from .routers import documents, paragraphs, rag
+from .routers import chat, documents, paragraphs, rag
+from .services.chat_store import ensure_tables
 
 app = FastAPI(title="GST Audit Review API", version="1.0.0")
 
@@ -22,6 +23,7 @@ app.add_middleware(
 @app.on_event("startup")
 def _startup():
     init_db()
+    ensure_tables()          # chatbot tables (same app.db, additive only)
 
 
 @app.get("/api/health")
@@ -53,4 +55,5 @@ except Exception as exc:
 app.include_router(rag.router)
 app.include_router(documents.router)
 app.include_router(paragraphs.router)
+app.include_router(chat.router)
 

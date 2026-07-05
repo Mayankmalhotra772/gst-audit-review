@@ -369,8 +369,11 @@ def get_by_reference(reference: str, limit: int = 3, as_of: str | None = None) -
         except Exception:
             return 0
 
-    # Fallback to V2 database (app_v2.db) if no rows found in legacy table
-    if not rows:
+    # Fallback to V2 database (app_v2.db) when the legacy table has nothing —
+    # OR only heading stubs (Rule 86A: legacy holds an ~80-char heading while
+    # the full provision lives in the V2 corpus; a stub must not block it,
+    # 2026-07-05).
+    if not rows or all(len(r["text"] or "") < 200 for r in rows):
         try:
             import sqlite3
             from pathlib import Path
