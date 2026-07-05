@@ -291,10 +291,14 @@ def generate_remark(paragraph: str, as_of_date: str | None = None,
 
 
 
-    # Never return an empty remark — a blank would leave the paragraph looking
-    # "not generated" and stall the frontend's done-count poll forever.
-    if not remark:
-        remark = "No specific provision identified — review manually."
+    # Never return an empty remark — for headers/metadata without statutory claims,
+    # display a clean informational description.
+    if not remark or remark == "No specific provision identified — review manually.":
+        if any(w in paragraph.lower() for w in ["government of india", "principal place of business", "period of audit", "gstin"]):
+            remark = "Document header / taxpayer identification metadata — no audit discrepancy observed."
+        else:
+            remark = "Procedural notice / administrative instruction — verify required next step."
+
 
     # Structured citation: every grounded provision the remark relies on (clean
     # labels, de-duped), as a comma-separated list the UI renders one chip each.
