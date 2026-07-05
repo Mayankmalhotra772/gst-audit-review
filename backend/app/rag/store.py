@@ -272,7 +272,44 @@ def get_by_reference(reference: str, limit: int = 3, as_of: str | None = None) -
                     "SELECT * FROM gst_sections WHERE doc_type='judgment'"
                     " AND notification_ref LIKE ? ORDER BY length(text) DESC LIMIT ?",
                     (f"%{cite}%", limit)).fetchall()
-        return [dict(r) for r in rows]
+        if rows:
+            return [dict(r) for r in rows]
+        # Judgments live in the V2 corpus; the legacy table has none — this
+        # early return blanked every case-law popup (2026-07-05 fix).
+        try:
+            import sqlite3 as _sq
+            from pathlib import Path as _P
+            v2_db = _P(__file__).resolve().parents[3] / "v2" / "data" / "app_v2.db"
+            if v2_db.exists():
+                c2 = _sq.connect(v2_db)
+                c2.row_factory = _sq.Row
+                # Tolerant match: stored citation formatting varies ("[2021]
+                # 130 taxmann.com 193" vs "130 taxmann. com 193"), so match on
+                # the volume/page number pair across ref, title AND text.
+                nums = _re.search(r"(\d+)\s*taxmann\.?\s*com\s*(\d+)", cite, _re.I)
+                pat = (f"%{nums.group(1)}%taxmann%{nums.group(2)}%"
+                       if nums else f"%{cite}%")
+                r2 = c2.execute(
+                    "SELECT c.title, c.text, c.notification_ref, c.page_start,"
+                    " c.node_id, s.filename AS src_file, s.label AS src_label"
+                    " FROM chunks c LEFT JOIN sources s ON s.id = c.source_id"
+                    " WHERE c.doc_type='judgment' AND c.excluded=0"
+                    " AND (c.notification_ref LIKE ? OR c.title LIKE ?"
+                    "      OR c.text LIKE ?)"
+                    " ORDER BY (c.notification_ref LIKE ?) DESC,"
+                    " (c.node_id LIKE '%hn') DESC,"
+                    " length(c.text) DESC LIMIT ?",
+                    (pat, pat, pat, pat, limit)).fetchall()
+                c2.close()
+                if r2:
+                    return [{"text": (r["text"][:12000] + " … [truncated]"
+                                      if len(r["text"]) > 12000 else r["text"]),
+                             "reference": r["notification_ref"] or r["title"],
+                             "source": r["src_label"] or r["src_file"] or "GST corpus (V2)",
+                             "page": r["page_start"] or 0} for r in r2]
+        except Exception as exc:
+            print(f"[store] v2 judgment lookup failed: {exc}")
+        return []
 
     # Derive base reference: strip sub-section suffix like (9), (2)(b), "of section X", etc.
     # "Rule 138(9)"      → "Rule 138"

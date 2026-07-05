@@ -2,7 +2,10 @@
 import * as React from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
 import rehypeHighlight from "rehype-highlight";
+import rehypeKatex from "rehype-katex";
+import "katex/dist/katex.min.css";
 import { Check, Copy } from "lucide-react";
 
 function CodeBlock({ children, className, ...props }: React.HTMLAttributes<HTMLElement>) {
@@ -34,8 +37,8 @@ export function Markdown({ content }: { content: string }) {
   return (
     <div className="chat-md text-[15px] leading-7">
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
-        rehypePlugins={[rehypeHighlight]}
+        remarkPlugins={[remarkGfm, [remarkMath, { singleDollarTextMath: false }]]}
+        rehypePlugins={[rehypeHighlight, rehypeKatex]}
         components={{
           h1: (p) => <h1 className="mb-2 mt-4 text-xl font-semibold" {...p} />,
           h2: (p) => <h2 className="mb-2 mt-4 text-lg font-semibold" {...p} />,
