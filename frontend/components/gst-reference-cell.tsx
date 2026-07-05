@@ -7,7 +7,7 @@ import { api } from "@/lib/api";
 
 type Passage = { text: string; reference: string; source: string; page?: number };
 
-function RefChip({
+export function RefChip({
   reference,
   context,
   asOf,

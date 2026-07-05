@@ -24,7 +24,8 @@ from pydantic import BaseModel
 
 from ..providers.registry import get_generator
 from ..services import chat_store
-from ..services.remarks import Hit, _clean_ref, _is_citation_label, retrieve
+from ..services.remarks import (Hit, _clean_ref, _is_citation_label,
+                                _prose_refs, _ref_keys, retrieve)
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
 
@@ -45,13 +46,20 @@ _SYSTEM_GENERAL = (
     "recommend verifying against the bare Act.")
 
 _SYSTEM_RAG = (
-    "You are a GST (Goods and Services Tax, India) expert assistant. Answer "
-    "in clear, professional Markdown, grounded ONLY in the GST LAW CONTEXT "
-    "below plus sound reasoning. Never invent provisions, numbers or "
-    "citations that are not in the context. When the context is insufficient "
-    "for part of the answer, say so explicitly. Cite provisions inline the "
-    "way the context labels them (e.g. Section 17(5)(a), Rule 36(4), "
-    "Circular No. 193/05/2023-GST).\n\nGST LAW CONTEXT:\n{context}")
+    "You are a GST (Goods and Services Tax, India) expert assistant. "
+    "STRUCTURE: start with a direct 1-2 sentence answer/definition to the "
+    "user's question, THEN give details and examples in clear Markdown. "
+    "GROUNDING: every specific document citation (section/rule/circular/"
+    "notification/judgment number) must come from the GST LAW CONTEXT below. "
+    "You SHOULD supplement the context with well-established GST principles "
+    "from your own knowledge to make the answer complete (e.g. the standard "
+    "illustrative list of items under a provision), but NEVER invent or "
+    "guess a document number that is not in the context — when relying on "
+    "general knowledge, refer to 'the CGST Act' generically instead of "
+    "fabricating a citation. Cite provisions at the most specific level "
+    "(e.g. Section 17(5)(a), not just Section 17). If the context is "
+    "insufficient for part of the answer, still answer helpfully and note "
+    "what the user should verify.\n\nGST LAW CONTEXT:\n{context}")
 
 
 class StreamBody(BaseModel):
@@ -116,6 +124,51 @@ def _reference_labels(hits: list[Hit]) -> list[str]:
     return out
 
 
+def _used_refs(answer: str, hits: list[Hit]) -> list[str]:
+    """References the ANSWER actually relies on (2026-07-05 eval fix): raw
+    retrieved labels included semantically-near noise (Notification 1/2017 on
+    a blocked-credit question). Keep (a) statutory refs the prose names, at
+    prose precision ('Section 17(5)', not 'Section 17'), grounded in retrieved
+    labels; (b) guidance/judgments whose number the prose cites; fallback (c)
+    the top retrieved statute label."""
+    labels = _reference_labels(hits)
+    ans = (answer or "").lower()
+    out: list[str] = []
+    seen: set[str] = set()
+
+    def add(lab: str) -> None:
+        if lab and lab.lower() not in seen:
+            seen.add(lab.lower())
+            out.append(lab)
+
+    allowed: set[str] = set()
+    for lb in labels:
+        allowed |= _ref_keys(lb)
+    for pr in _prose_refs(answer):                 # statute, prose precision
+        if _ref_keys(pr) <= allowed:
+            add(pr)
+    for lb in labels:                              # guidance / judgments cited
+        low = lb.lower()
+        if low in seen:
+            continue
+        m = re.search(r"(\d+[\d/.\-]*\d)", lb)
+        core = (m.group(1).lower() if m else "")
+        is_guid = any(k in low for k in ("circular", "notification", "instruction"))
+        is_case = "taxmann.com" in low
+        if (is_guid and core and core in ans) or (
+                is_case and re.sub(r"\s*\([^)]*\)\s*$", "", lb).strip().lower() in ans):
+            add(lb)
+    if not out:                                    # prose named nothing usable
+        for lb in labels:
+            if re.match(r"(?i)^(section|rule|schedule)\s", lb):
+                add(lb)
+                if len(out) >= 2:
+                    break
+        if not out and labels:
+            add(labels[0])
+    return out[:8]
+
+
 # ------------------------------------------------------------ endpoints
 
 @router.get("/list")
@@ -178,7 +231,6 @@ def stream(body: StreamBody):
     rag, hits = _gate_and_retrieve(msg)
     system = (_SYSTEM_RAG.format(context=_context_block(hits)) if rag
               else _SYSTEM_GENERAL)
-    refs = _reference_labels(hits) if rag else []
 
     oai_msgs = [{"role": "system", "content": system}]
     for m in history:
@@ -207,7 +259,8 @@ def stream(body: StreamBody):
                 if text:
                     acc.append(text)
                     yield _sse({"type": "delta", "text": text})
-            yield _sse({"type": "refs", "references": refs, "rag": rag,
+            final_refs = _used_refs("".join(acc), hits) if rag else []
+            yield _sse({"type": "refs", "references": final_refs, "rag": rag,
                         "note": None if rag else _NO_MATCH_NOTE})
             yield _sse({"type": "done"})
         except GeneratorExit:            # client pressed Stop / disconnected
@@ -217,9 +270,10 @@ def stream(body: StreamBody):
         finally:
             answer = "".join(acc).strip()
             if answer:
-                chat_store.add_message(chat_id, "assistant", answer,
-                                       refs=refs, rag_used=rag,
-                                       thinking=body.thinking)
+                chat_store.add_message(
+                    chat_id, "assistant", answer,
+                    refs=_used_refs(answer, hits) if rag else [],
+                    rag_used=rag, thinking=body.thinking)
 
     return StreamingResponse(event_gen(), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache",
