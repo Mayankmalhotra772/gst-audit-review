@@ -5,7 +5,7 @@ import { BookOpen, Loader2, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { api } from "@/lib/api";
 
-type Passage = { text: string; reference: string; source: string };
+type Passage = { text: string; reference: string; source: string; page?: number };
 
 function RefChip({
   reference,
@@ -25,13 +25,18 @@ function RefChip({
   const invalid = !reference || reference.toLowerCase() === "none" || reference.toLowerCase() === "manual review" || reference.toLowerCase() === "n/a";
   if (invalid) return <span className="text-xs text-muted-foreground">—</span>;
 
+  // "(unverified)" chips: the remark prose cites this provision but it was not
+  // in the retrieved context. Shown amber; the tag is stripped for the lookup.
+  const isUnverified = /\(unverified\)\s*$/i.test(reference);
+  const lookupRef = reference.replace(/\s*\(unverified\)\s*$/i, "").trim();
+
   async function openPopover() {
     setOpen(true);
-    if (passages.length || loading) return;
     setLoading(true);
     setError(null);
+    setPassages([]);
     try {
-      const r = await api.refLookup(reference, context, asOf ?? undefined);
+      const r = await api.refLookup(lookupRef, context, asOf ?? undefined);
       setPassages(r.passages);
       setMode(r.mode);
     } catch (e) {
@@ -41,6 +46,7 @@ function RefChip({
     }
   }
 
+
   return (
     <>
       <button
@@ -49,9 +55,19 @@ function RefChip({
         title="View the GST law text behind this reference"
         className="transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full"
       >
-        <Badge variant="default" className="cursor-pointer font-mono text-[11px]">
+        <Badge
+          variant="default"
+          className={
+            "cursor-pointer font-mono text-[11px]" +
+            (isUnverified
+              ? " border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-400"
+              : "")
+          }
+          title={isUnverified ? "Cited in the remark but not found in retrieved context — verify manually" : undefined}
+        >
           <BookOpen className="size-3" />
-          {reference}
+          {lookupRef}
+          {isUnverified && <span className="ml-1 opacity-80">⚠</span>}
         </Badge>
       </button>
 
@@ -109,21 +125,106 @@ function RefChip({
                     No stored passage found for this reference.
                   </p>
                 )}
-                {passages.map((p, i) => (
-                  <div key={i} className="rounded-lg border bg-background p-4">
-                    <div className="mb-2 flex items-center gap-2">
-                      <Badge variant="muted" className="font-mono text-[10px]">
-                        {p.reference}
-                      </Badge>
-                      {p.source && (
-                        <span className="truncate text-[11px] text-muted-foreground">{p.source}</span>
-                      )}
-                    </div>
-                    <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">
-                      {p.text}
-                    </p>
-                  </div>
-                ))}
+                {(() => {
+                  // Deduplicate passages by source filename and reference title
+                  const uniquePassages = passages.filter(
+                    (p, idx, self) =>
+                      idx === self.findIndex((t) => t.source === p.source && t.reference === p.reference)
+                  );
+
+                  return uniquePassages.map((p, i) => {
+                    let displayText = p.text;
+
+                    // Strip footnote tail blocks: "1 Substituted vide Notification...",
+                    // "2. Inserted vide...", "Prior to its substitution, it was read as: ..."
+                    // (the quoted pre-amendment text carries its own (1)..(5) sub-rules
+                    // that would otherwise hijack the sub-provision anchor below).
+                    const footnoteRes = [
+                      /\n\s*\d+\.?\s+(?:Substituted|Inserted|Omitted|Amended)\s+(?:vide|by)/i,
+                      /\bPrior to (?:its|their) (?:substitution|omission|amendment)\b/i,
+                    ];
+                    const cuts = footnoteRes.map((re) => displayText.search(re)).filter((i) => i > 0);
+                    const footnoteIdx = cuts.length ? Math.min(...cuts) : -1;
+                    const mainBodyText = footnoteIdx > 0 ? displayText.slice(0, footnoteIdx) : displayText;
+
+                    let sliced = false;
+                    const subMatch = lookupRef.match(/\((\d+)\)/);
+                    if (subMatch) {
+                      const subNum = subMatch[1];
+                      // FIRST anchor only (a chunk can carry a neighbouring
+                      // provision's identically-numbered sub-rules further
+                      // down), and slice is BOUNDED to the next sub-provision
+                      // anchor — never to end-of-chunk.
+                      const lineAnchorRegex = new RegExp(`(?:^|\\n)\\s*\\(${subNum}\\)\\s+[A-Z]`);
+                      const matchIdx = mainBodyText.search(lineAnchorRegex);
+                      if (matchIdx >= 0) {
+                        const rest = mainBodyText.slice(matchIdx);
+                        const next = rest.slice(6).search(/(?:^|\n)\s*\(\d+\)\s+[A-Z]/);
+                        displayText = (next >= 0 ? rest.slice(0, next + 6) : rest).trim();
+                        sliced = true;
+                      } else {
+                        displayText = mainBodyText.trim();
+                      }
+                    } else {
+                      displayText = mainBodyText.trim();
+                    }
+
+                    // Format judgment text: strip UTF-8 blocks (■■■), clean HTML filenames, collapse writ petition lists
+                    const isJudgment = /taxmann\.com|v\./i.test(p.reference || p.source || lookupRef);
+                    if (isJudgment) {
+                      displayText = displayText
+                        .replace(/■+/g, "")
+                        .replace(/\b\d{10,}\.html\b/gi, "")
+                        .replace(/(W\.P\.\s*Nos?\.[^FEBRUARY\n]{60,})/gi, (m) => {
+                          const firstNum = m.match(/\d+/)?.[0] || "";
+                          return `W.P. Nos. ${firstNum} et al.`;
+                        })
+                        .replace(/(W\.M\.P\.\s*Nos?\.[^FEBRUARY\n]{60,})/gi, "")
+                        .replace(/\n{3,}/g, "\n\n")
+                        .trim();
+                    }
+
+                    const showSource = p.source && !/\.html$/i.test(p.source) && !/^\d+$/.test(p.source);
+
+
+                    return (
+                      <div key={i} className="rounded-lg border bg-background p-4 shadow-sm">
+                        <div className="mb-2 flex items-center gap-2">
+                          <Badge variant="muted" className="font-mono text-[10px]">
+                            {p.reference}
+                          </Badge>
+                          {showSource && (
+                            <span className="truncate text-[11px] text-muted-foreground">{p.source}</span>
+                          )}
+                          {p.page ? (
+                            <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                              p. {p.page}
+                            </span>
+                          ) : null}
+                        </div>
+                        <div className="max-h-[60vh] overflow-y-auto pr-2">
+                          <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">
+                            {displayText}
+                          </p>
+                          {sliced && (
+                            <details className="mt-3">
+                              <summary className="cursor-pointer text-[11px] font-medium text-primary hover:underline">
+                                Show full provision
+                              </summary>
+                              <p className="mt-2 whitespace-pre-wrap border-t pt-2 text-sm leading-relaxed text-foreground/80">
+                                {mainBodyText.trim()}
+                              </p>
+                            </details>
+                          )}
+                        </div>
+
+                      </div>
+                    );
+                  });
+                })()}
+
+
+
               </div>
 
               <div className="border-t px-5 py-3 text-[11px] text-muted-foreground">

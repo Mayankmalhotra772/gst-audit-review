@@ -1,0 +1,1972 @@
+{
+  "golden_full": {
+    "set": "golden",
+    "mode": "full",
+    "elapsed_s": 156.9,
+    "overall": {
+      "recall@1": 0.5112781954887218,
+      "nDCG@1": 0.5112781954887218,
+      "recall@3": 0.8270676691729323,
+      "nDCG@3": 0.6967370909774497,
+      "recall@5": 0.8721804511278195,
+      "nDCG@5": 0.7155071048628833,
+      "recall@10": 0.924812030075188,
+      "nDCG@10": 0.7334702013691755,
+      "MRR": 0.6701217329036878,
+      "n": 133
+    },
+    "by_category": {
+      "date_sensitive": {
+        "recall@1": 0.4,
+        "nDCG@1": 0.4,
+        "recall@3": 0.8,
+        "nDCG@3": 0.6261859507142915,
+        "recall@5": 0.8,
+        "nDCG@5": 0.6261859507142915,
+        "recall@10": 1.0,
+        "nDCG@10": 0.6974273881358959,
+        "MRR": 0.6,
+        "n": 5
+      },
+      "exact_citation": {
+        "recall@1": 0.6,
+        "nDCG@1": 0.6,
+        "recall@3": 0.9333333333333333,
+        "nDCG@3": 0.8015812676190553,
+        "recall@5": 1.0,
+        "nDCG@5": 0.8302930381572815,
+        "recall@10": 1.0,
+        "nDCG@10": 0.8302930381572815,
+        "MRR": 0.7722222222222223,
+        "n": 15
+      },
+      "judgment": {
+        "recall@1": 0.5,
+        "nDCG@1": 0.5,
+        "recall@3": 0.5,
+        "nDCG@3": 0.5,
+        "recall@5": 0.5,
+        "nDCG@5": 0.5,
+        "recall@10": 0.5,
+        "nDCG@10": 0.5,
+        "MRR": 0.5,
+        "n": 4
+      },
+      "notification": {
+        "recall@1": 0.46153846153846156,
+        "nDCG@1": 0.46153846153846156,
+        "recall@3": 0.9230769230769231,
+        "nDCG@3": 0.7426652898351759,
+        "recall@5": 0.9230769230769231,
+        "nDCG@5": 0.7426652898351759,
+        "recall@10": 0.9230769230769231,
+        "nDCG@10": 0.7426652898351759,
+        "MRR": 0.6794871794871795,
+        "n": 13
+      },
+      "paraphrased": {
+        "recall@1": 0.1,
+        "nDCG@1": 0.1,
+        "recall@3": 0.55,
+        "nDCG@3": 0.3511859507142915,
+        "recall@5": 0.7,
+        "nDCG@5": 0.41359624688335794,
+        "recall@10": 0.75,
+        "nDCG@10": 0.42936949072264435,
+        "MRR": 0.32458333333333333,
+        "n": 20
+      },
+      "semantic": {
+        "recall@1": 0.618421052631579,
+        "nDCG@1": 0.618421052631579,
+        "recall@3": 0.881578947368421,
+        "nDCG@3": 0.7741186388157949,
+        "recall@5": 0.9078947368421053,
+        "nDCG@5": 0.784875604148794,
+        "recall@10": 0.9736842105263158,
+        "nDCG@10": 0.807473232720414,
+        "MRR": 0.7528665413533835,
+        "n": 76
+      }
+    },
+    "per_query": [
+      {
+        "id": 1,
+        "category": "semantic",
+        "expected": [
+          "Section 16"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 16",
+          "Section 18",
+          "Section 19"
+        ],
+        "query": "What are the conditions for taking input tax credit?"
+      },
+      {
+        "id": 2,
+        "category": "semantic",
+        "expected": [
+          "Section 17"
+        ],
+        "fr": 2,
+        "top3": [
+          "Notification No. 1/2017-Central",
+          "Section 17",
+          "Circular: SECTION 49 OF THE CENTRAL GOODS AND SERVICES TAX ACT, 2017, READ WITH RULE 86A O"
+        ],
+        "query": "Which input tax credit is blocked or ineligible?"
+      },
+      {
+        "id": 3,
+        "category": "semantic",
+        "expected": [
+          "Section 17"
+        ],
+        "fr": 3,
+        "top3": [
+          "Circular No. 231/25/2024-GST",
+          "Circular No. 217/11/2024-GST",
+          "Section 17"
+        ],
+        "query": "Can input tax credit be claimed on motor vehicles?"
+      },
+      {
+        "id": 4,
+        "category": "semantic",
+        "expected": [
+          "Section 17"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 17",
+          "Rule 42",
+          "Instruction: CENTRAL GOODS AND SERVICES TAX (FOURTH REMOVAL OF DIFFICULTIES) ORDER, 2019"
+        ],
+        "query": "Apportionment of credit between taxable and exempt supplies"
+      },
+      {
+        "id": 5,
+        "category": "semantic",
+        "expected": [
+          "Section 10"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 10",
+          "Rule 6",
+          "Schedule II"
+        ],
+        "query": "Composition levy scheme for small taxpayers"
+      },
+      {
+        "id": 6,
+        "category": "semantic",
+        "expected": [
+          "Section 22"
+        ],
+        "fr": 3,
+        "top3": [
+          "Letter: REVISED THRESHOLD LIMIT FOR COMPOSITION LEVY",
+          "Letter: CENTRAL GST ACT, 2017 - MAJOR RECOMMENDATIONS MADE DURING 28TH MEETING OF GST CO",
+          "Section 22"
+        ],
+        "query": "Threshold turnover limit for GST registration"
+      },
+      {
+        "id": 7,
+        "category": "semantic",
+        "expected": [
+          "Section 23"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 23",
+          "Notification No. 5/2017-CENTRAL",
+          "Notification No. 10/2019-CENTRAL"
+        ],
+        "query": "Persons not liable for registration"
+      },
+      {
+        "id": 8,
+        "category": "semantic",
+        "expected": [
+          "Section 24"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 24",
+          "Circular No. 57/31/2018-ST",
+          "Notification No. 10/2019-CENTRAL"
+        ],
+        "query": "Cases requiring compulsory registration"
+      },
+      {
+        "id": 9,
+        "category": "semantic",
+        "expected": [
+          "Section 25"
+        ],
+        "fr": 2,
+        "top3": [
+          "Letter: REGISTRATION RULES",
+          "Section 25",
+          "Rule 8"
+        ],
+        "query": "Procedure for obtaining GST registration"
+      },
+      {
+        "id": 10,
+        "category": "semantic",
+        "expected": [
+          "Section 29"
+        ],
+        "fr": 3,
+        "top3": [
+          "Rule 20",
+          "Circular No. 69/43/2018-GST",
+          "Guideline: SECTION 29 OF THE CENTRAL GOODS AND SERVICES TAX ACT, 2017, READ WITH RULE 22 OF"
+        ],
+        "query": "Cancellation of GST registration"
+      },
+      {
+        "id": 11,
+        "category": "semantic",
+        "expected": [
+          "Section 30"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 30",
+          "Rule 23",
+          "Instruction: SECTION 29 OF THE CENTRAL GOODS AND SERVICES TAX ACT, 2017, READ WITH RULE 23 OF"
+        ],
+        "query": "Revocation of cancellation of registration"
+      },
+      {
+        "id": 12,
+        "category": "semantic",
+        "expected": [
+          "Section 31"
+        ],
+        "fr": 7,
+        "top3": [
+          "Rule 46",
+          "Rule 53",
+          "Rule 54"
+        ],
+        "query": "What must a tax invoice contain?"
+      },
+      {
+        "id": 13,
+        "category": "semantic",
+        "expected": [
+          "Section 34"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 34",
+          "Rule 53",
+          "Circular No. 160/16/2021-GST"
+        ],
+        "query": "Issuance of credit notes and debit notes"
+      },
+      {
+        "id": 14,
+        "category": "semantic",
+        "expected": [
+          "Section 15"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 15",
+          "Notification No. 49/2023",
+          "Rule 35"
+        ],
+        "query": "How is the value of a taxable supply determined?"
+      },
+      {
+        "id": 15,
+        "category": "semantic",
+        "expected": [
+          "Section 12"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 12",
+          "Section 14",
+          "Section 13"
+        ],
+        "query": "Time of supply of goods"
+      },
+      {
+        "id": 16,
+        "category": "semantic",
+        "expected": [
+          "Section 13"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 13",
+          "Circular No. 221/15/2024-GST",
+          "Section 14"
+        ],
+        "query": "Time of supply of services"
+      },
+      {
+        "id": 17,
+        "category": "semantic",
+        "expected": [
+          "Section 7"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 7",
+          "Circular No. 159/15/2021-GST",
+          "Section 13"
+        ],
+        "query": "What is the scope of supply under GST?"
+      },
+      {
+        "id": 18,
+        "category": "semantic",
+        "expected": [
+          "Section 9"
+        ],
+        "fr": 2,
+        "top3": [
+          "Notification No. 7/2019-CENTRAL",
+          "Section 9",
+          "Letter: SECTION 9 OF THE CENTRAL GOODS AND SERVICES TAX ACT, 2017 - LEVY & COLLECTION OF"
+        ],
+        "query": "Levy and collection of central GST"
+      },
+      {
+        "id": 19,
+        "category": "semantic",
+        "expected": [
+          "Section 9"
+        ],
+        "fr": 5,
+        "top3": [
+          "Notification No. 1/2017-Central",
+          "Notification No. 4/2017-CENTRAL",
+          "Section 42"
+        ],
+        "query": "Reverse charge mechanism on notified supplies"
+      },
+      {
+        "id": 20,
+        "category": "semantic",
+        "expected": [
+          "Section 11"
+        ],
+        "fr": 3,
+        "top3": [
+          "Section 6",
+          "Notification No. 5/2018-CENTRAL",
+          "Section 11"
+        ],
+        "query": "Power of government to grant exemption from tax"
+      },
+      {
+        "id": 21,
+        "category": "semantic",
+        "expected": [
+          "Section 20"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 20",
+          "Rule 39",
+          "Section 21"
+        ],
+        "query": "Input service distributor and distribution of credit"
+      },
+      {
+        "id": 22,
+        "category": "semantic",
+        "expected": [
+          "Section 49"
+        ],
+        "fr": 4,
+        "top3": [
+          "Rule 88",
+          "Section 9",
+          "Section 53"
+        ],
+        "query": "Manner of utilisation of input tax credit in the ledger"
+      },
+      {
+        "id": 23,
+        "category": "semantic",
+        "expected": [
+          "Section 51"
+        ],
+        "fr": 2,
+        "top3": [
+          "Circular No. 198/10/2023-GST",
+          "Section 51",
+          "Instruction: SECTION 51 OF THE CENTRAL GST ACT, 2017 - TAX DEDUCTION AT SOURCE - STANDARD OPE"
+        ],
+        "query": "Tax deducted at source by government departments"
+      },
+      {
+        "id": 24,
+        "category": "semantic",
+        "expected": [
+          "Section 52"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 52",
+          "Notification No. 36/2023-CENTRAL",
+          "Instruction: SECTION 52 OF THE CENTRAL GST ACT, 2017 - TAX COLLECTION AT SOURCE - FREQUENTLY"
+        ],
+        "query": "Collection of tax at source by e-commerce operators"
+      },
+      {
+        "id": 25,
+        "category": "semantic",
+        "expected": [
+          "Section 50"
+        ],
+        "fr": 1,
+        "top3": [
+          "Letter: SECTION 50 OF THE CENTRAL GOODS AND SERVICES TAX ACT, 2017 - INTEREST ON DELAYED",
+          "Notification No. 13/2017-CENTRAL",
+          "Rule 88B"
+        ],
+        "query": "Interest on delayed payment of tax"
+      },
+      {
+        "id": 26,
+        "category": "semantic",
+        "expected": [
+          "Section 59"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 59",
+          "Section 41",
+          "Instruction No. 0l"
+        ],
+        "query": "Self-assessment of tax by registered person"
+      },
+      {
+        "id": 27,
+        "category": "semantic",
+        "expected": [
+          "Section 60"
+        ],
+        "fr": 2,
+        "top3": [
+          "Rule 98",
+          "Section 60",
+          "Instruction No. 06/2025-GST"
+        ],
+        "query": "Provisional assessment of tax"
+      },
+      {
+        "id": 28,
+        "category": "semantic",
+        "expected": [
+          "Section 61"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 61",
+          "Instruction No. 02/2023-GST",
+          "Instruction No. 02/2022-GST"
+        ],
+        "query": "Scrutiny of returns by the proper officer"
+      },
+      {
+        "id": 29,
+        "category": "semantic",
+        "expected": [
+          "Section 62"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 62",
+          "Instruction: SECTION 62, READ WITH SECTIONS 50 AND 47 OF THE CENTRAL GOODS AND SERVICES TAX A",
+          "Circular No. 129/48/2019-GST"
+        ],
+        "query": "Assessment of non-filers of returns"
+      },
+      {
+        "id": 30,
+        "category": "semantic",
+        "expected": [
+          "Section 63"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 63",
+          "Instruction: SECTION 62, READ WITH SECTIONS 50 AND 47 OF THE CENTRAL GOODS AND SERVICES TAX A",
+          "Section 62"
+        ],
+        "query": "Best judgment assessment of unregistered persons"
+      },
+      {
+        "id": 31,
+        "category": "semantic",
+        "expected": [
+          "Section 65"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 65",
+          "Rule 136",
+          "Rule 102"
+        ],
+        "query": "Audit by tax authorities"
+      },
+      {
+        "id": 32,
+        "category": "semantic",
+        "expected": [
+          "Section 66"
+        ],
+        "fr": 2,
+        "top3": [
+          "Rule 102",
+          "Section 66",
+          "Section 71"
+        ],
+        "query": "Special audit by a chartered accountant"
+      },
+      {
+        "id": 33,
+        "category": "semantic",
+        "expected": [
+          "Section 67"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 67",
+          "Notification No. 27/2018-CENTRAL",
+          "Rule 139"
+        ],
+        "query": "Power of inspection, search and seizure"
+      },
+      {
+        "id": 34,
+        "category": "semantic",
+        "expected": [
+          "Section 69"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 69",
+          "Letter: SECTION 69 OF THE CENTRAL GOODS AND SERVICES TAX ACT, 2017 - POWER TO ARREST - E",
+          "Arrest under GST - Filing of Caveat in Hon\u2019ble Supreme Court-reg"
+        ],
+        "query": "Power to arrest a person under GST"
+      },
+      {
+        "id": 35,
+        "category": "semantic",
+        "expected": [
+          "Section 70"
+        ],
+        "fr": 2,
+        "top3": [
+          "Rule 132",
+          "Section 70",
+          "Guideline: GUIDELINES ON ISSUANCE OF SUMMONS UNDER SECTION 70 OF THE CENTRAL GOODS & SERVIC"
+        ],
+        "query": "Power to summon persons to give evidence"
+      },
+      {
+        "id": 36,
+        "category": "semantic",
+        "expected": [
+          "Section 73"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 73",
+          "Section 74",
+          "Circular No. 171/03/2022-GST"
+        ],
+        "query": "Demand of tax not paid without fraud"
+      },
+      {
+        "id": 37,
+        "category": "semantic",
+        "expected": [
+          "Section 74"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 74",
+          "Instruction No. 05/2023-GST",
+          "Section 104"
+        ],
+        "query": "Demand of tax due to fraud or wilful suppression"
+      },
+      {
+        "id": 38,
+        "category": "semantic",
+        "expected": [
+          "Section 125"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 125",
+          "Section 164",
+          "Section 131"
+        ],
+        "query": "General penalty for contravention"
+      },
+      {
+        "id": 39,
+        "category": "semantic",
+        "expected": [
+          "Section 122"
+        ],
+        "fr": 3,
+        "top3": [
+          "Letter: SECTION 132 OF THE CENTRAL GOODS AND SERVICES TAX ACT, 2017 - OFFENCE AND PENALT",
+          "Circular No. 171/03/2022-GST",
+          "Section 122"
+        ],
+        "query": "Penalty for specified offences like fake invoices"
+      },
+      {
+        "id": 40,
+        "category": "semantic",
+        "expected": [
+          "Section 129"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 129",
+          "Circular No. 41/15/2018-GST",
+          "Section 67"
+        ],
+        "query": "Detention and seizure of goods in transit"
+      },
+      {
+        "id": 41,
+        "category": "semantic",
+        "expected": [
+          "Section 130"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 130",
+          "Circular No. 41/15/2018-GST",
+          "Circular No. 64/38/2018-GST"
+        ],
+        "query": "Confiscation of goods or conveyances"
+      },
+      {
+        "id": 42,
+        "category": "semantic",
+        "expected": [
+          "Section 107"
+        ],
+        "fr": 6,
+        "top3": [
+          "Circular No. 132/2/2020-GST",
+          "Section 100",
+          "Rule 106"
+        ],
+        "query": "Appeals to the appellate authority"
+      },
+      {
+        "id": 43,
+        "category": "semantic",
+        "expected": [
+          "Section 112"
+        ],
+        "fr": 2,
+        "top3": [
+          "Circular No. 132/2/2020-GST",
+          "Notification: SECTION 112 OF THE CENTRAL GOODS AND SERVICES TAX ACT, 2017 - APPELLATE TRIBUNAL",
+          "Section 112"
+        ],
+        "query": "Appeals to the appellate tribunal"
+      },
+      {
+        "id": 44,
+        "category": "semantic",
+        "expected": [
+          "Section 97"
+        ],
+        "fr": 2,
+        "top3": [
+          "Rule 104",
+          "Section 97",
+          "Circular No. 25/25/2017-GST"
+        ],
+        "query": "Application for advance ruling"
+      },
+      {
+        "id": 45,
+        "category": "semantic",
+        "expected": [
+          "Section 171"
+        ],
+        "fr": 1,
+        "top3": [
+          "Letter: SECTION 171 OF THE CENTRAL GOODS AND SERVICES TAX ACT, 2017 - ANTI-PROFITEERING",
+          "Notification No. 19/2024",
+          "Section 171"
+        ],
+        "query": "Anti-profiteering measure"
+      },
+      {
+        "id": 46,
+        "category": "semantic",
+        "expected": [
+          "Section 54"
+        ],
+        "fr": 6,
+        "top3": [
+          "Rule 96A",
+          "Notification No. 15/2017-CENTRAL",
+          "Circular No. 18/18/2017-GST"
+        ],
+        "query": "Refund of tax and unutilised credit"
+      },
+      {
+        "id": 47,
+        "category": "semantic",
+        "expected": [
+          "Section 56"
+        ],
+        "fr": 2,
+        "top3": [
+          "Rule 94",
+          "Section 56",
+          "Letter: SECTION 50 OF THE CENTRAL GOODS AND SERVICES TAX ACT, 2017 - INTEREST ON DELAYED"
+        ],
+        "query": "Interest on delayed refunds"
+      },
+      {
+        "id": 48,
+        "category": "semantic",
+        "expected": [
+          "Section 83"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 83",
+          "Guidelines for provisional attachment of property under section 83 of the CGST",
+          "Guideline: SECTION 83 OF THE CENTRAL GOODS AND SERVICES TAX ACT, 2017 - PROVISIONAL ATTACHM"
+        ],
+        "query": "Provisional attachment to protect revenue"
+      },
+      {
+        "id": 49,
+        "category": "semantic",
+        "expected": [
+          "Section 79"
+        ],
+        "fr": 2,
+        "top3": [
+          "Section 13",
+          "Section 79",
+          "Rule 156"
+        ],
+        "query": "Recovery of tax by the proper officer"
+      },
+      {
+        "id": 50,
+        "category": "semantic",
+        "expected": [
+          "Section 140"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 140",
+          "Section 18",
+          "Guideline: SECTION 140 OF THE CENTRAL GOODS AND SERVICES TAX ACT, 2017 - TRANSITIONAL ARRAN"
+        ],
+        "query": "Transitional arrangements for input tax credit"
+      },
+      {
+        "id": 51,
+        "category": "semantic",
+        "expected": [
+          "Section 143"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 143",
+          "Circular No. 38/12/2018",
+          "Section 19"
+        ],
+        "query": "Procedure for job work and inputs sent to job worker"
+      },
+      {
+        "id": 52,
+        "category": "semantic",
+        "expected": [
+          "Section 39"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 39",
+          "Notification No. 84/2020-CENTRAL",
+          "Notification No. 47/2019"
+        ],
+        "query": "Furnishing of returns by registered persons"
+      },
+      {
+        "id": 53,
+        "category": "semantic",
+        "expected": [
+          "Section 40"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 40",
+          "Section 45",
+          "Notification No. 11/2020-CENTRAL"
+        ],
+        "query": "First return after registration"
+      },
+      {
+        "id": 54,
+        "category": "semantic",
+        "expected": [
+          "Section 44"
+        ],
+        "fr": null,
+        "top3": [
+          "Rule 80",
+          "Notification No. 15/2020",
+          "Notification No. 95/2020-CENTRAL"
+        ],
+        "query": "Annual return filing requirement"
+      },
+      {
+        "id": 55,
+        "category": "semantic",
+        "expected": [
+          "Section 47"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 47",
+          "Letter: CENTRAL GST ACT, 2017 - RECOMMENDATIONS MADE DURING 28TH MEETING OF GST COUNCIL",
+          "Circular No. 246/03/2025-GST"
+        ],
+        "query": "Late fee for delayed filing of returns"
+      },
+      {
+        "id": 56,
+        "category": "semantic",
+        "expected": [
+          "Section 85"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 85",
+          "Section 93",
+          "Circular No. 96/15/2019-GST"
+        ],
+        "query": "Liability to pay tax in case of transfer of business"
+      },
+      {
+        "id": 57,
+        "category": "semantic",
+        "expected": [
+          "Section 77"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 77",
+          "Circular No. 162/18/2021-GST",
+          "Section 19"
+        ],
+        "query": "Tax wrongfully collected and paid to government"
+      },
+      {
+        "id": 58,
+        "category": "semantic",
+        "expected": [
+          "Section 170"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 170",
+          "Section 33",
+          "Notification No. 47/2019-CENTRAL"
+        ],
+        "query": "Rounding off of tax amount"
+      },
+      {
+        "id": 59,
+        "category": "semantic",
+        "expected": [
+          "Section 149"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 149",
+          "Letter: GOODS AND SERVICES TAX (GST) COLLECTIONS",
+          "Letter: IMPLEMENTATION OF GST"
+        ],
+        "query": "GST compliance rating of taxpayers"
+      },
+      {
+        "id": 60,
+        "category": "semantic",
+        "expected": [
+          "Section 5"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 5",
+          "Section 3",
+          "Notification No. 14/2017-CENTRAL"
+        ],
+        "query": "Powers of GST officers under the Act"
+      },
+      {
+        "id": 61,
+        "category": "semantic",
+        "expected": [
+          "Rule 138"
+        ],
+        "fr": 2,
+        "top3": [
+          "Letter: RECOMMENDATIONS ON E-WAY BILL MADE DURING TWENTY SIXTH GST COUNCIL MEETING HELD",
+          "Letter: RULE 138 OF THE CENTRAL GOODS & SERVICES TAX RULES, 2017 - E-WAY BILL - ROLL OUT",
+          "Rule 137"
+        ],
+        "query": "E-way bill for movement of goods"
+      },
+      {
+        "id": 62,
+        "category": "semantic",
+        "expected": [
+          "Rule 36",
+          "Section 16"
+        ],
+        "fr": 1,
+        "top3": [
+          "Rule 36",
+          "Section 16",
+          "Section 155"
+        ],
+        "query": "Documentary requirements and conditions for claiming input tax credit"
+      },
+      {
+        "id": 63,
+        "category": "semantic",
+        "expected": [
+          "Rule 42",
+          "Rule 43"
+        ],
+        "fr": 1,
+        "top3": [
+          "Rule 42",
+          "Rule 37",
+          "Section 3"
+        ],
+        "query": "Reversal of input tax credit for exempt supplies"
+      },
+      {
+        "id": 64,
+        "category": "semantic",
+        "expected": [
+          "Rule 43"
+        ],
+        "fr": 1,
+        "top3": [
+          "Rule 43",
+          "Section 3",
+          "Rule 44"
+        ],
+        "query": "Reversal of credit on capital goods used for exempt supply"
+      },
+      {
+        "id": 65,
+        "category": "semantic",
+        "expected": [
+          "Rule 37",
+          "Section 16"
+        ],
+        "fr": 1,
+        "top3": [
+          "Rule 37",
+          "Section 42",
+          "Section 41"
+        ],
+        "query": "Reversal of credit for non-payment to supplier within 180 days"
+      },
+      {
+        "id": 66,
+        "category": "semantic",
+        "expected": [
+          "Rule 89"
+        ],
+        "fr": null,
+        "top3": [
+          "Circular No. 181/13/2022-GST",
+          "Circular No. 56/30/2018-GST",
+          "Rule 96A"
+        ],
+        "query": "Refund of unutilised credit on account of inverted duty structure"
+      },
+      {
+        "id": 67,
+        "category": "semantic",
+        "expected": [
+          "Rule 46"
+        ],
+        "fr": 3,
+        "top3": [
+          "Rule 48",
+          "Rule 47",
+          "Rule 46"
+        ],
+        "query": "Format and rules for issuing a tax invoice"
+      },
+      {
+        "id": 68,
+        "category": "semantic",
+        "expected": [
+          "Rule 30",
+          "Rule 28"
+        ],
+        "fr": 2,
+        "top3": [
+          "Rule 32",
+          "Rule 30",
+          "Rule 28"
+        ],
+        "query": "Determination of value of supply rules"
+      },
+      {
+        "id": 69,
+        "category": "semantic",
+        "expected": [
+          "Rule 86A"
+        ],
+        "fr": 2,
+        "top3": [
+          "[2026] 185 taxmann.com 213 (Karnataka)",
+          "Guidelines for disallowing debit of electronic credit ledger under Rule 86A of the",
+          "Rule 86B"
+        ],
+        "query": "Blocking of electronic credit ledger"
+      },
+      {
+        "id": 70,
+        "category": "semantic",
+        "expected": [
+          "Rule 86B"
+        ],
+        "fr": 1,
+        "top3": [
+          "Rule 86B",
+          "Rule 86A",
+          "Guideline: GUIDELINES FOR DISALLOWING DEBIT OF ELECTRONIC CREDIT LEDGER UNDER RULE 86A OF T"
+        ],
+        "query": "Restrictions on use of amount in electronic credit ledger"
+      },
+      {
+        "id": 71,
+        "category": "semantic",
+        "expected": [
+          "Rule 8"
+        ],
+        "fr": 8,
+        "top3": [
+          "Notification No. 31/2018-CENTRAL",
+          "Letter: REGISTRATION RULES",
+          "Rule 12"
+        ],
+        "query": "Application form and procedure for registration"
+      },
+      {
+        "id": 72,
+        "category": "semantic",
+        "expected": [
+          "Rule 5"
+        ],
+        "fr": 1,
+        "top3": [
+          "Rule 5",
+          "Notification No. 8/2017-CENTRAL",
+          "Rule 6"
+        ],
+        "query": "Conditions and restrictions for composition levy"
+      },
+      {
+        "id": 73,
+        "category": "semantic",
+        "expected": [
+          "Rule 89"
+        ],
+        "fr": 6,
+        "top3": [
+          "Section 54",
+          "Section 9",
+          "Notification No. 20/2018-CENTRAL"
+        ],
+        "query": "Manner of claiming refund of tax"
+      },
+      {
+        "id": 74,
+        "category": "semantic",
+        "expected": [
+          "Rule 138"
+        ],
+        "fr": 1,
+        "top3": [
+          "Instruction: RULE 138 OF THE CENTRAL GOODS AND SERVICES TAX RULES, 2017 - INFORMATION TO BE F",
+          "Notification No. 35/2020",
+          "Rule 138E"
+        ],
+        "query": "Validity period of an e-way bill"
+      },
+      {
+        "id": 75,
+        "category": "semantic",
+        "expected": [
+          "Rule 142",
+          "Section 79"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 79",
+          "Rule 143",
+          "Guideline: GUIDELINES FOR INITIATION OF RECOVERY PROCEEDINGS BEFORE THREE MONTHS FROM THE D"
+        ],
+        "query": "Recovery of tax through specified modes by officer"
+      },
+      {
+        "id": 76,
+        "category": "semantic",
+        "expected": [
+          "Rule 159",
+          "Section 83"
+        ],
+        "fr": 1,
+        "top3": [
+          "Circular: PROCEDURE TO BE FOLLOWED WITH RESPECT TO SUB-SECTION (2) OF SECTION 83 OF CGST A",
+          "Guidelines for provisional attachment of property under section 83 of the CGST",
+          "Rule 159"
+        ],
+        "query": "Provisional attachment of property procedure"
+      },
+      {
+        "id": 77,
+        "category": "exact_citation",
+        "expected": [
+          "Section 16"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 16",
+          "Letter: SECTION 7 OF THE CENTRAL GOODS AND SERVICES TAX ACT, 2017, READ WITH RULE 96A OF",
+          "Section 161"
+        ],
+        "query": "Section 16"
+      },
+      {
+        "id": 78,
+        "category": "exact_citation",
+        "expected": [
+          "Section 17"
+        ],
+        "fr": 3,
+        "top3": [
+          "Notification No. 17/2017-CENTRAL",
+          "Section 174",
+          "Section 17"
+        ],
+        "query": "Section 17(5)"
+      },
+      {
+        "id": 79,
+        "category": "exact_citation",
+        "expected": [
+          "Section 74"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 74",
+          "Section 75",
+          "Circular No. 254/11/2025-GST"
+        ],
+        "query": "Section 74"
+      },
+      {
+        "id": 80,
+        "category": "exact_citation",
+        "expected": [
+          "Section 50"
+        ],
+        "fr": 1,
+        "top3": [
+          "Circular: SECTION 50 OF THE CENTRAL GOODS AND SERVICES TAX ACT, 2017 - ADMINISTRATIVE INST",
+          "Notification No. 50/2018-CENTRAL",
+          "Section 50"
+        ],
+        "query": "Section 50"
+      },
+      {
+        "id": 81,
+        "category": "exact_citation",
+        "expected": [
+          "Section 54"
+        ],
+        "fr": 2,
+        "top3": [
+          "Notification No. 39/2017-CENTRAL",
+          "Section 54",
+          "Notification No. 5/2017-CENTRAL"
+        ],
+        "query": "Section 54"
+      },
+      {
+        "id": 82,
+        "category": "exact_citation",
+        "expected": [
+          "Section 29"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 29",
+          "Notification No. 36/2017-CENTRAL",
+          "Instruction: SECTION 29 OF THE CENTRAL GOODS AND SERVICES TAX ACT, 2017, READ WITH RULE 23 OF"
+        ],
+        "query": "Section 29"
+      },
+      {
+        "id": 83,
+        "category": "exact_citation",
+        "expected": [
+          "Section 73"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 73",
+          "Notification No. 73/2017-CENTRAL",
+          "Circular No. 31/05/2018-GST"
+        ],
+        "query": "Section 73"
+      },
+      {
+        "id": 84,
+        "category": "exact_citation",
+        "expected": [
+          "Section 22"
+        ],
+        "fr": 2,
+        "top3": [
+          "Rule 22",
+          "Section 22",
+          "Notification No. 22/2019-CENTRAL"
+        ],
+        "query": "Section 22"
+      },
+      {
+        "id": 85,
+        "category": "exact_citation",
+        "expected": [
+          "Section 9"
+        ],
+        "fr": 2,
+        "top3": [
+          "Notification No. 9/2025-CENTRAL",
+          "Section 9",
+          "Notification No. 1/2017-Central"
+        ],
+        "query": "Section 9"
+      },
+      {
+        "id": 86,
+        "category": "exact_citation",
+        "expected": [
+          "Section 2"
+        ],
+        "fr": 4,
+        "top3": [
+          "Circular No. 1/1/2017",
+          "Circular No. 3/3/2017-GST",
+          "Rule 2"
+        ],
+        "query": "Section 2"
+      },
+      {
+        "id": 87,
+        "category": "exact_citation",
+        "expected": [
+          "Rule 89"
+        ],
+        "fr": 1,
+        "top3": [
+          "Rule 89",
+          "Notification No. 47/2017-CENTRAL",
+          "Rule 93"
+        ],
+        "query": "Rule 89"
+      },
+      {
+        "id": 88,
+        "category": "exact_citation",
+        "expected": [
+          "Rule 138"
+        ],
+        "fr": 2,
+        "top3": [
+          "Rule 138A",
+          "Letter: RULE 138 OF THE CENTRAL GOODS AND SERVICES TAX RULES, 2017 - E-WAY BILL - BLOCKI",
+          "Rule 138E"
+        ],
+        "query": "Rule 138"
+      },
+      {
+        "id": 89,
+        "category": "exact_citation",
+        "expected": [
+          "Rule 86A"
+        ],
+        "fr": 1,
+        "top3": [
+          "Guideline: GUIDELINES FOR DISALLOWING DEBIT OF ELECTRONIC CREDIT LEDGER UNDER RULE 86A OF T",
+          "Rule 86A",
+          "Guidelines for disallowing debit of electronic credit ledger under Rule 86A of the"
+        ],
+        "query": "Rule 86A"
+      },
+      {
+        "id": 90,
+        "category": "exact_citation",
+        "expected": [
+          "Rule 42"
+        ],
+        "fr": 1,
+        "top3": [
+          "Rule 42",
+          "Section 42",
+          "Rule 77"
+        ],
+        "query": "Rule 42"
+      },
+      {
+        "id": 91,
+        "category": "exact_citation",
+        "expected": [
+          "Rule 36"
+        ],
+        "fr": 1,
+        "top3": [
+          "Rule 36",
+          "Notification No. 75/2019-CENTRAL",
+          "Circular No. 123/42/2019-GST"
+        ],
+        "query": "Rule 36"
+      },
+      {
+        "id": 92,
+        "category": "paraphrased",
+        "expected": [
+          "Rule 36",
+          "Section 16"
+        ],
+        "fr": 4,
+        "top3": [
+          "Circular No. 183/15/2022-GST",
+          "Letter: FORM GSTR-2B - ADVISORY",
+          "Section 42"
+        ],
+        "query": "The taxpayer claimed ITC but the supplier did not file GSTR-1 so the credit is n"
+      },
+      {
+        "id": 93,
+        "category": "paraphrased",
+        "expected": [
+          "Rule 37",
+          "Section 16"
+        ],
+        "fr": 1,
+        "top3": [
+          "Rule 37",
+          "Section 42",
+          "Section 16"
+        ],
+        "query": "Input tax credit was reversed because payment to the supplier was not made withi"
+      },
+      {
+        "id": 94,
+        "category": "paraphrased",
+        "expected": [
+          "Rule 36",
+          "Section 16"
+        ],
+        "fr": 5,
+        "top3": [
+          "Circular No. 193/05/2023-GST",
+          "Circular No. 183/15/2022-GST",
+          "Section 42"
+        ],
+        "query": "Excess input tax credit was claimed in GSTR-3B compared to GSTR-2B."
+      },
+      {
+        "id": 95,
+        "category": "paraphrased",
+        "expected": [
+          "Section 9"
+        ],
+        "fr": 3,
+        "top3": [
+          "Notification No. 13/2017-CENTRAL",
+          "Letter: GST - SERVICES UNDER REVERSE CHARGE AS APPROVED BY GST COUNCIL",
+          "Section 9"
+        ],
+        "query": "Reverse charge was not discharged on goods transport agency and legal services."
+      },
+      {
+        "id": 96,
+        "category": "paraphrased",
+        "expected": [
+          "Rule 138"
+        ],
+        "fr": null,
+        "top3": [
+          "Letter: SECTION 68 OF THE CENTRAL GST ACT, 2017 - E-WAY BILL SYSTEM - ENHANCEMENT IN E-",
+          "Letter: SECTION 68 OF THE CENTRAL GST ACT, 2017 - E-WAY BILL - NEW FAQs ON E-WAY BILL SY",
+          "Rule 55"
+        ],
+        "query": "The value declared in the e-way bill differs from the value in the tax invoice."
+      },
+      {
+        "id": 97,
+        "category": "paraphrased",
+        "expected": [
+          "Rule 89"
+        ],
+        "fr": null,
+        "top3": [
+          "Circular No. 24/24/2017-GST",
+          "Circular No. 181/13/2022-GST",
+          "Rule 95"
+        ],
+        "query": "The taxpayer submitted a recomputed statement for refund on inverted duty struct"
+      },
+      {
+        "id": 98,
+        "category": "paraphrased",
+        "expected": [
+          "Section 29"
+        ],
+        "fr": 3,
+        "top3": [
+          "Rule 23",
+          "Rule 21",
+          "Instruction: SECTION 29 OF THE CENTRAL GOODS AND SERVICES TAX ACT, 2017, READ WITH RULE 23 OF"
+        ],
+        "query": "Registration was cancelled because returns were not filed for a continuous perio"
+      },
+      {
+        "id": 99,
+        "category": "paraphrased",
+        "expected": [
+          "Section 50"
+        ],
+        "fr": 2,
+        "top3": [
+          "Rule 94",
+          "Section 50",
+          "Notification No. 13/2017-CENTRAL"
+        ],
+        "query": "The taxpayer paid the tax along with interest for the delayed period."
+      },
+      {
+        "id": 100,
+        "category": "paraphrased",
+        "expected": [
+          "Section 59",
+          "Section 37"
+        ],
+        "fr": null,
+        "top3": [
+          "Circular No. 183/15/2022-GST",
+          "Instruction No. 02/2022-GST",
+          "Rule 71"
+        ],
+        "query": "There is a discrepancy between the turnover declared in GSTR-1 and GSTR-3B."
+      },
+      {
+        "id": 101,
+        "category": "paraphrased",
+        "expected": [
+          "Section 129"
+        ],
+        "fr": 3,
+        "top3": [
+          "Section 68",
+          "Circular No. 41/15/2018-GST",
+          "Section 129"
+        ],
+        "query": "Goods were detained during transit for want of valid documents."
+      },
+      {
+        "id": 102,
+        "category": "paraphrased",
+        "expected": [
+          "Section 17"
+        ],
+        "fr": null,
+        "top3": [
+          "Circular No. 231/25/2024-GST",
+          "Circular No. 241/35/2024-GST",
+          "Rule 121"
+        ],
+        "query": "The taxpayer availed credit on purchase of a passenger motor car."
+      },
+      {
+        "id": 103,
+        "category": "paraphrased",
+        "expected": [
+          "Section 34"
+        ],
+        "fr": 2,
+        "top3": [
+          "Section 20",
+          "Section 34",
+          "Section 142"
+        ],
+        "query": "A credit note was issued for goods returned by the customer."
+      },
+      {
+        "id": 104,
+        "category": "paraphrased",
+        "expected": [
+          "Section 10"
+        ],
+        "fr": 3,
+        "top3": [
+          "Letter: REVISED THRESHOLD LIMIT FOR COMPOSITION LEVY",
+          "Letter: CENTRAL GOODS AND SERVICES TAX ACT, 2017 - MAJOR DECISIONS TAKEN BY CENTRAL GOVE",
+          "Section 10"
+        ],
+        "query": "The composition taxpayer crossed the prescribed turnover limit during the year."
+      },
+      {
+        "id": 105,
+        "category": "paraphrased",
+        "expected": [
+          "Section 73"
+        ],
+        "fr": 4,
+        "top3": [
+          "Instruction No. 1/2022-23",
+          "Instruction No. 01/2022-23",
+          "Section 74"
+        ],
+        "query": "Tax short paid due to clerical error was voluntarily deposited through DRC-03."
+      },
+      {
+        "id": 106,
+        "category": "paraphrased",
+        "expected": [
+          "Section 122",
+          "Section 132"
+        ],
+        "fr": 2,
+        "top3": [
+          "Letter: DIRECTORATE GENERAL OF GST INTELLIGENCE, MUMBAI, ARRESTS FOUR PERSONS FOR PASSIN",
+          "Letter: SECTION 69, READ WITH SECTION 132 OF THE CENTRAL GOODS AND SERVICES TAX ACT, 201",
+          "Section 132"
+        ],
+        "query": "Invoices were issued without any actual supply of goods to pass on fraudulent cr"
+      },
+      {
+        "id": 107,
+        "category": "paraphrased",
+        "expected": [
+          "Section 50"
+        ],
+        "fr": 1,
+        "top3": [
+          "Circular: SECTION 50 OF THE CENTRAL GOODS AND SERVICES TAX ACT, 2017 - ADMINISTRATIVE INST",
+          "Administrative instructions for recovery of interest on net cash tax liability",
+          "Section 89"
+        ],
+        "query": "Interest was demanded on the gross tax liability instead of the net cash liabili"
+      },
+      {
+        "id": 108,
+        "category": "paraphrased",
+        "expected": [
+          "Section 75"
+        ],
+        "fr": null,
+        "top3": [
+          "[2026] 185 taxmann.com 259 (Calcutta)",
+          "Section 101",
+          "Section 104"
+        ],
+        "query": "No opportunity of personal hearing was given before passing the order."
+      },
+      {
+        "id": 109,
+        "category": "paraphrased",
+        "expected": [
+          "Section 65"
+        ],
+        "fr": 8,
+        "top3": [
+          "Section 155",
+          "Section 64",
+          "Section 43"
+        ],
+        "query": "The taxpayer seeks dropping of audit observations after paying admitted liabilit"
+      },
+      {
+        "id": 110,
+        "category": "paraphrased",
+        "expected": [
+          "Section 47"
+        ],
+        "fr": 3,
+        "top3": [
+          "Circular No. 246/03/2025-GST",
+          "Notification No. 7/2023",
+          "Section 47"
+        ],
+        "query": "Late fee was levied for the delay in filing the annual return."
+      },
+      {
+        "id": 111,
+        "category": "paraphrased",
+        "expected": [
+          "Section 79",
+          "Section 75"
+        ],
+        "fr": 2,
+        "top3": [
+          "Instruction No. 0l",
+          "Guideline: GUIDELINES FOR RECOVERY PROCEEDINGS UNDER THE PROVISIONS OF SECTION 79 OF THE CG",
+          "Section 13"
+        ],
+        "query": "The department initiated recovery of self-assessed tax declared but not paid."
+      },
+      {
+        "id": 112,
+        "category": "judgment",
+        "expected": [
+          "src:Ashish_Tyagi"
+        ],
+        "fr": null,
+        "top3": [
+          "[2026] 186 taxmann.com 430 (Bombay)",
+          "Letter: SECTION 132 OF THE CENTRAL GOODS AND SERVICES TAX ACT, 2017 - PUNISHMENT FOR CER",
+          "Instruction No. 04/2022-23"
+        ],
+        "query": "Was the arrest and detention of the taxpayer by DGGI lawful under the CGST Act?"
+      },
+      {
+        "id": 113,
+        "category": "judgment",
+        "expected": [
+          "src:PEI_Industries"
+        ],
+        "fr": 1,
+        "top3": [
+          "[2026] 187 taxmann.com 9 (Delhi)",
+          "Instruction: SECTION 107, READ WITH SECTIONS 73 AND 74 OF THE CENTRAL GOODS AND SERVICES TAX",
+          "Section 104"
+        ],
+        "query": "Can an order under Section 74 be challenged citing exoneration in prior State GS"
+      },
+      {
+        "id": 114,
+        "category": "judgment",
+        "expected": [
+          "src:Sai_Auto"
+        ],
+        "fr": 1,
+        "top3": [
+          "[2026] 187 taxmann.com 74 (Allahabad)",
+          "Letter: CGST \u2013 APPEALS AND REVIEW MECHANISM UNDER GST",
+          "Section 111"
+        ],
+        "query": "Does non-supply of relied upon documents vitiate the adjudication for breach of "
+      },
+      {
+        "id": 115,
+        "category": "judgment",
+        "expected": [
+          "src:Bhushan_Chandra_Deka"
+        ],
+        "fr": null,
+        "top3": [
+          "[2023] 152 taxmann.com 81 (Rajasthan)",
+          "Section 29",
+          "Rule 23"
+        ],
+        "query": "Is a taxpayer entitled to restoration of GST registration cancelled for non-fili"
+      },
+      {
+        "id": 116,
+        "category": "notification",
+        "expected": [
+          "src:GST-Refunds-Clarification"
+        ],
+        "fr": 1,
+        "top3": [
+          "Instruction No. 2/1/2020-GST",
+          "Letter: SECTION 54 OF THE CENTRAL GST ACT, 2017 - REFUND OF TAX - REFUND DISPOSAL FORTNI",
+          "Rule 90"
+        ],
+        "query": "Guidelines for expediting pending GST refund claims"
+      },
+      {
+        "id": 117,
+        "category": "notification",
+        "expected": [
+          "src:Guidelines_for_recovery_under_section_79"
+        ],
+        "fr": 1,
+        "top3": [
+          "Instruction No. 0l",
+          "Guideline: GUIDELINES FOR RECOVERY PROCEEDINGS UNDER THE PROVISIONS OF SECTION 79 OF THE CG",
+          "Section 79"
+        ],
+        "query": "Recovery of self-assessed tax under section 79 covered by explanation to section"
+      },
+      {
+        "id": 118,
+        "category": "notification",
+        "expected": [
+          "src:Instruction-02-19-20"
+        ],
+        "fr": null,
+        "top3": [
+          "Instruction No. 1/2019-20",
+          "Letter: SECTION 69 OF THE CENTRAL GOODS AND SERVICES TAX ACT, 2017 - POWER TO ARREST - E",
+          "Section 69"
+        ],
+        "query": "Instruction on the power to arrest under Section 69 of the CGST Act"
+      },
+      {
+        "id": 119,
+        "category": "notification",
+        "expected": [
+          "src:Instructuon-No-02-2022-23-INV"
+        ],
+        "fr": 2,
+        "top3": [
+          "Guideline: GUIDELINES FOR ARREST AND BAIL IN RELATION TO OFFENCES PUNISHABLE UNDER THE CGST",
+          "Instruction No. 02/2022-23",
+          "Section 69"
+        ],
+        "query": "Conditions precedent and procedure for arrest under GST"
+      },
+      {
+        "id": 120,
+        "category": "notification",
+        "expected": [
+          "src:Instruction-04-19-20"
+        ],
+        "fr": 3,
+        "top3": [
+          "Rule 140",
+          "Instruction No. 4/2019",
+          "Judgment of Hon\u2019ble Supreme Court in the case of State of Uttar Pradesh & ors"
+        ],
+        "query": "Release of seized goods under Section 67 and Rule 140"
+      },
+      {
+        "id": 121,
+        "category": "notification",
+        "expected": [
+          "src:Instruction_Grievance_Redressal_Committee_GST"
+        ],
+        "fr": 2,
+        "top3": [
+          "Circular: CONSTITUTION OF GRIEVANCE REDRESSAL COMMITTEE AT ZONAL/STATE LEVEL FOR REDRESSAL",
+          "Instruction Grievance Redressal Committee GST",
+          "Section 12"
+        ],
+        "query": "Constitution of Grievance Redressal Committee for GST taxpayers"
+      },
+      {
+        "id": 122,
+        "category": "notification",
+        "expected": [
+          "src:Interest_sec_50"
+        ],
+        "fr": 2,
+        "top3": [
+          "Circular: SECTION 50 OF THE CENTRAL GOODS AND SERVICES TAX ACT, 2017 - ADMINISTRATIVE INST",
+          "Administrative instructions for recovery of interest on net cash tax liability",
+          "Section 50"
+        ],
+        "query": "Interest charged on net cash tax liability and amendment to section 50"
+      },
+      {
+        "id": 123,
+        "category": "notification",
+        "expected": [
+          "src:ins-gst-no-02-2024",
+          "src:gst-ins-01-2023"
+        ],
+        "fr": 2,
+        "top3": [
+          "Guideline: GUIDELINES FOR SPECIAL ALL-INDIA DRIVE AGAINST FAKE REGISTRATIONS",
+          "Instruction No. 01/2023-GST",
+          "Section 148"
+        ],
+        "query": "Special drive against fake GST registrations and reporting"
+      },
+      {
+        "id": 124,
+        "category": "notification",
+        "expected": [
+          "src:ins-gst-no-05-2023"
+        ],
+        "fr": 2,
+        "top3": [
+          "Instruction No. 5/2023-GST",
+          "Instruction No. 05/2023-GST",
+          "Section 55"
+        ],
+        "query": "Tax implications of secondment of employees by overseas entities"
+      },
+      {
+        "id": 125,
+        "category": "notification",
+        "expected": [
+          "src:ins-gst-05-2025"
+        ],
+        "fr": 1,
+        "top3": [
+          "Instruction No. 05/2025-GST",
+          "Instruction No. 5/2025-GST",
+          "Section 65"
+        ],
+        "query": "Timely production of records and information for GST audit"
+      },
+      {
+        "id": 126,
+        "category": "notification",
+        "expected": [
+          "src:ins-gst-no-03-2025"
+        ],
+        "fr": 1,
+        "top3": [
+          "Instruction No. 03/2025-GST",
+          "Instruction No. 3/2025-GST",
+          "Rule 9"
+        ],
+        "query": "Documents to be sought while processing registration applications"
+      },
+      {
+        "id": 127,
+        "category": "notification",
+        "expected": [
+          "src:Guidelines_on_Rule_86A",
+          "Rule 86A"
+        ],
+        "fr": 1,
+        "top3": [
+          "Guideline: GUIDELINES FOR DISALLOWING DEBIT OF ELECTRONIC CREDIT LEDGER UNDER RULE 86A OF T",
+          "Guidelines for disallowing debit of electronic credit ledger under Rule 86A of the",
+          "Rule 86A"
+        ],
+        "query": "Guidelines on blocking of electronic credit ledger under Rule 86A"
+      },
+      {
+        "id": 128,
+        "category": "notification",
+        "expected": [
+          "src:Guidelines_for_Provisional_Attachment",
+          "Section 83"
+        ],
+        "fr": 1,
+        "top3": [
+          "Guidelines for provisional attachment of property under section 83 of the CGST",
+          "Guideline: SECTION 83 OF THE CENTRAL GOODS AND SERVICES TAX ACT, 2017 - PROVISIONAL ATTACHM",
+          "Rule 159"
+        ],
+        "query": "Guidelines for provisional attachment of property"
+      },
+      {
+        "id": 129,
+        "category": "date_sensitive",
+        "expected": [
+          "Section 16"
+        ],
+        "fr": 1,
+        "top3": [
+          "Section 16",
+          "Rule 36",
+          "Rule 40"
+        ],
+        "query": "Conditions for claiming input tax credit"
+      },
+      {
+        "id": 130,
+        "category": "date_sensitive",
+        "expected": [
+          "Rule 138"
+        ],
+        "fr": 2,
+        "top3": [
+          "Letter: RECOMMENDATIONS ON E-WAY BILL MADE DURING TWENTY SIXTH GST COUNCIL MEETING HELD",
+          "Instruction: RULE 138 OF THE CENTRAL GOODS AND SERVICES TAX RULES, 2017 - INFORMATION TO BE F",
+          "Rule 137"
+        ],
+        "query": "E-way bill requirement for movement of goods"
+      },
+      {
+        "id": 131,
+        "category": "date_sensitive",
+        "expected": [
+          "Section 50"
+        ],
+        "fr": 1,
+        "top3": [
+          "Letter: SECTION 50 OF THE CENTRAL GOODS AND SERVICES TAX ACT, 2017 - INTEREST ON DELAYED",
+          "Rule 88B",
+          "Notification No. 13/2017-CENTRAL"
+        ],
+        "query": "Interest on delayed payment of tax"
+      },
+      {
+        "id": 132,
+        "category": "date_sensitive",
+        "expected": [
+          "Section 29"
+        ],
+        "fr": 3,
+        "top3": [
+          "Section 30",
+          "Rule 23",
+          "Section 29"
+        ],
+        "query": "Cancellation of registration provisions in force"
+      },
+      {
+        "id": 133,
+        "category": "date_sensitive",
+        "expected": [
+          "Section 54"
+        ],
+        "fr": 6,
+        "top3": [
+          "Rule 96A",
+          "Circular No. 18/18/2017-GST",
+          "Notification No. 15/2017-CENTRAL"
+        ],
+        "query": "Refund of unutilised input tax credit"
+      }
+    ]
+  }
+}

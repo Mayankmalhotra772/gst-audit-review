@@ -294,13 +294,15 @@ def get_by_reference(reference: str, limit: int = 3, as_of: str | None = None) -
             "SELECT * FROM gst_sections"
             " WHERE (LOWER(title) = LOWER(?)"
             " OR LOWER(title) LIKE LOWER(?)"
-            " OR LOWER(title) LIKE LOWER(?))" + date_sql +
+            " OR LOWER(title) LIKE LOWER(?))"
+            " AND (page_num IS NULL OR page_num > 15)" + date_sql +
             # Demote bare heading STUBS (e.g. the 74-char 'Rule 86A' row): a chunk
             # with almost no body must never win over a substantive one.
             " ORDER BY (length(text) < 150) ASC, length(title) ASC LIMIT ?",
             (term, f"{term} %", f"{term}.%", *date_params, lim),
         ).fetchall()
         return rows
+
 
     with get_conn() as conn:
         # 1. Exact title match with word boundary.
@@ -335,4 +337,37 @@ def get_by_reference(reference: str, limit: int = 3, as_of: str | None = None) -
                 (f"%{ref}%", *date_params, limit),
             ).fetchall()
 
-    return [{"text": r["text"], "reference": r["title"], "source": r["source"]} for r in rows]
+    # DEDUPE REFERENCE CARDS (UI fix, 2026-07-04): the same provision exists in
+    # several source PDFs (bare-law book + standalone Act copies like
+    # 'download (1).pdf'), producing identical cards in the reference modal.
+    # Collapse by normalized provision title + text head, keeping the most
+    # authoritative source (bare-law book first).
+    def _src_rank(source: str) -> int:
+        s = (source or "").lower()
+        if s.startswith("gst-acts") or "bare-law" in s or "bare_law" in s:
+            return 0
+        return 1 if not s.startswith("download") else 2
+
+    _stat_re = _re.compile(r"(?i)^(section|rule|schedule)\s+(\d+[a-z]?)\b")
+    best: dict[tuple, dict] = {}
+    order: list[tuple] = []
+    for r in rows:
+        m = _stat_re.match((r["title"] or "").strip())
+        if m:  # statutory card → ONE canonical card per provision name
+            key = (m.group(1).lower(), m.group(2).lower())
+        else:  # guidance/judgment cards → collapse only verbatim duplicates
+            key = (" ".join((r["title"] or "").lower().split()),
+                   " ".join((r["text"] or "")[:300].lower().split()))
+        if key not in best:
+            best[key] = r
+            order.append(key)
+        elif _src_rank(r["source"]) < _src_rank(best[key]["source"]):
+            best[key] = r
+    def _page(r) -> int:
+        try:
+            return int(r["page_num"] or 0)
+        except Exception:
+            return 0
+
+    return [{"text": best[k]["text"], "reference": best[k]["title"],
+             "source": best[k]["source"], "page": _page(best[k])} for k in order]
