@@ -24,8 +24,9 @@ from pydantic import BaseModel
 
 from ..providers.registry import get_generator
 from ..services import chat_store
-from ..services.remarks import (Hit, _clean_ref, _is_citation_label,
-                                _prose_refs, _ref_keys, retrieve)
+from ..services.remarks import (Hit, _REF_IN_TEXT, _clean_ref,
+                                _is_citation_label, _prose_refs, _ref_keys,
+                                retrieve)
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
 
@@ -74,7 +75,13 @@ _SYSTEM_RAG = (
     "fabricating a citation. Cite provisions at the most specific level "
     "(e.g. Section 17(5)(a), not just Section 17). If the context is "
     "insufficient for part of the answer, still answer helpfully and note "
-    "what the user should verify.\n\nGST LAW CONTEXT:\n{context}")
+    "what the user should verify. "
+    "CASE LAW: when relying on a judgment, give its exact citation as shown "
+    "in the context and the deciding court — never imply a higher court than "
+    "shown. LAYOUT: when a notification/rule has amendment history, separate "
+    "'Original position', 'Amendments' and 'Current position'; when both "
+    "statute and case law are used, separate 'Legal Provision' and 'Judicial "
+    "Interpretation' sections.\n\nGST LAW CONTEXT:\n{context}")
 
 
 class StreamBody(BaseModel):
@@ -185,19 +192,41 @@ def _used_refs(answer: str, hits: list[Hit], primary: bool = True) -> list[str]:
     # "Section 9 of what?"), and on generic questions 101st-Amendment stub
     # chunks ("Section 9. Insertion of new article…") are skipped as junk.
     hit_by_key: dict[str, Hit] = {}
-    for h in hits:
+    for h in hits:                                 # grounded via chunk TITLE
         for k in _ref_keys(_clean_ref(h.reference)):
             hit_by_key.setdefault(k, h)
+    for h in hits:                                 # …or via chunk TEXT — a
+        # judgment quoting 'Section 54(3)' grounds that provision too
+        # (2026-07-05: VKC answer discussed 54(3) but chip was missing).
+        for tm in _REF_IN_TEXT.finditer((h.text or "")[:6000]):
+            for k in _ref_keys(tm.group(0)):
+                hit_by_key.setdefault(k, h)
+
+    def _act_suffix(pr: str) -> str:
+        """Act label inferred from the answer's wording near the mention."""
+        pos = (answer or "").lower().find(pr.lower())
+        win = (answer or "")[max(0, pos - 60):pos + len(pr) + 60].lower() if pos >= 0 else ""
+        if "igst" in win:
+            return ", IGST Act, 2017"
+        if "utgst" in win:
+            return ", UTGST Act, 2017"
+        return ", CGST Rules, 2017" if pr.lower().startswith("rule") else ", CGST Act, 2017"
+
     for pr in _prose_refs(answer):                 # statute, prose precision
         keys = _ref_keys(pr)
         if not keys or not keys <= set(hit_by_key):
             continue
         h = hit_by_key[next(iter(keys))]
         head = (h.reference or "") + " " + (h.text or "")[:200]
-        if not primary and re.search(r"(?i)insertion|amendment act", head):
+        amend = bool(re.search(r"(?i)amendment act|insertion of|constitution", head))
+        if not primary and amend:
             continue
-        suffix = {"act": ", CGST Act, 2017",
-                  "rule": ", CGST Rules, 2017"}.get(getattr(h, "doc_type", ""), "")
+        if amend:                       # label truthfully, never "CGST" (17-vs-17 bug)
+            suffix = ", Constitution (101st Amendment) Act, 2016"
+        else:
+            suffix = {"act": ", CGST Act, 2017",
+                      "rule": ", CGST Rules, 2017"}.get(
+                getattr(h, "doc_type", ""), "") or _act_suffix(pr)
         add(pr + suffix)
     # Context markers ([1], [5]) → the exact chunks the answer leaned on.
     # Gives generic answers their due citation (e.g. the CBIC FAQ) and makes
