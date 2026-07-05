@@ -152,12 +152,16 @@ def store_edges_for_chunks(conn: sqlite3.Connection, chunks: list[dict],
 
 # ------------------------------------------------------- resolution
 
-_TITLE_RE = re.compile(r"^(Section|Rule)\s+(\d{1,3}[A-Z]{0,2})\b")
+# (?i): the bare-law book typesets newly-inserted provisions in lowercase
+# ('section 74A'), so the case-sensitive pattern left them without pins
+# (2026-07-05: Section 74A had no CGST:S:74A pin). Group values are
+# normalized by the consumer.
+_TITLE_RE = re.compile(r"(?i)^(Section|Rule)\s+(\d{1,3}[A-Z]{0,2})\b")
 _MIN_BODY = 300
 
 
 def build_statute_map(conn: sqlite3.Connection) -> dict[str, str]:
-    """{CGST:S:16 → node_id} — case-sensitive title match, stubs excluded."""
+    """{CGST:S:16 → node_id} — case-insensitive title match, stubs excluded."""
     # PIN POISONING FIX (2026-07-05): the 101st Constitutional Amendment Act
     # is ingested with doc_type='act', so its "Section 17" (Seventh Schedule
     # amendment) claimed the CGST:S:17 pin over the real CGST provision.
@@ -185,10 +189,10 @@ def build_statute_map(conn: sqlite3.Connection) -> dict[str, str]:
         m = _TITLE_RE.match(title or "")
         if not m:
             continue
-        kind = "S" if m.group(1) == "Section" else "R"
+        kind = "S" if m.group(1).lower() == "section" else "R"
         if (kind == "S") != (doc_type == "act"):
             continue
-        cands[f"CGST:{kind}:{m.group(2)}"].append((L, node_id))
+        cands[f"CGST:{kind}:{m.group(2).upper()}"].append((L, node_id))
     out: dict[str, str] = {}
     for key, lst in cands.items():
         real = [c for c in lst if c[0] >= _MIN_BODY]

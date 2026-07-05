@@ -44,7 +44,12 @@ _SYSTEM_GENERAL = (
     "GST knowledge-base context was retrieved, so do NOT cite specific GST "
     "sections, rules, notifications or circulars from memory — if the user "
     "needs exact provisions, say the knowledge base found no match and "
-    "recommend verifying against the bare Act.")
+    "recommend verifying against the bare Act. NEVER assert that a provision "
+    "does NOT exist based on memory — a no-match only means retrieval found "
+    "nothing (the provision may be a recent amendment, e.g. Section 74A "
+    "CGST, inserted by the Finance (No. 2) Act, 2024, w.e.f. 01.11.2024, "
+    "EXISTS). Say no match was retrieved and recommend checking the current "
+    "bare Act instead.")
 
 # Verified, period-wise position on supplier non-filing — regeneration once
 # flipped this answer to "yes, 2(aa) is merely procedural" (2026-07-05 eval).
@@ -58,7 +63,11 @@ _FACTS_SUPPLIER = (
     "and 2018-19 ONLY; Circular No. 193/05/2023-GST extends that procedure "
     "to 01.04.2019–31.12.2021 subject to the Rule 36(4) caps then in force. "
     "Do not apply pre-2(aa) 'substantive right' rulings to post-01.01.2022 "
-    "periods. ")
+    "periods. Section 74A CGST EXISTS (Finance (No. 2) Act, 2024, w.e.f. "
+    "01.11.2024): unified determination of tax not/short paid or ITC wrongly "
+    "availed for FY 2024-25 onwards, replacing the separate Section 73/74 "
+    "routes for those periods — never deny its existence; if its text is not "
+    "in context, say the corpus edition may predate it. ")
 
 _SYSTEM_ENRICH = (
     "You are a GST (Goods and Services Tax, India) expert assistant. The "
@@ -298,7 +307,7 @@ def _retrieval_query(msg: str, prior: list[dict]) -> str:
     return f"{msg} (in the context of: {'; '.join(spans[:6])})"
 
 
-def _gate_and_retrieve(query: str) -> tuple[bool, list[Hit]]:
+def _gate_and_retrieve(query: str, specific: bool = False) -> tuple[bool, list[Hit]]:
     try:
         hits = retrieve(query, top_k=5)
     except Exception as exc:
@@ -306,6 +315,13 @@ def _gate_and_retrieve(query: str) -> tuple[bool, list[Hit]]:
         return False, []
     if not hits:
         return False, []
+    # SPECIFIC-QUESTION BYPASS (2026-07-05): when the user names a provision
+    # ('what is section 74A?'), short queries score low dense sim and the
+    # gate blanked RAG — GENERAL mode then DENIED the provision existed. If
+    # the user cites something and hybrid retrieval returned hits, use them
+    # (also saves the extra embed call).
+    if specific:
+        return True, hits
     sim = _top_similarity(query)
     if sim is not None and sim < _RAG_MIN_SIM:
         return False, []
@@ -602,8 +618,8 @@ def stream(body: StreamBody):
         rag, hits, specific = False, [], False
     else:
         retrieval_q = _retrieval_query(msg, history[:-1])   # exclude current turn
-        rag, hits = _gate_and_retrieve(retrieval_q)
         specific = _is_specific(retrieval_q)
+        rag, hits = _gate_and_retrieve(retrieval_q, specific)
     if rag and specific:
         system = _SYSTEM_RAG.format(context=_context_block(hits))
         missing = _missing_targets(msg, hits)
