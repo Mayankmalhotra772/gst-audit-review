@@ -192,36 +192,50 @@ def _compose(ordered: list[dict], top_k: int, pinned_ids: set[int],
     guidance = judgments = 0
 
     reserved = [s for s in ordered if s["id"] in pinned_ids][:settings.pin_reserved_slots]
-    reserved_keys = {_slot_key(s.get("title", "")) for s in reserved}
 
-    slots_for_rest = top_k - len(reserved)
+    # PIN-FIRST SEEDING (2026-07-06): the 101st-Amendment chunk titled bare
+    # 'Section 17' (it lives INSIDE the bare-law book, so source-level
+    # exclusions can't catch it) outranked the pinned CGST Section 17 and
+    # consumed its _slot_key — the pin then died at the same-title dedupe and
+    # 'WHAT IS SECTION 17?' was answered from the Amendment Act. Seed pins
+    # into the final set FIRST so identically-titled impostors dedupe against
+    # the pin, never the reverse. Order stays rank-driven via the sort below.
+    order_ix = {s["id"]: i for i, s in enumerate(ordered)}
+    for s in reserved:
+        key = _slot_key(s.get("title", ""))
+        if key in seen:
+            continue
+        seen.add(key)
+        if s.get("doc_type") in _GUIDANCE and s.get("scope", "global") == "global":
+            guidance += 1
+        final.append(s)
+
+    placed = {s["id"] for s in final}
     for s in ordered:
-        if len(final) >= slots_for_rest and s["id"] not in pinned_ids:
-            # keep scanning only if a reserved row hasn't been placed yet
+        if s["id"] in placed:
             continue
         key = _slot_key(s.get("title", ""))
         if key in seen:
             continue
         dt = s.get("doc_type")
         global_scope = s.get("scope", "global") == "global"
-        is_reserved = s["id"] in pinned_ids and key in reserved_keys
-        if not is_reserved:
-            if dt in _GUIDANCE and global_scope and guidance >= settings.guidance_cap:
-                deferred.append(s)
-                continue
-            if dt == "judgment" and global_scope and judgments >= settings.judgment_cap:
-                deferred.append(s)
-                continue
-            if len(final) >= slots_for_rest:
-                continue
+        if dt in _GUIDANCE and global_scope and guidance >= settings.guidance_cap:
+            deferred.append(s)
+            continue
+        if dt == "judgment" and global_scope and judgments >= settings.judgment_cap:
+            deferred.append(s)
+            continue
+        if len(final) >= top_k:
+            break
         seen.add(key)
+        placed.add(s["id"])
         if dt in _GUIDANCE and global_scope:
             guidance += 1
         elif dt == "judgment" and global_scope:
             judgments += 1
         final.append(s)
-        if len(final) >= top_k:
-            break
+
+    final.sort(key=lambda s: order_ix.get(s["id"], 1 << 30))
 
     for s in deferred:
         if len(final) >= top_k:

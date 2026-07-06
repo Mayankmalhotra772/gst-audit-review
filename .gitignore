@@ -74,27 +74,20 @@ graphify-out/
 # Claude config directory
 .claude/
 
-# Data / Corpus
+# ───────────────────────── Data / Corpus ────────────────────────
 cases/
 dataset/
+circulars/
 images/
+v2/data/
+qdrant_storage/
 *.pptx
 *.ppt
+*.db
+*.jsonl
+*.zip
+*.pdf
 CLAUDE.md
 deployment_runbook.md
 ssh_requirements/
 
-v2/data/
-qdrant_storage/
-*.db
-*.jsonl
-*.zip
-*.pdf
-
-v2/data/
-circulars/
-qdrant_storage/
-*.db
-*.jsonl
-*.zip
-*.pdf
