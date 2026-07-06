@@ -24,7 +24,7 @@ from pydantic import BaseModel
 
 from ..providers.registry import get_generator
 from ..services import chat_store
-from ..services.remarks import (Hit, _REF_IN_TEXT, _clean_ref,
+from ..services.remarks import (Hit, _GUID_IN_TEXT, _REF_IN_TEXT, _clean_ref,
                                 _is_citation_label, _prose_refs, _ref_keys,
                                 retrieve)
 
@@ -196,7 +196,10 @@ _SYSTEM_RAG = (
     "130. Section 17(5) has NO 'exempt supplies' clause — exempt apportionment "
     "is Section 17(2)-(3); Rule 31 is a valuation rule, unrelated to blocked "
     "credit. " + _FACTS_SUPPLIER +
-    "DEPTH: match depth to the question — for multi-clause provisions "
+    "DEPTH: for a plain 'what is <provision>?' question answer in under "
+    "~250 words — definition, scope, key mechanics — then OFFER procedural/"
+    "administrative detail (officer assignments, monetary limits, forms) "
+    "instead of including it. Match depth to the question — for multi-clause provisions "
     "give the major categories and offer clause-wise detail on request, and "
     "keep tangential items (e.g. one exception the user didn't ask about) to "
     "a sentence. When citing a notification/circular, append a 3-6 word "
