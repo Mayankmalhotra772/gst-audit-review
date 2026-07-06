@@ -81,7 +81,15 @@ _FACTS_SUPPLIER = (
     "10.05.2023, CURRENT), aggregate turnover in "
     "ANY FY from 2017-18; excluded categories (SEZ units, banks/insurers/"
     "NBFC, GTA, passenger transport, cinema admission) continue. NEVER "
-    "present the ₹500cr rollout value as current. GENERAL RULE: for any "
+    "present the ₹500cr rollout value as current. "
+    "GSTR-3B LATE FEE (verified): statutory Section 47 = ₹100 CGST + ₹100 "
+    "SGST per day, cap ₹5,000 each; reduced by Ntf 64/2017-CT to ₹25+₹25/day "
+    "(nil return ₹10+₹10); COVID amnesty Ntf 52/2020-CT (Jul-2017–Jul-2020 "
+    "returns filed by 30.09.2020: nil ₹0, else cap ₹500 total); CURRENT caps "
+    "from June 2021 per Ntf 19/2021-CT by turnover: nil return ₹500 total, "
+    "AATO ≤₹1.5cr ₹2,000, ₹1.5-5cr ₹5,000, >₹5cr ₹10,000 (daily rates "
+    "unchanged). The Finance Act 2020 did NOT restructure GSTR-3B late fee — "
+    "never claim it did. GENERAL RULE: for any "
     "frequently-amended compliance threshold, anchor the value to its "
     "document's date and add that later amendments may apply unless the "
     "context shows the current position. NEVER state an issue date "
@@ -555,6 +563,11 @@ def _used_refs(answer: str, hits: list[Hit], primary: bool = True,
             continue
         m = re.search(r"(\d+[\d/.\-]*\d)", lb)
         core = (m.group(1).lower() if m else "")
+        # A real instrument number contains '/' (61/2020, 183/15/2022-GST) —
+        # a bare '47' scraped from 'SECTION 47…LEVY OF LATE FEE' must not
+        # chip because '47' appears in the answer (2026-07-06 eval).
+        if core and "/" not in core:
+            core = ""
         is_guid = any(k in low for k in ("circular", "notification", "instruction"))
         is_case = "taxmann.com" in low
         if (is_guid and core and core in ans) or (
