@@ -510,8 +510,19 @@ def get_by_reference(reference: str, limit: int = 3, as_of: str | None = None) -
                             return []
                     def _cap(t: str) -> str:
                         return t if len(t) <= 12000 else t[:12000] + " … [truncated]"
+
+                    def _disp(r) -> str:
+                        # CONSOLIDATED PAGES (2026-07-06): taxmann stores a
+                        # base notification WITH all its amendments in one
+                        # page labeled by the base number — flag that so the
+                        # header doesn't undersell the card's timeline.
+                        rf = r["title"] or r["notification_ref"] or ""
+                        if _re.match(r"(?i)\s*notification", rf) and len(
+                                _re.findall(r"(?i)NOTIFICATION NO\.", r["text"] or "")) >= 2:
+                            rf += " (as amended)"
+                        return rf
                     return [{"text": _cap(r["text"]),
-                             "reference": r["title"] or r["notification_ref"],
+                             "reference": _disp(r),
                              "source": r["src_label"] or r["src_file"] or "GST corpus (V2)",
                              "page": r["page_start"] or 0}
                             for r in v2_rows]
