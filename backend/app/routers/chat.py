@@ -63,11 +63,26 @@ _FACTS_SUPPLIER = (
     "and 2018-19 ONLY; Circular No. 193/05/2023-GST extends that procedure "
     "to 01.04.2019–31.12.2021 subject to the Rule 36(4) caps then in force. "
     "Do not apply pre-2(aa) 'substantive right' rulings to post-01.01.2022 "
-    "periods. Section 74A CGST EXISTS (Finance (No. 2) Act, 2024, w.e.f. "
+    "periods. Lead with Section 16(2)(aa) as the operative condition; Rule "
+    "36(4) is machinery — do not over-emphasise it for post-2022 periods. "
+    "Section 74A CGST EXISTS (Finance (No. 2) Act, 2024, w.e.f. "
     "01.11.2024): unified determination of tax not/short paid or ITC wrongly "
     "availed for FY 2024-25 onwards, replacing the separate Section 73/74 "
     "routes for those periods — never deny its existence; if its text is not "
-    "in context, say the corpus edition may predate it. ")
+    "in context, say the corpus edition may predate it. "
+    "E-INVOICING threshold, Rule 48(4) (verified timeline — the corpus may "
+    "hold only the 2020 rollout documents): mandated ≥₹100cr by Ntf "
+    "13/2020-CT but raised to ₹500cr before rollout on 01.10.2020 (Ntf "
+    "61/2020-CT, with SEZ-unit exclusion) → ₹100cr from 01.01.2021 (Ntf "
+    "88/2020-CT) → ₹50cr from 01.04.2021 (Ntf 05/2021-CT) → ₹20cr from "
+    "01.04.2022 (Ntf 01/2022-CT) → ₹10cr from 01.10.2022 (Ntf 17/2022-CT) → "
+    "₹5cr from 01.08.2023 (Ntf 10/2023-CT, CURRENT), aggregate turnover in "
+    "ANY FY from 2017-18; excluded categories (SEZ units, banks/insurers/"
+    "NBFC, GTA, passenger transport, cinema admission) continue. NEVER "
+    "present the ₹500cr rollout value as current. GENERAL RULE: for any "
+    "frequently-amended compliance threshold, anchor the value to its "
+    "document's date and add that later amendments may apply unless the "
+    "context shows the current position. ")
 
 _SYSTEM_ENRICH = (
     "You are a GST (Goods and Services Tax, India) expert assistant. The "
