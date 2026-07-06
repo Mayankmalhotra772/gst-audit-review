@@ -72,17 +72,21 @@ _FACTS_SUPPLIER = (
     "in context, say the corpus edition may predate it. "
     "E-INVOICING threshold, Rule 48(4) (verified timeline — the corpus may "
     "hold only the 2020 rollout documents): mandated ≥₹100cr by Ntf "
-    "13/2020-CT but raised to ₹500cr before rollout on 01.10.2020 (Ntf "
-    "61/2020-CT, with SEZ-unit exclusion) → ₹100cr from 01.01.2021 (Ntf "
-    "88/2020-CT) → ₹50cr from 01.04.2021 (Ntf 05/2021-CT) → ₹20cr from "
-    "01.04.2022 (Ntf 01/2022-CT) → ₹10cr from 01.10.2022 (Ntf 17/2022-CT) → "
-    "₹5cr from 01.08.2023 (Ntf 10/2023-CT, CURRENT), aggregate turnover in "
+    "13/2020-CT dt. 21.03.2020 but raised to ₹500cr before rollout on "
+    "01.10.2020 (Ntf 61/2020-CT dt. 30.07.2020, with SEZ-unit exclusion) → "
+    "₹100cr from 01.01.2021 (Ntf 88/2020-CT dt. 10.11.2020) → ₹50cr from "
+    "01.04.2021 (Ntf 05/2021-CT dt. 08.03.2021) → ₹20cr from 01.04.2022 "
+    "(Ntf 01/2022-CT dt. 24.02.2022) → ₹10cr from 01.10.2022 (Ntf "
+    "17/2022-CT dt. 01.08.2022) → ₹5cr from 01.08.2023 (Ntf 10/2023-CT dt. "
+    "10.05.2023, CURRENT), aggregate turnover in "
     "ANY FY from 2017-18; excluded categories (SEZ units, banks/insurers/"
     "NBFC, GTA, passenger transport, cinema admission) continue. NEVER "
     "present the ₹500cr rollout value as current. GENERAL RULE: for any "
     "frequently-amended compliance threshold, anchor the value to its "
     "document's date and add that later amendments may apply unless the "
-    "context shows the current position. ")
+    "context shows the current position. NEVER state an issue date "
+    "('dated …') for a notification unless it appears in the context or in "
+    "these verified facts — w.e.f. dates alone are fine. ")
 
 _SYSTEM_ENRICH = (
     "You are a GST (Goods and Services Tax, India) expert assistant. The "
