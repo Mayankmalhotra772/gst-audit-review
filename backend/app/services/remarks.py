@@ -136,13 +136,15 @@ _REF_IN_TEXT = re.compile(r"(?i)\b(?:Section|Rule|Schedule)\s+\d+[A-Z]?(?:\([0-9
 # Guidance cited in prose: "Circular No. 183/15/2022-GST", "Notification No. 19/2022".
 _GUID_IN_TEXT = re.compile(r"(?i)\b(circular|notification|instruction)\s+no\.?\s*([0-9]+(?:/[0-9]+)*)")
 
-# PLURAL LIST FIX (2026-07-04): prose writes "sections 73(1) and 74(1)" /
-# "Sections 29 and 30" — the singular pattern above matches NOTHING there, so
-# those provisions never became chips. Expand keyword+list into single refs.
+# PLURAL & MULTI-INSTRUMENT FIX: prose writes "sections 73(1) and 74(1)",
+# "Notification No. 10/2023-Central Tax", "Circular No. 183/2022-GST".
 _REF_LIST = re.compile(
-    r"(?i)\b(section|rule|schedule)s?\s+"
+    r"(?i)\b(section|rule|schedule|notification|circular|instruction)s?\s+"
+    r"(?:no\.?\s*)?"
     r"(\d+[A-Z]?(?:\([0-9a-z]+\))*"
+    r"(?:/[\d/]+\s*-?\s*[A-Za-z]*)?"
     r"(?:\s*(?:,|and|or)\s+\d+[A-Z]?(?:\([0-9a-z]+\))*)*)")
+
 _REF_TOK = re.compile(r"(?i)\d+[A-Z]?(?:\([0-9a-z]+\))*")
 
 

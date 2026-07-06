@@ -560,6 +560,17 @@ def _used_refs(answer: str, hits: list[Hit], primary: bool = True,
         if (is_guid and core and core in ans) or (
                 is_case and re.sub(r"\s*\([^)]*\)\s*$", "", lb).strip().lower() in ans):
             add(lb)
+    # GUIDANCE NAMED IN PROSE, GROUNDED IN HIT TEXT (2026-07-06): amending
+    # notifications live INSIDE consolidated base-ntf pages (taxmann labels
+    # them '13/2020-CENTRAL'), so label-matched chips never fired for the
+    # amendment numbers the answer cites. Chip a prose-cited instrument when
+    # its number appears in retrieved text — still grounded; the popup
+    # resolves it via the v2 text-search lane.
+    _blob = " ".join((h.text or "")[:6000] for h in hits).lower()
+    for gm in _GUID_IN_TEXT.finditer(answer or ""):
+        kind, num = gm.group(1).title(), gm.group(2)
+        if num and num.lower() in _blob:
+            add(f"{kind} No. {num}")
     # Fallback only for substantive answers — a one-liner ("Hello!") must
     # never carry statute chips (2026-07-05: "hi" got Section 50/16 chips).
     if not out and primary and len((answer or "").strip()) >= 120:
