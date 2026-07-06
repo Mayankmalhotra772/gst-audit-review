@@ -120,12 +120,36 @@ def get_conn():
 def init_db() -> None:
     with get_conn() as conn:
         conn.executescript(SCHEMA)
-        # Automatic Table of Contents Chunk Exclusion:
+        # Automatic Table of Contents Chunk Exclusion.
+        # TIGHTENED 2026-07-06: the old predicate ran on EVERY startup and
+        # excluded any chunk whose TEXT merely contained 'ARRANGEMENT OF
+        # SECTIONS' anywhere, plus every bare-law chunk with page_end<=15 —
+        # including page_end=0/NULL parser fallbacks. It silently nuked the
+        # three titled 'section 74A' chunks (74A popups showed text-mention
+        # noise instead). Now: only header-area matches, only untitled-or-
+        # non-statute chunks, and only real page numbers.
         conn.execute("""
-            UPDATE chunks SET excluded = 1 
-            WHERE (page_end <= 15 AND source_id IN (SELECT id FROM sources WHERE filename LIKE '%Bare-Law%'))
-               OR text LIKE '%ARRANGEMENT OF SECTIONS%' 
-               OR text LIKE '%Table of Contents%'
+            UPDATE chunks SET excluded = 1
+            WHERE (
+                  (page_end BETWEEN 1 AND 15 AND source_id IN
+                     (SELECT id FROM sources WHERE filename LIKE '%Bare-Law%'))
+               OR substr(text, 1, 300) LIKE '%ARRANGEMENT OF SECTIONS%'
+               OR substr(text, 1, 300) LIKE '%Table of Contents%'
+            )
+            AND LOWER(COALESCE(title,'')) NOT LIKE 'section %'
+            AND LOWER(COALESCE(title,'')) NOT LIKE 'rule %'
+            AND LOWER(COALESCE(title,'')) NOT LIKE 'schedule%'
+        """)
+        # Repair rows the old predicate wrongly excluded (idempotent): titled
+        # statute chunks outside the genuine TOC page range come back.
+        conn.execute("""
+            UPDATE chunks SET excluded = 0
+            WHERE excluded = 1
+              AND (LOWER(COALESCE(title,'')) LIKE 'section %'
+                   OR LOWER(COALESCE(title,'')) LIKE 'rule %'
+                   OR LOWER(COALESCE(title,'')) LIKE 'schedule%')
+              AND NOT (page_end BETWEEN 1 AND 15 AND source_id IN
+                     (SELECT id FROM sources WHERE filename LIKE '%Bare-Law%'))
         """)
 
 
