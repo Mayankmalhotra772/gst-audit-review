@@ -35,7 +35,11 @@ class QueryPlan:
     pins: list[str] = field(default_factory=list)     # citation keys
     legacy_ok: bool = False
     judgment_only: bool = False
+    boost_instrument: str = ""    # 'instruction'|'notification'|'circular' named in query → blend boost (soft, never a filter)
     text: str = ""
+
+
+_INSTR_WORD_RE = re.compile(r"(?i)\b(instructions?|notifications?|circulars?)\b")
 
 
 def plan_query(q: str) -> QueryPlan:
@@ -72,6 +76,10 @@ def plan_query(q: str) -> QueryPlan:
         else:                                                  # bare year
             p.as_of = f"{g[0]}-12-31"
         break
+
+    im = _INSTR_WORD_RE.search(q or "")
+    if im:
+        p.boost_instrument = im.group(1).lower().rstrip("s")
 
     for _et, key, _sp in extract_refs(q or ""):
         if key not in p.pins:
