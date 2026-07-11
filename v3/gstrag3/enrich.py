@@ -59,8 +59,7 @@ def _one(client, row) -> tuple[int, dict | None]:
     try:
         r = client.chat.completions.create(
             model=settings.llm_model, temperature=0.2, max_tokens=700,
-            response_format={"type": "json_schema",
-                             "json_schema": {"name": "enrich", "schema": SCHEMA}},
+            extra_body={"guided_json": SCHEMA},
             messages=[{"role": "system", "content": _SYS},
                       {"role": "user", "content": src}])
         gen = json.loads(r.choices[0].message.content)
@@ -69,6 +68,11 @@ def _one(client, row) -> tuple[int, dict | None]:
         return row["id"], gen
     except Exception as exc:
         print(f"[enrich] {row['id']}: {exc}")
+        try:
+            if 'r' in locals() and r.choices:
+                print(f"[enrich] {row['id']} raw response: {r.choices[0].message}")
+        except Exception:
+            pass
         return row["id"], None
 
 
