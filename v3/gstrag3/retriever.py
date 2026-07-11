@@ -200,11 +200,20 @@ def retrieve(query: str, top_k: int | None = None, as_of_date: str | None = None
         if target not in order:
             order.append(target)
 
-    rows = get_chunks_by_ids(order[:120] + list(child_hit.values()))
-    stat_lane = [rows[c] for c in order if c in rows
+    # Fetch statute/guidance head + judgment lane SEPARATELY: at 107k judgment
+    # chunks the top judgments often sit beyond fused rank 120 — truncating
+    # `order` first starved the lane entirely (golden judgment 0/4).
+    # `order` holds collapsed PARENT ids, which `types` (built on the child-
+    # level `wide` list) may not cover — light second lookup.
+    ptypes = get_chunk_types(order[:400])
+    stat_ids = [c for c in order
+                if ptypes.get(c, {}).get("doc_type") != "judgment"][:120]
+    judg_ids = [c for c in order
+                if ptypes.get(c, {}).get("doc_type") == "judgment"][:settings.judg_fused_lane]
+    rows = get_chunks_by_ids(stat_ids + judg_ids + list(child_hit.values()))
+    stat_lane = [rows[c] for c in stat_ids if c in rows
                  and rows[c]["doc_type"] != "judgment"]
-    judg_lane = [rows[c] for c in order if c in rows
-                 and rows[c]["doc_type"] == "judgment"][:settings.judg_fused_lane]
+    judg_lane = [rows[c] for c in judg_ids if c in rows]
 
     # act filter on FTS-leg leakage + legacy default-exclude
     if plan.acts:
@@ -258,12 +267,21 @@ def retrieve(query: str, top_k: int | None = None, as_of_date: str | None = None
         blended.append((score, r))
     ordered = [r for _s, r in sorted(blended, key=lambda x: -x[0])]
 
+    # JUDGMENT LEAD (V2 T8.6, gate-proven): a case-seeking query has its top
+    # judgment markedly MORE dense-similar than its top statute — lead with it.
+    top_j = vec_judg[0][1] if vec_judg else None
+    top_s = vec_stat[0][1] if vec_stat else None
+    judgment_lead = bool(judg_lane and top_j is not None and top_s is not None
+                         and (top_j - top_s) >= settings.judg_lead_margin)
+
     if plan.judgment_only:
         final_rows = judg_lane[:top_k]
     else:
+        stream = ([judg_lane[0]] + ordered + judg_lane[1:]) if judgment_lead \
+            else (ordered + judg_lane)
         final_rows = []
         guid = judg = 0
-        for r in ordered + judg_lane:
+        for r in stream:
             if len(final_rows) >= top_k:
                 break
             dt = r["doc_type"]
@@ -276,6 +294,20 @@ def retrieve(query: str, top_k: int | None = None, as_of_date: str | None = None
             guid += dt in _GUIDANCE
             judg += dt == "judgment"
             final_rows.append(r)
+        # RESERVED JUDGMENT SLOT: statute must not monopolize top_k when case
+        # law is present — golden judgment queries died with 0 judgment slots
+        # (V3 regression vs V2, 2026-07-11). Swap the last statute row out.
+        if (judg_lane and judg == 0 and len(final_rows) >= top_k
+                and len(final_rows) >= 3          # never evict rank-1/2 (top_k=1/2 stays statute)
+                and not (plan.doc_types and "judgment" not in plan.doc_types)):
+            # merit-based eviction only: the judgment must have OUT-FUSED the
+            # last statute row — a blanket swap cost paraphrased 0.65→0.45.
+            jr = rank_of.get(child_hit.get(judg_lane[0]["id"], judg_lane[0]["id"]),
+                             len(fused))
+            er = rank_of.get(child_hit.get(final_rows[-1]["id"], final_rows[-1]["id"]),
+                             len(fused))
+            if jr < er and final_rows[-1]["id"] not in pin_ids:
+                final_rows[-1] = judg_lane[0]
 
     hits: list[Hit] = []
     with get_conn() as conn:
