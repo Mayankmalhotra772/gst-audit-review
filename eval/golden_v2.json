@@ -564,232 +564,232 @@
   {
    "id": 71,
    "category": "notification",
-   "query": "Section 9 Of The Central Goods And Services Tax Act, 2017 - Levy And Collection Of Tax - Cgst Rate Schedule No",
-   "expected": [
-    "src:1/2017",
-    "src:104010000000051688.html"
-   ]
-  },
-  {
-   "id": 72,
-   "category": "notification",
-   "query": "Section 47, Read With Section 128 Of The Central Goods And Services Tax Act, 2017 - Return - Levy Of Late Fee ",
+   "query": "notification regarding Amendment In Notification No. 73/2017-Central Tax, Dated 29-12-2017 (2017)",
    "expected": [
     "src:73/2017",
     "src:104010000000094248.html"
    ]
   },
   {
-   "id": 73,
+   "id": 72,
    "category": "notification",
-   "query": "Section 39, Read With Sections 37, 38 And 168, Of The Central Goods And Services Tax Act, 2017 - Returns - Fur",
+   "query": "notification regarding Amendment In Notification No.30/2017-Central Tax, Dated 11-9-2017 (2017)",
    "expected": [
     "src:30/2017",
     "src:104010000000052908.html"
    ]
   },
   {
-   "id": 74,
+   "id": 73,
    "category": "notification",
-   "query": "Section 37, Read With Section 168 Of The Central Goods And Services Tax Act, 2017 - Returns - Extension Of Tim",
+   "query": "notification regarding Amendment In Notification No. 83/2020-Central Tax, Dated 10-11-2020 (2020)",
    "expected": [
     "src:83/2020",
     "src:104010000000104352.html"
    ]
   },
   {
-   "id": 75,
+   "id": 74,
    "category": "notification",
-   "query": "Central Goods And Services Tax (Amendment) Rules, 2024 - Amendment In Rule 80",
-   "expected": [
-    "src:2/2024",
-    "src:104010000000105979.html"
-   ]
-  },
-  {
-   "id": 76,
-   "category": "notification",
-   "query": "Section 47, Read With Section 128, Of The Central Gst Act, 2017 - Returns - Levy Of Late Fee - Waiver Of Late ",
+   "query": "notification regarding Waiver Of Late Fee Payable By Specified Classes Of Taxpayers (2018)",
    "expected": [
     "src:41/2018",
     "src:104010000000058731.html"
    ]
   },
   {
-   "id": 77,
+   "id": 75,
    "category": "notification",
-   "query": "Section 23, Read With Section 9, Of The Central Goods And Services Tax Act, 2017, Registration - Persons Not L",
-   "expected": [
-    "src:5/2017",
-    "src:104010000000051166.html"
-   ]
-  },
-  {
-   "id": 78,
-   "category": "notification",
-   "query": "Section 9 Of The Central Goods And Services Tax Act, 2017 - Levy And Collection Of Tax - Cgst Rate Schedule Fo",
+   "query": "notification regarding Amendment In Notification No. 9/2025-Central Tax (Rate)[G.S.R. 641(E)], Dated 17-9-2025 (2025)",
    "expected": [
     "src:9/2025",
     "src:104010000000115674.html"
    ]
   },
   {
-   "id": 79,
+   "id": 76,
    "category": "notification",
-   "query": "Section 55 Of The Cgst Act, 2017 - Refund In Certain Cases - Notified Specialised Agencies Entitled To Claim A",
+   "query": "notification regarding Notified Specialised Agencies Entitled To Claim A Refund Of Taxes Paid On Supplies Of Goods Or Services Or Bot (2017)",
    "expected": [
     "src:16/2017",
     "src:104010000000051328.html"
    ]
   },
   {
-   "id": 80,
+   "id": 77,
    "category": "notification",
-   "query": "Section 9, Read With Sections 11, 15 And 16 Of The Central Goods And Services Tax Act, 2017 - Levy And Collect",
+   "query": "notification regarding Amendment In Notification No. 11/2017-Central Tax (Rate), Dated 28-6-2017 (2017)",
    "expected": [
     "src:11/2017",
     "src:104010000000064628.html"
    ]
   },
   {
-   "id": 81,
+   "id": 78,
    "category": "notification",
-   "query": "Section 47, Read With Section 128, Of The Central Goods And Services Tax Act, 2017 - Return - Levy Of Late Fee",
+   "query": "notification regarding Waiver Of Late Fee For Furnishing Return In Form Gstr-3B -Amendment In Notification No. 76/2018 (2018)",
    "expected": [
     "src:76/2018",
     "src:104010000000066531.html"
    ]
   },
   {
-   "id": 82,
+   "id": 79,
    "category": "notification",
-   "query": "Central Goods And Services Tax (Eighth Amendment) Rules, 2019 - Amendment In Rule 48",
+   "query": "notification regarding Amendment In Notification No. 1/2017-Central Tax (Rate), Dated 28-6-2017 (2017)",
    "expected": [
-    "src:68/2019",
-    "src:104010000000064721.html"
+    "src:1/2017",
+    "src:104010000000101920.html"
    ]
   },
   {
-   "id": 83,
+   "id": 80,
    "category": "notification",
-   "query": "Central Goods And Services Tax (Third Amendment) Rules, 2023 - Insertion Of Rules 31B And 31C",
+   "query": "notification regarding Insertion Of Rules 31B And 31C (2023)",
    "expected": [
     "src:45/2023",
     "src:104010000000104481.html"
    ]
   },
   {
-   "id": 84,
+   "id": 81,
    "category": "notification",
-   "query": "Central Goods And Services Tax (Third Amendment) Rules, 2022 - Amendment In Form Gstr-9",
-   "expected": [
-    "src:22/2022",
-    "src:104010000000101562.html"
-   ]
-  },
-  {
-   "id": 85,
-   "category": "notification",
-   "query": "Section 11, Read With Section 9 Of The Central Goods And Services Tax Act, 2017 - Power To Grant Exemption Fro",
+   "query": "notification regarding Amendment In Notification No. 2/2022-Central Tax (Rate), Dated 31-3-2022 (2022)",
    "expected": [
     "src:2/2022",
     "src:104010000000099357.html"
    ]
   },
   {
-   "id": 86,
+   "id": 82,
    "category": "notification",
-   "query": "Central Goods And Services Tax Rules, 2017 - Notified Date On Which Provisions Of Serial Numbers 2(I) And 2(Ii",
+   "query": "notification regarding Notified Date On Which Provisions Of Serial Numbers 2(I) And 2(Ii) Of Central Goods And Services Tax (Sixth Am (2017)",
    "expected": [
     "src:74/2017",
     "src:104010000000054029.html"
    ]
   },
   {
-   "id": 87,
+   "id": 83,
    "category": "notification",
-   "query": "Section 11 Of The Central Goods And Services Tax Act, 2017 - Power To Grant Exemption From Tax - Cgst Exempt S",
+   "query": "notification regarding Amendment In Notification No. 12/2017-Central Tax (Rate), Dated 28-6-2017 (2017)",
    "expected": [
     "src:12/2017",
     "src:104010000000068739.html"
    ]
   },
   {
-   "id": 88,
+   "id": 84,
    "category": "notification",
-   "query": "Section 39 Of The Central Goods And Services Tax Act, 2017, Read With Rule 61 Of The Central Goods And Service",
+   "query": "notification regarding Amendment In Notification No. 29/2020 (2020)",
    "expected": [
     "src:29/2020",
     "src:104010000000066536.html"
    ]
   },
   {
-   "id": 89,
+   "id": 85,
    "category": "notification",
-   "query": "Section 5 Of The Central Goods And Services Tax Act, 2017, Read With Section 3 Of The Integrated Goods And Ser",
+   "query": "notification regarding Appointment Of Officers To Pass Decision Or Orders In Respect Of Notices Issued To Specified Noticees By Offic (2024)",
    "expected": [
     "src:28/2024",
     "src:104010000000108934.html"
    ]
   },
   {
-   "id": 90,
+   "id": 86,
    "category": "notification",
-   "query": "Section 148, Read With Sections 16, 22 And 40 Of The Central Goods And Services Tax Act, 2017 - Special Proced",
+   "query": "notification regarding Amendment In Notification No. 11/2020-Central Tax , Dated 21-3-2020 (2020)",
    "expected": [
     "src:11/2020",
     "src:104010000000066706.html"
    ]
   },
   {
-   "id": 91,
+   "id": 87,
    "category": "notification",
-   "query": "Section 39 Of The Central Goods And Services Tax Act, 2017, Read With Rule 61 Of The Central Goods And Service",
+   "query": "notification regarding Amendment In Notification No. 44/2019-Central Tax, Dated 9-10-2019 (2019)",
    "expected": [
     "src:44/2019-CENTRAL",
     "src:104010000000064714.html"
    ]
   },
   {
-   "id": 92,
+   "id": 88,
    "category": "notification",
-   "query": "Section 39, Read With Sections 37 And 38, Of The Cgst Act, 2017 And Rule 61 Of The Cgst Rules, 2017 - Returns ",
+   "query": "notification regarding Filing Of Form No. Gstr 3B (2017)",
    "expected": [
     "src:23/2017",
     "src:104010000000051989.html"
    ]
   },
   {
-   "id": 93,
+   "id": 89,
    "category": "notification",
-   "query": "Section 39 Of The Central Goods And Services Tax Act, 2017, Read With Rule 65 Of The Central Goods And Service",
+   "query": "notification regarding Supersession Of Notification No. 26/2017-Central Tax, Dated 28-8-2017 (2017)",
    "expected": [
     "src:26/2017",
     "src:104010000000052726.html"
    ]
   },
   {
-   "id": 94,
+   "id": 90,
    "category": "notification",
-   "query": "Section 31 Of The Central Goods And Services Tax Act, 2017, Read With Rule 46 Of The Central Goods And Service",
+   "query": "notification regarding Invoice Issued By Registered Person Having Aggregate Turnover Exceeding Five Hundred Crore Rupees To An Unregi (2019)",
    "expected": [
     "src:72/2019-CENTRAL",
     "src:104010000000064718.html"
    ]
   },
   {
-   "id": 95,
+   "id": 91,
    "category": "notification",
-   "query": "Section 12, Read With Section 10, Of The Central Goods And Services Tax Act, 2017 - Supply Of Goods - Time Of ",
+   "query": "notification regarding Registered Person Whose Aggregate Turnover In Preceding Financial Year Did Not Exceed One Crore And Fifty Lakh (2017)",
    "expected": [
     "src:40/2017-CENTRAL",
     "src:104010000000052748.html"
    ]
   },
   {
+   "id": 92,
+   "category": "notification",
+   "query": "notification regarding Amendment In Notification No.4/2017-Central Tax (Rate), Dated 28-6-2017 (2017)",
+   "expected": [
+    "src:4/2017",
+    "src:104010000000056743.html"
+   ]
+  },
+  {
+   "id": 93,
+   "category": "notification",
+   "query": "notification regarding Amendment In Rules 21, 46, 49, 66, 67, 87, 91, 92, 94, 128, 129, 132, 133, 138, 138E, Form Gst Reg-01, Form Gs (2019)",
+   "expected": [
+    "src:31/2019-CENTRAL",
+    "src:104010000000062559.html"
+   ]
+  },
+  {
+   "id": 94,
+   "category": "notification",
+   "query": "notification regarding Amendment In Rules 24, 45, 96 & 96A (2017)",
+   "expected": [
+    "src:51/2017",
+    "src:104010000000052883.html"
+   ]
+  },
+  {
+   "id": 95,
+   "category": "notification",
+   "query": "notification regarding Exemption To Specified Goods (2021)",
+   "expected": [
+    "src:5/2021",
+    "src:104010000000094354.html"
+   ]
+  },
+  {
    "id": 96,
    "category": "circular",
-   "query": "Section 39, Read With Sections 37 And 38, Of The Central Goods And Services Tax Act, 2017 - Returns - Furnishi",
+   "query": "circular regarding Filing Of Returns Under Gst (2017)",
    "expected": [
     "src:26/26/2017-GST",
     "src:104010000000054023.html"
@@ -798,7 +798,7 @@
   {
    "id": 97,
    "category": "circular",
-   "query": "Section 11 Of The Central Gst Act, 2017 - Power To Grant Exemption From Tax - Cgst Exempt Services (Nil Rated ",
+   "query": "circular regarding Cgst Exempt Services (Nil Rated Services) -Applicability Of Gst On Ambulance Services Provided To Government B (2018)",
    "expected": [
     "src:51/25/2018-GST",
     "src:104010000000057858.html"
@@ -807,7 +807,7 @@
   {
    "id": 98,
    "category": "circular",
-   "query": "Mandatory Furnishing Of Correct And Proper Information Of Inter-State Supplies And Amount Of Ineligible/Blocke",
+   "query": "circular regarding Mandatory Furnishing Of Correct And Proper Information Of Inter-State Supplies And Amount Of Ineligible/Blocke (2022)",
    "expected": [
     "src:170/02/2022-GST",
     "src:104010000000099303.html"
@@ -816,7 +816,7 @@
   {
    "id": 99,
    "category": "circular",
-   "query": "Section 17, Read With Section 18 Of The Central Goods And Services Tax Act, 2017 And Rule 41 Of The Central Go",
+   "query": "circular regarding Clarification In Respect Of Apportionment Of Input Tax Credit (Itc) In Cases Of Business Reorganization Under  (2020)",
    "expected": [
     "src:133/03/2020-GST",
     "src:104010000000066461.html"
@@ -825,7 +825,7 @@
   {
    "id": 100,
    "category": "circular",
-   "query": "Section 168 Read With Section 9 And Section 10 Of The Cgst Act, 2017 And Read With Rule 6 Of The Cgst Rules, 2",
+   "query": "circular regarding Effective Date Of Denial Of Option To Pay Tax Under The Composition Scheme (2018)",
    "expected": [
     "src:77/51/2018-GST",
     "src:104010000000060077.html"
@@ -834,7 +834,7 @@
   {
    "id": 101,
    "category": "circular",
-   "query": "Section 68 Of The Central Gst Act, 2017 Read With Rule 138 Of The Cgst Rules, 2017 - E-Way Bill - E-Way Bill I",
+   "query": "circular regarding E-Way Bill In Case Of Storing Of Goods In Godown Of Transporter (2018)",
    "expected": [
     "src:61/35/2018-GST",
     "src:104010000000058728.html"
@@ -843,7 +843,7 @@
   {
    "id": 102,
    "category": "circular",
-   "query": "Manner Of Filing Refund Of Unutilized Itc On Account Of Export Of Electricity",
+   "query": "circular regarding Manner Of Filing Refund Of Unutilized Itc On Account Of Export Of Electricity (2022)",
    "expected": [
     "src:175/07/2022-GST",
     "src:104010000000099308.html"
@@ -852,7 +852,7 @@
   {
    "id": 103,
    "category": "circular",
-   "query": "Clarification Regarding Refund Of Igst Paid On Import In Case Of Risky Exporters",
+   "query": "circular regarding Clarification Regarding Refund Of Igst Paid On Import In Case Of Risky Exporters (2019)",
    "expected": [
     "src:22/2019-CUSTOM",
     "src:104010000000062911.html"
@@ -861,7 +861,7 @@
   {
    "id": 104,
    "category": "circular",
-   "query": "Rule 55, Read With Rule 138, Of The Central Goods And Services Tax Rules, 2017 And Section 5 Of The Integrated",
+   "query": "circular regarding Clarification On Issues Wherein Goods Are Moved Within State Or From Another State Of Registration To Another  (2017)",
    "expected": [
     "src:10/10/2017-GST",
     "src:104010000000052783.html"
@@ -870,7 +870,7 @@
   {
    "id": 105,
    "category": "circular",
-   "query": "Clarification Regarding Gst Rates And Classification Of Certain Goods Based On The Recommendations Of Gst Coun",
+   "query": "circular regarding Clarification Regarding Gst Rates And Classification Of Certain Goods Based On The Recommendations Of Gst Coun (2023)",
    "expected": [
     "src:200/12/2023-GST",
     "src:104010000000104001.html"
@@ -879,7 +879,7 @@
   {
    "id": 106,
    "category": "circular",
-   "query": "Section 39 Of The Central Goods And Services Tax Act, 2017 - Returns - Furnishing Of - Mentioning Details Of I",
+   "query": "circular regarding Mentioning Details Of Inter-State Supplies Made To Unregistered Persons In Table 3.2 Of Form Gstr-3B And Table (2019)",
    "expected": [
     "src:89/08/2019-GST",
     "src:104010000000060258.html"
@@ -888,7 +888,7 @@
   {
    "id": 107,
    "category": "circular",
-   "query": "Section 9 Of The Central Goods And Services Tax Act, 2017 - Levy And Collection - Clarification Regarding Gst ",
+   "query": "circular regarding Clarification Regarding Gst Rates And Classification (Goods) Based On The Recommendations Of The Gst Council I (2024)",
    "expected": [
     "src:229/23/2024-GST",
     "src:104010000000107254.html"
@@ -897,7 +897,7 @@
   {
    "id": 108,
    "category": "circular",
-   "query": "Section 54 Of The Central Goods And Services Tax Act, 2017, Read With Section 20 Of The Integrated Goods And S",
+   "query": "circular regarding Extension In Sb005 Alternate Mechanism (2021)",
    "expected": [
     "src:5/2021-CUSTOMS",
     "src:104010000000070535.html"
@@ -906,7 +906,7 @@
   {
    "id": 109,
    "category": "circular",
-   "query": "Clarification Regarding Tax Payment Made For Supply Of Warehoused Goods While Being Deposited In A Customs Bon",
+   "query": "circular regarding Clarification Regarding Tax Payment Made For Supply Of Warehoused Goods While Being Deposited In A Customs Bon (2019)",
    "expected": [
     "src:91/10/2019-GST",
     "src:104010000000060260.html"
@@ -915,7 +915,7 @@
   {
    "id": 110,
    "category": "circular",
-   "query": "Clarification Regarding Jurisdiction In Cases Involving Migration/ Transfer Of Taxable Persons From One Jurisd",
+   "query": "circular regarding Clarification Regarding Jurisdiction In Cases Involving Migration/ Transfer Of Taxable Persons From One Jurisd (2026)",
    "expected": [
     "src:255/01/2026-GST",
     "src:104010000000116314.html"
@@ -924,7 +924,7 @@
   {
    "id": 111,
    "category": "instruction",
-   "query": "Special Refund And Drawback Disposal Drive - Implementation Of Decision To Expedite Pending Refund And Drawbac",
+   "query": "instruction regarding Implementation Of Decision To Expedite Pending Refund And Drawback Claims (2020)",
    "expected": [
     "src:03/2020-CUSTOMS",
     "src:104010000000066550.html"
@@ -933,127 +933,127 @@
   {
    "id": 112,
    "category": "instruction",
-   "query": "Instruction No. 01/2021-22 [Gst-Inv]",
-   "expected": [
-    "src:01/2021-22",
-    "src:Instruction-01-21-22.pdf"
-   ]
-  },
-  {
-   "id": 113,
-   "category": "instruction",
-   "query": "Manner Of Processing And Sanction Of Igst Refunds, Withheld In Terms Of Clause (C) Of Sub-Rule (4) Of Rule 96,",
+   "query": "instruction regarding Manner Of Processing And Sanction Of Igst Refunds, Withheld In Terms Of Clause (C) Of Sub-Rule (4) Of Rule 96, (2022)",
    "expected": [
     "src:4/2022-GST",
     "src:104010000000101641.html"
    ]
   },
   {
-   "id": 114,
+   "id": 113,
    "category": "instruction",
-   "query": "51. H. Gst/Inv/I Nstructions/21-22",
+   "query": "instruction regarding 51. H. Gst/Inv/I Nstructions/21-22 (2025)",
    "expected": [
     "src:01/2025-GST",
     "src:ins-gst-01-2025.pdf"
    ]
   },
   {
-   "id": 115,
+   "id": 114,
    "category": "instruction",
-   "query": "Standard Operating Procedure For Scrutiny Of Returns For Fy 2019-20 Onwards",
+   "query": "instruction regarding Standard Operating Procedure For Scrutiny Of Returns For Fy 2019-20 Onwards (2023)",
    "expected": [
     "src:2/2023-GST",
     "src:104010000000103506.html"
    ]
   },
   {
-   "id": 116,
+   "id": 115,
    "category": "instruction",
-   "query": "Instruction No. 03/2023-Gst",
-   "expected": [
-    "src:03/2023-GST",
-    "src:ins-gst-no-03-2023.pdf"
-   ]
-  },
-  {
-   "id": 117,
-   "category": "instruction",
-   "query": "Guidelines For Second Special All-India Drive Against Fake Registrations",
+   "query": "instruction regarding Guidelines For Second Special All-India Drive Against Fake Registrations (2024)",
    "expected": [
     "src:2/2024-GST",
     "src:104010000000107565.html"
    ]
   },
   {
-   "id": 118,
+   "id": 116,
    "category": "instruction",
-   "query": "F. No. Gst/Inv/Instructions/2022-23",
-   "expected": [
-    "src:01/2022-23",
-    "src:Instructuon-No-01-2022-23-INV.pdf"
-   ]
-  },
-  {
-   "id": 119,
-   "category": "instruction",
-   "query": "Central Gst Act, 2017 - Gstin Requirement For Purpose Of Import And Export",
+   "query": "instruction regarding Gstin Requirement For Purpose Of Import And Export (2017)",
    "expected": [
     "src:10/2017-CUSTOMS",
     "src:104010000000057591.html"
    ]
   },
   {
-   "id": 120,
+   "id": 117,
    "category": "instruction",
-   "query": "Implementation Of Special Refund And Drawback Disposal Drive From 15-5-2021 To 31-5-2021",
+   "query": "instruction regarding Implementation Of Special Refund And Drawback Disposal Drive From 15-5-2021 To 31-5-2021 (2021)",
    "expected": [
     "src:10/2021-CUSTOMS",
     "src:104010000000094113.html"
    ]
   },
   {
-   "id": 121,
+   "id": 118,
    "category": "instruction",
-   "query": "Deposit Of Tax During Course Of Search, Inspection Or Investigation",
+   "query": "instruction regarding Deposit Of Tax During Course Of Search, Inspection Or Investigation (2022)",
    "expected": [
     "src:1/2022-23",
     "src:104010000000098979.html"
    ]
   },
   {
-   "id": 122,
+   "id": 119,
    "category": "instruction",
-   "query": "Section 54 Of The Central Goods And Services Tax Act, 2017 - Refunds Instructions Regarding Refund Of Igst Pai",
+   "query": "instruction regarding Refunds Instructions Regarding Refund Of Igst Paid On Exports Of Goods Done From Non- Edi Sites (2018)",
    "expected": [
     "src:20/2018-CUSTOMS",
     "src:104010000000059825.html"
    ]
   },
   {
-   "id": 123,
+   "id": 120,
    "category": "instruction",
-   "query": "Instruction No. 02/2024-Gst",
-   "expected": [
-    "src:02/2024-GST",
-    "src:ins-gst-no-02-2024.pdf"
-   ]
-  },
-  {
-   "id": 124,
-   "category": "instruction",
-   "query": "Guidelines For Special All-India Drive Against Fake Registrations",
+   "query": "instruction regarding Guidelines For Special All-India Drive Against Fake Registrations (2023)",
    "expected": [
     "src:1/2023-GST",
     "src:104010000000103405.html"
    ]
   },
   {
-   "id": 125,
+   "id": 121,
    "category": "instruction",
-   "query": "Section 54 Of The Central Goods And Services Tax Act, 2017 - Refund Of Tax - Implementation Of Decision To Exp",
+   "query": "instruction regarding Implementation Of Decision To Expedite Pending Refund Claims (2020)",
    "expected": [
     "src:2/1/2020-GST",
     "src:104010000000066551.html"
+   ]
+  },
+  {
+   "id": 122,
+   "category": "instruction",
+   "query": "instruction regarding Guidelines For Recovery Proceedings Under The Provisions Of Section 79 Of The Cgst Act, 2017 In Cases Covered  (2022)",
+   "expected": [
+    "src:1/2022-GST",
+    "src:104010000000097452.html"
+   ]
+  },
+  {
+   "id": 123,
+   "category": "instruction",
+   "query": "instruction regarding I 9. Gst/Inv/Instructions/2021-22 (2022)",
+   "expected": [
+    "src:04/2022-23",
+    "src:Instructuon-No-04-2022-23-INV.pdf"
+   ]
+  },
+  {
+   "id": 124,
+   "category": "instruction",
+   "query": "instruction regarding Directions Of Hon'Ble Supreme Court In Matter Of Slp Nos. 4322-4324/2019 (2019)",
+   "expected": [
+    "src:2/2019-20",
+    "src:104010000000099929.html"
+   ]
+  },
+  {
+   "id": 125,
+   "category": "instruction",
+   "query": "instruction regarding Grievance Redressal Mechanism For Processing Of Application For Gst Registration (2025)",
+   "expected": [
+    "src:4/2025-GST",
+    "src:104010000000111452.html"
    ]
   },
   {
@@ -1125,11 +1125,44 @@
    "category": "judgment_issue",
    "query": "judgments on e-way bill expired detention",
    "expected": [
-    "src:Directorate General of GST I",
+    "src:Directorate General of GST",
     "src:MNS Enterprises",
     "src:Maruti Enterprises",
     "src:Ranjeet Kumar Poddar",
-    "src:Tvl.Sri Balajee Udyog"
+    "src:Tvl.Sri Balajee Udyog",
+    "src:Kishan Cement Stores",
+    "src:M R K Enterprises",
+    "src:Hansraj Gurjar",
+    "src:Devendra Surana",
+    "src:Vijay Laxmi Trading",
+    "src:Jageswar Saw",
+    "src:S.N. Trading Company",
+    "src:Jamaludin",
+    "src:Florida Solvent (P.) Ltd",
+    "src:Golden Traders",
+    "src:Santosh Wadhwani",
+    "src:Ashok Traders",
+    "src:Goodwill Traders",
+    "src:DSP Metalliks",
+    "src:Manoja Kumar Nayak",
+    "src:Additional Commissioner of",
+    "src:Nitin Hiralal Jain",
+    "src:Grayeye IT Systems (P.) Lt",
+    "src:Macmet Engineering Ltd",
+    "src:Mahesh Kumar Agarwala",
+    "src:Cosmo Granites (P.) Ltd",
+    "src:Tenet Networks (P.) Ltd",
+    "src:Ratul Talukdar",
+    "src:Pacific Cyber Technology (",
+    "src:Gas Trade International",
+    "src:Gopal Enterprises",
+    "src:Shri Baba Traders",
+    "src:Balkrishna Industries Ltd",
+    "src:Videojet Technologies (P.)",
+    "src:Vivek Verma",
+    "src:Pramod Kumar Nanda",
+    "src:S. Umashankar",
+    "src:Narendra Choudhary"
    ]
   },
   {
@@ -1137,11 +1170,44 @@
    "category": "judgment_issue",
    "query": "case law where e-way bill expired detention was considered",
    "expected": [
-    "src:Directorate General of GST I",
+    "src:Directorate General of GST",
     "src:MNS Enterprises",
     "src:Maruti Enterprises",
     "src:Ranjeet Kumar Poddar",
-    "src:Tvl.Sri Balajee Udyog"
+    "src:Tvl.Sri Balajee Udyog",
+    "src:Kishan Cement Stores",
+    "src:M R K Enterprises",
+    "src:Hansraj Gurjar",
+    "src:Devendra Surana",
+    "src:Vijay Laxmi Trading",
+    "src:Jageswar Saw",
+    "src:S.N. Trading Company",
+    "src:Jamaludin",
+    "src:Florida Solvent (P.) Ltd",
+    "src:Golden Traders",
+    "src:Santosh Wadhwani",
+    "src:Ashok Traders",
+    "src:Goodwill Traders",
+    "src:DSP Metalliks",
+    "src:Manoja Kumar Nayak",
+    "src:Additional Commissioner of",
+    "src:Nitin Hiralal Jain",
+    "src:Grayeye IT Systems (P.) Lt",
+    "src:Macmet Engineering Ltd",
+    "src:Mahesh Kumar Agarwala",
+    "src:Cosmo Granites (P.) Ltd",
+    "src:Tenet Networks (P.) Ltd",
+    "src:Ratul Talukdar",
+    "src:Pacific Cyber Technology (",
+    "src:Gas Trade International",
+    "src:Gopal Enterprises",
+    "src:Shri Baba Traders",
+    "src:Balkrishna Industries Ltd",
+    "src:Videojet Technologies (P.)",
+    "src:Vivek Verma",
+    "src:Pramod Kumar Nanda",
+    "src:S. Umashankar",
+    "src:Narendra Choudhary"
    ]
   },
   {
@@ -1149,11 +1215,45 @@
    "category": "judgment_issue",
    "query": "judgments on cancellation of registration restored",
    "expected": [
-    "src:DG Anti Profiteering, Direct",
-    "src:Huma Power & Tower (P.) Ltd",
+    "src:DG Anti Profiteering, Dire",
+    "src:Huma Power & Tower (P.) Lt",
     "src:MD. Nekib Hussain",
     "src:SRK Traders",
-    "src:Impact Inc"
+    "src:Impact Inc",
+    "src:Mohit Singh",
+    "src:Subhankar Golder",
+    "src:Sree Gopal Rice Mill",
+    "src:Holiday Air Travels",
+    "src:Sarla Enterprises",
+    "src:Hem Chandra Sharma",
+    "src:4655 Jagdish Singh Basera ",
+    "src:AWE Global Logistics",
+    "src:Shakib Qureshi",
+    "src:Vodafone Idea Ltd",
+    "src:Vishwas Enterprises",
+    "src:Tvl.Sri Balajee Udyog",
+    "src:Thar Solar Irrigation",
+    "src:J.N. Lighting India LLP",
+    "src:Skva Rubber Solution (P.) ",
+    "src:Tadikamalla Prabhudas Cont",
+    "src:Goyal Brothers",
+    "src:Creative Technomates",
+    "src:Lrs of Krishan Lal",
+    "src:A One Industries",
+    "src:Nijumoni Gogoi",
+    "src:Sagar Enterprise",
+    "src:Arun Metal Industries",
+    "src:Muskan Trading Company",
+    "src:Tvl.Dimora",
+    "src:Surya Sreebhavani Infrastr",
+    "src:M R K Enterprises",
+    "src:North Steel India",
+    "src:Sri Laxmi Narasimha Metals",
+    "src:Devendra Surana",
+    "src:Divyashakti Chemicals",
+    "src:Girivar Alloys (P.) Ltd",
+    "src:Abarna Enterprises",
+    "src:Rameshwari Narpatram Bishn"
    ]
   },
   {
@@ -1161,11 +1261,45 @@
    "category": "judgment_issue",
    "query": "case law where cancellation of registration restored was considered",
    "expected": [
-    "src:DG Anti Profiteering, Direct",
-    "src:Huma Power & Tower (P.) Ltd",
+    "src:DG Anti Profiteering, Dire",
+    "src:Huma Power & Tower (P.) Lt",
     "src:MD. Nekib Hussain",
     "src:SRK Traders",
-    "src:Impact Inc"
+    "src:Impact Inc",
+    "src:Mohit Singh",
+    "src:Subhankar Golder",
+    "src:Sree Gopal Rice Mill",
+    "src:Holiday Air Travels",
+    "src:Sarla Enterprises",
+    "src:Hem Chandra Sharma",
+    "src:4655 Jagdish Singh Basera ",
+    "src:AWE Global Logistics",
+    "src:Shakib Qureshi",
+    "src:Vodafone Idea Ltd",
+    "src:Vishwas Enterprises",
+    "src:Tvl.Sri Balajee Udyog",
+    "src:Thar Solar Irrigation",
+    "src:J.N. Lighting India LLP",
+    "src:Skva Rubber Solution (P.) ",
+    "src:Tadikamalla Prabhudas Cont",
+    "src:Goyal Brothers",
+    "src:Creative Technomates",
+    "src:Lrs of Krishan Lal",
+    "src:A One Industries",
+    "src:Nijumoni Gogoi",
+    "src:Sagar Enterprise",
+    "src:Arun Metal Industries",
+    "src:Muskan Trading Company",
+    "src:Tvl.Dimora",
+    "src:Surya Sreebhavani Infrastr",
+    "src:M R K Enterprises",
+    "src:North Steel India",
+    "src:Sri Laxmi Narasimha Metals",
+    "src:Devendra Surana",
+    "src:Divyashakti Chemicals",
+    "src:Girivar Alloys (P.) Ltd",
+    "src:Abarna Enterprises",
+    "src:Rameshwari Narpatram Bishn"
    ]
   },
   {
@@ -1177,7 +1311,40 @@
     "src:IBA Crafts (P.) Ltd",
     "src:GHS Traders",
     "src:SNS Minerals (P.) Ltd",
-    "src:Techno Waxchem (P.) Ltd"
+    "src:Techno Waxchem (P.) Ltd",
+    "src:Corning Technologies India",
+    "src:Abarna Match Industries",
+    "src:Surya Textile",
+    "src:Triune Project (P.) Ltd",
+    "src:Zoetis Pharmaceutical Rese",
+    "src:Suvida Traders",
+    "src:Wingtech Mobile Communicat",
+    "src:Kvn Fmcg (P.) Ltd",
+    "src:Valmet Flow Control (P.) L",
+    "src:Apollo India Services LLP",
+    "src:Varian Medical Systems Int",
+    "src:Lupin Ltd",
+    "src:Interglobe Aviation Ltd",
+    "src:Kishan Cement Stores",
+    "src:Asma Automobiles (P.) Ltd",
+    "src:Mahanadi Exporttek (P.) Lt",
+    "src:Midas Tankers (P.) Ltd",
+    "src:Marathon Electric India (P",
+    "src:Fateh Education Consulting",
+    "src:DG Anti Profiteering, Dire",
+    "src:Charan Singh Surjit Singh ",
+    "src:Akay Natural Ingredients (",
+    "src:Arawali Engineers",
+    "src:Biotech Pest Control India",
+    "src:CHEC-TPL line 4 joint vent",
+    "src:K Line India (P.) Ltd",
+    "src:Modern Traders",
+    "src:V Ships india (P.) Ltd",
+    "src:Abis Exports India (P.) lt",
+    "src:Infinx Services (P.) Ltd",
+    "src:Celebration Blenders & Dis",
+    "src:J.K. Papad Industries",
+    "src:Director General of Anti-P"
    ]
   },
   {
@@ -1189,7 +1356,40 @@
     "src:IBA Crafts (P.) Ltd",
     "src:GHS Traders",
     "src:SNS Minerals (P.) Ltd",
-    "src:Techno Waxchem (P.) Ltd"
+    "src:Techno Waxchem (P.) Ltd",
+    "src:Corning Technologies India",
+    "src:Abarna Match Industries",
+    "src:Surya Textile",
+    "src:Triune Project (P.) Ltd",
+    "src:Zoetis Pharmaceutical Rese",
+    "src:Suvida Traders",
+    "src:Wingtech Mobile Communicat",
+    "src:Kvn Fmcg (P.) Ltd",
+    "src:Valmet Flow Control (P.) L",
+    "src:Apollo India Services LLP",
+    "src:Varian Medical Systems Int",
+    "src:Lupin Ltd",
+    "src:Interglobe Aviation Ltd",
+    "src:Kishan Cement Stores",
+    "src:Asma Automobiles (P.) Ltd",
+    "src:Mahanadi Exporttek (P.) Lt",
+    "src:Midas Tankers (P.) Ltd",
+    "src:Marathon Electric India (P",
+    "src:Fateh Education Consulting",
+    "src:DG Anti Profiteering, Dire",
+    "src:Charan Singh Surjit Singh ",
+    "src:Akay Natural Ingredients (",
+    "src:Arawali Engineers",
+    "src:Biotech Pest Control India",
+    "src:CHEC-TPL line 4 joint vent",
+    "src:K Line India (P.) Ltd",
+    "src:Modern Traders",
+    "src:V Ships india (P.) Ltd",
+    "src:Abis Exports India (P.) lt",
+    "src:Infinx Services (P.) Ltd",
+    "src:Celebration Blenders & Dis",
+    "src:J.K. Papad Industries",
+    "src:Director General of Anti-P"
    ]
   },
   {
@@ -1197,11 +1397,46 @@
    "category": "judgment_issue",
    "query": "judgments on personal hearing natural justice violation",
    "expected": [
-    "src:Huma Power & Tower (P.) Ltd",
+    "src:Huma Power & Tower (P.) Lt",
     "src:Tvl. Narumanam Spices",
     "src:Mishra Security Services",
     "src:Federal Bank Ltd",
-    "src:Bengal Cold Rollers (P.) Ltd"
+    "src:Bengal Cold Rollers (P.) L",
+    "src:Jai Durga Readymade Collec",
+    "src:PEI Industries",
+    "src:Punj Lloyd Ltd.-Varaha Inf",
+    "src:Abi Brothers Ice Plant",
+    "src:P. Sankar Lorry Body Labou",
+    "src:Mohit Singh",
+    "src:Janardan Panda",
+    "src:Saraswati Spinning and Wea",
+    "src:4655 Jagdish Singh Basera ",
+    "src:Avik Televentures (P.) Ltd",
+    "src:International Homoeo Resea",
+    "src:AWE Global Logistics",
+    "src:Sunshine International Agr",
+    "src:Vinayaga Die Stamping",
+    "src:Zoetis Pharmaceutical Rese",
+    "src:Venkateswararaja",
+    "src:Wingtech Mobile Communicat",
+    "src:Manas Traders",
+    "src:Tvl.Sri Balajee Udyog",
+    "src:Apollo India Services LLP",
+    "src:Thar Solar Irrigation",
+    "src:Tata Steel Ltd",
+    "src:Gunji Veeranjaneyulu",
+    "src:Varian Medical Systems Int",
+    "src:J.N. Lighting India LLP",
+    "src:Skva Rubber Solution (P.) ",
+    "src:Shyam Electric",
+    "src:Sun International Ltd",
+    "src:Taiyo Nippon Sanso India (",
+    "src:Ess Ess Enterprises and El",
+    "src:Sarthak Earthmovers and Bu",
+    "src:Nadagouda Roadlines (P.) L",
+    "src:Kishan Cement Stores",
+    "src:Lrs of Krishan Lal",
+    "src:Nijumoni Gogoi"
    ]
   },
   {
@@ -1209,11 +1444,46 @@
    "category": "judgment_issue",
    "query": "case law where personal hearing natural justice violation was considered",
    "expected": [
-    "src:Huma Power & Tower (P.) Ltd",
+    "src:Huma Power & Tower (P.) Lt",
     "src:Tvl. Narumanam Spices",
     "src:Mishra Security Services",
     "src:Federal Bank Ltd",
-    "src:Bengal Cold Rollers (P.) Ltd"
+    "src:Bengal Cold Rollers (P.) L",
+    "src:Jai Durga Readymade Collec",
+    "src:PEI Industries",
+    "src:Punj Lloyd Ltd.-Varaha Inf",
+    "src:Abi Brothers Ice Plant",
+    "src:P. Sankar Lorry Body Labou",
+    "src:Mohit Singh",
+    "src:Janardan Panda",
+    "src:Saraswati Spinning and Wea",
+    "src:4655 Jagdish Singh Basera ",
+    "src:Avik Televentures (P.) Ltd",
+    "src:International Homoeo Resea",
+    "src:AWE Global Logistics",
+    "src:Sunshine International Agr",
+    "src:Vinayaga Die Stamping",
+    "src:Zoetis Pharmaceutical Rese",
+    "src:Venkateswararaja",
+    "src:Wingtech Mobile Communicat",
+    "src:Manas Traders",
+    "src:Tvl.Sri Balajee Udyog",
+    "src:Apollo India Services LLP",
+    "src:Thar Solar Irrigation",
+    "src:Tata Steel Ltd",
+    "src:Gunji Veeranjaneyulu",
+    "src:Varian Medical Systems Int",
+    "src:J.N. Lighting India LLP",
+    "src:Skva Rubber Solution (P.) ",
+    "src:Shyam Electric",
+    "src:Sun International Ltd",
+    "src:Taiyo Nippon Sanso India (",
+    "src:Ess Ess Enterprises and El",
+    "src:Sarthak Earthmovers and Bu",
+    "src:Nadagouda Roadlines (P.) L",
+    "src:Kishan Cement Stores",
+    "src:Lrs of Krishan Lal",
+    "src:Nijumoni Gogoi"
    ]
   },
   {
@@ -1225,7 +1495,41 @@
     "src:SRK Traders",
     "src:Elitecon International Ltd",
     "src:Aurosis Enterprises",
-    "src:P. Sankar Lorry Body Labour "
+    "src:P. Sankar Lorry Body Labou",
+    "src:Amit Engineers",
+    "src:Sunshine International Agr",
+    "src:Vinayaga Die Stamping",
+    "src:Sun International Ltd",
+    "src:Stunning Dentistry",
+    "src:Shah and Shahi Foreign Tra",
+    "src:A One Industries",
+    "src:Srinivasa Agencies",
+    "src:Subbaiah Gas Agency",
+    "src:North Steel India",
+    "src:Mohammed Kamran",
+    "src:G.S. and Company",
+    "src:Darwin Platform Infrastruc",
+    "src:Poddaturi Rajeshwar",
+    "src:Weightrack India (P.) Ltd",
+    "src:Vijayalakshmi Housing",
+    "src:Gujral Sons",
+    "src:PVR Enterprises",
+    "src:Tex Fab India",
+    "src:Sri Sai Krishna Enterprise",
+    "src:Rollmet LLP",
+    "src:Navin Vishwanathan",
+    "src:Maa Kali Industries Propri",
+    "src:Foodlink F & B Holdings (I",
+    "src:B. B. Metal",
+    "src:Santosh Wadhwani",
+    "src:Additional Commissioner of",
+    "src:Selvaraj",
+    "src:Ratan Modi",
+    "src:Purushottam Jairam & compa",
+    "src:Tvl. Palepu Pharma (P) Ltd",
+    "src:Patra Enterprises",
+    "src:HRD Commercial Industrial ",
+    "src:Gulermak TPL Pune Metro Jo"
    ]
   },
   {
@@ -1237,7 +1541,41 @@
     "src:SRK Traders",
     "src:Elitecon International Ltd",
     "src:Aurosis Enterprises",
-    "src:P. Sankar Lorry Body Labour "
+    "src:P. Sankar Lorry Body Labou",
+    "src:Amit Engineers",
+    "src:Sunshine International Agr",
+    "src:Vinayaga Die Stamping",
+    "src:Sun International Ltd",
+    "src:Stunning Dentistry",
+    "src:Shah and Shahi Foreign Tra",
+    "src:A One Industries",
+    "src:Srinivasa Agencies",
+    "src:Subbaiah Gas Agency",
+    "src:North Steel India",
+    "src:Mohammed Kamran",
+    "src:G.S. and Company",
+    "src:Darwin Platform Infrastruc",
+    "src:Poddaturi Rajeshwar",
+    "src:Weightrack India (P.) Ltd",
+    "src:Vijayalakshmi Housing",
+    "src:Gujral Sons",
+    "src:PVR Enterprises",
+    "src:Tex Fab India",
+    "src:Sri Sai Krishna Enterprise",
+    "src:Rollmet LLP",
+    "src:Navin Vishwanathan",
+    "src:Maa Kali Industries Propri",
+    "src:Foodlink F & B Holdings (I",
+    "src:B. B. Metal",
+    "src:Santosh Wadhwani",
+    "src:Additional Commissioner of",
+    "src:Selvaraj",
+    "src:Ratan Modi",
+    "src:Purushottam Jairam & compa",
+    "src:Tvl. Palepu Pharma (P) Ltd",
+    "src:Patra Enterprises",
+    "src:HRD Commercial Industrial ",
+    "src:Gulermak TPL Pune Metro Jo"
    ]
   },
   {
@@ -1246,10 +1584,43 @@
    "query": "judgments on arrest during GST investigation",
    "expected": [
     "src:Harish Wadhwani",
-    "src:Directorate General of GST I",
+    "src:Directorate General of GST",
     "src:Ashish Tyagi",
     "src:Pradeep Goyal",
-    "src:Baldeep Singh Sapra"
+    "src:Baldeep Singh Sapra",
+    "src:Shakib Qureshi",
+    "src:Asim Kumar",
+    "src:Umang Garg",
+    "src:Sushant Goel",
+    "src:Keyur Jayendrabhai Patel",
+    "src:Abdul Karim",
+    "src:Mohammed Kamran",
+    "src:Devendra Surana",
+    "src:Vivek Garg (Corpus)",
+    "src:[2026] 185 taxmann.com 760",
+    "src:Jagadish Upadhyay",
+    "src:Santosh Wadhwani",
+    "src:Divay Mohindru",
+    "src:Anil Singh",
+    "src:Rishi Nand Kishore Gupta",
+    "src:Rohitkumar Parsotambhai Sa",
+    "src:Naveen Tayal",
+    "src:Mohit Joshi",
+    "src:Sahil Jain",
+    "src:King Raj",
+    "src:Keyur Dipakkumar Shah",
+    "src:Aman Singhania",
+    "src:Shivam Gupta",
+    "src:Saurabh Bansal",
+    "src:Sameer Malik",
+    "src:Pramod Kumar Agarwal",
+    "src:Panchanan Sardar",
+    "src:Jaydeep Mukeshbhai Virani",
+    "src:Jai Kumar Aggarwal",
+    "src:Sarthak Jain",
+    "src:Smurti Waghdhare",
+    "src:Gautam Kumar",
+    "src:Anil Kumar Gupta"
    ]
   },
   {
@@ -1258,10 +1629,43 @@
    "query": "case law where arrest during GST investigation was considered",
    "expected": [
     "src:Harish Wadhwani",
-    "src:Directorate General of GST I",
+    "src:Directorate General of GST",
     "src:Ashish Tyagi",
     "src:Pradeep Goyal",
-    "src:Baldeep Singh Sapra"
+    "src:Baldeep Singh Sapra",
+    "src:Shakib Qureshi",
+    "src:Asim Kumar",
+    "src:Umang Garg",
+    "src:Sushant Goel",
+    "src:Keyur Jayendrabhai Patel",
+    "src:Abdul Karim",
+    "src:Mohammed Kamran",
+    "src:Devendra Surana",
+    "src:Vivek Garg (Corpus)",
+    "src:[2026] 185 taxmann.com 760",
+    "src:Jagadish Upadhyay",
+    "src:Santosh Wadhwani",
+    "src:Divay Mohindru",
+    "src:Anil Singh",
+    "src:Rishi Nand Kishore Gupta",
+    "src:Rohitkumar Parsotambhai Sa",
+    "src:Naveen Tayal",
+    "src:Mohit Joshi",
+    "src:Sahil Jain",
+    "src:King Raj",
+    "src:Keyur Dipakkumar Shah",
+    "src:Aman Singhania",
+    "src:Shivam Gupta",
+    "src:Saurabh Bansal",
+    "src:Sameer Malik",
+    "src:Pramod Kumar Agarwal",
+    "src:Panchanan Sardar",
+    "src:Jaydeep Mukeshbhai Virani",
+    "src:Jai Kumar Aggarwal",
+    "src:Sarthak Jain",
+    "src:Smurti Waghdhare",
+    "src:Gautam Kumar",
+    "src:Anil Kumar Gupta"
    ]
   },
   {
@@ -1273,7 +1677,42 @@
     "src:Ram Chandra Sahoo",
     "src:Samarpan Jain",
     "src:Surya Textile",
-    "src:Shreyash Retail (P.) Ltd"
+    "src:Shreyash Retail (P.) Ltd",
+    "src:Suf Enterprises",
+    "src:Refex Industries Ltd",
+    "src:NZS Traders (P.) Ltd",
+    "src:Acruti Design Services",
+    "src:Hemang Bipin Varaiya",
+    "src:Manoja Kumar Nayak",
+    "src:Sri Padmavathi Marketing",
+    "src:Kalaimahal Cements (P.) Lt",
+    "src:Jupiter Ventures",
+    "src:Gulermak TPL Pune Metro Jo",
+    "src:Dwarkadhish Metals",
+    "src:V.V.Iron Steel Company (P.",
+    "src:Sonalika Enterprises",
+    "src:Rite Equipments (P.) Ltd",
+    "src:Rajendra Narayan Mohanty",
+    "src:Pharma Trading Corporation",
+    "src:KJV Alloys Conductors (P.)",
+    "src:Hoscar System (P.) Ltd",
+    "src:Geena Garments",
+    "src:Creative Enterprises",
+    "src:Flipkart Internet (P.) Ltd",
+    "src:Dua Metals",
+    "src:Gopal Metal Stores",
+    "src:N. Ramkhuar Narasimhan",
+    "src:Vee Kay Concast (P.) Ltd",
+    "src:SPL Motors (P.) Ltd",
+    "src:Alstom Transport India Ltd",
+    "src:Dar Al Handasah Consultant",
+    "src:Li and Fung (India) (P.) L",
+    "src:Jaikara Fastners",
+    "src:Gurasees Sales Corporation",
+    "src:Jyoti Agro",
+    "src:Mrs. Anjita Dokania",
+    "src:Sanket Mittal",
+    "src:RDTMT Steels (India) (P.) "
    ]
   },
   {
@@ -1285,7 +1724,42 @@
     "src:Ram Chandra Sahoo",
     "src:Samarpan Jain",
     "src:Surya Textile",
-    "src:Shreyash Retail (P.) Ltd"
+    "src:Shreyash Retail (P.) Ltd",
+    "src:Suf Enterprises",
+    "src:Refex Industries Ltd",
+    "src:NZS Traders (P.) Ltd",
+    "src:Acruti Design Services",
+    "src:Hemang Bipin Varaiya",
+    "src:Manoja Kumar Nayak",
+    "src:Sri Padmavathi Marketing",
+    "src:Kalaimahal Cements (P.) Lt",
+    "src:Jupiter Ventures",
+    "src:Gulermak TPL Pune Metro Jo",
+    "src:Dwarkadhish Metals",
+    "src:V.V.Iron Steel Company (P.",
+    "src:Sonalika Enterprises",
+    "src:Rite Equipments (P.) Ltd",
+    "src:Rajendra Narayan Mohanty",
+    "src:Pharma Trading Corporation",
+    "src:KJV Alloys Conductors (P.)",
+    "src:Hoscar System (P.) Ltd",
+    "src:Geena Garments",
+    "src:Creative Enterprises",
+    "src:Flipkart Internet (P.) Ltd",
+    "src:Dua Metals",
+    "src:Gopal Metal Stores",
+    "src:N. Ramkhuar Narasimhan",
+    "src:Vee Kay Concast (P.) Ltd",
+    "src:SPL Motors (P.) Ltd",
+    "src:Alstom Transport India Ltd",
+    "src:Dar Al Handasah Consultant",
+    "src:Li and Fung (India) (P.) L",
+    "src:Jaikara Fastners",
+    "src:Gurasees Sales Corporation",
+    "src:Jyoti Agro",
+    "src:Mrs. Anjita Dokania",
+    "src:Sanket Mittal",
+    "src:RDTMT Steels (India) (P.) "
    ]
   },
   {
@@ -1297,7 +1771,41 @@
     "src:Creators Constructions",
     "src:Federal Bank Ltd",
     "src:S. S. Iron & Steel",
-    "src:Directorate General of Goods"
+    "src:Directorate General of Goo",
+    "src:Kallettumkara Service Co-O",
+    "src:Dev Trading Company",
+    "src:Bengal Cold Rollers (P.) L",
+    "src:Sree Balaji Shipping",
+    "src:4655 Jagdish Singh Basera ",
+    "src:Amit Engineers",
+    "src:AWE Global Logistics",
+    "src:Balasubramanian",
+    "src:Vodafone Idea Ltd",
+    "src:Bhupender Kumar",
+    "src:Suvida Traders",
+    "src:Manas Traders",
+    "src:Tvl.Sri Balajee Udyog",
+    "src:Abdul Rahiman Kunju",
+    "src:Tata Steel Ltd",
+    "src:Varian Medical Systems Int",
+    "src:Samujjal Phukan",
+    "src:Sathavahana Associates",
+    "src:Sameer P. Shiraguppi",
+    "src:Taiyo Nippon Sanso India (",
+    "src:Stunning Dentistry",
+    "src:Sarthak Earthmovers and Bu",
+    "src:Ms. Riyan Enterprises",
+    "src:Kishan Cement Stores",
+    "src:Arun Metal Industries",
+    "src:Mohd. Naseem Khan",
+    "src:NHD Motors",
+    "src:State of Uttar Pradesh",
+    "src:North Steel India",
+    "src:Ascensia Diabetes Care Ind",
+    "src:Dnc Infrastructure (P.) Lt",
+    "src:Comfort Battery",
+    "src:V.M. & Co",
+    "src:Rajnish Kumar"
    ]
   },
   {
@@ -1309,7 +1817,41 @@
     "src:Creators Constructions",
     "src:Federal Bank Ltd",
     "src:S. S. Iron & Steel",
-    "src:Directorate General of Goods"
+    "src:Directorate General of Goo",
+    "src:Kallettumkara Service Co-O",
+    "src:Dev Trading Company",
+    "src:Bengal Cold Rollers (P.) L",
+    "src:Sree Balaji Shipping",
+    "src:4655 Jagdish Singh Basera ",
+    "src:Amit Engineers",
+    "src:AWE Global Logistics",
+    "src:Balasubramanian",
+    "src:Vodafone Idea Ltd",
+    "src:Bhupender Kumar",
+    "src:Suvida Traders",
+    "src:Manas Traders",
+    "src:Tvl.Sri Balajee Udyog",
+    "src:Abdul Rahiman Kunju",
+    "src:Tata Steel Ltd",
+    "src:Varian Medical Systems Int",
+    "src:Samujjal Phukan",
+    "src:Sathavahana Associates",
+    "src:Sameer P. Shiraguppi",
+    "src:Taiyo Nippon Sanso India (",
+    "src:Stunning Dentistry",
+    "src:Sarthak Earthmovers and Bu",
+    "src:Ms. Riyan Enterprises",
+    "src:Kishan Cement Stores",
+    "src:Arun Metal Industries",
+    "src:Mohd. Naseem Khan",
+    "src:NHD Motors",
+    "src:State of Uttar Pradesh",
+    "src:North Steel India",
+    "src:Ascensia Diabetes Care Ind",
+    "src:Dnc Infrastructure (P.) Lt",
+    "src:Comfort Battery",
+    "src:V.M. & Co",
+    "src:Rajnish Kumar"
    ]
   },
   {
@@ -1319,9 +1861,43 @@
    "expected": [
     "src:DG Anti Profiteering",
     "src:MNS Enterprises",
-    "src:DG Anti Profiteering, Direct",
+    "src:DG Anti Profiteering, Dire",
     "src:Abdul Gafoor M",
-    "src:Mohit Singh"
+    "src:Mohit Singh",
+    "src:Directorate General of Goo",
+    "src:Mega Flex Plastics Ltd",
+    "src:Bengal Cold Rollers (P.) L",
+    "src:Assistant Commissioner (An",
+    "src:Maruti Enterprises",
+    "src:Giri Transport Company",
+    "src:CG Tollway Ltd",
+    "src:Shakib Qureshi",
+    "src:Ranjeet Kumar Poddar",
+    "src:Zakir Steel",
+    "src:Bhupender Kumar",
+    "src:Tvl.Sri Balajee Udyog",
+    "src:Samujjal Phukan",
+    "src:Sona Enterprises",
+    "src:Srivalli Shipping and Tran",
+    "src:Creative Technomates",
+    "src:Kishan Cement Stores",
+    "src:Unitech Engineers, In re (",
+    "src:Bhimas Hotels (P.) Ltd",
+    "src:Chief Commissioner of Cent",
+    "src:Nijumoni Gogoi",
+    "src:Tvl. SAM Enterprises",
+    "src:Midas Tankers (P.) Ltd",
+    "src:NE Ferro and Alloys (P.) L",
+    "src:M R K Enterprises",
+    "src:Abdul Karim",
+    "src:Transafe Services Ltd",
+    "src:D P Jain & Co. Infrastruct",
+    "src:SVR Developers",
+    "src:Hansraj Gurjar",
+    "src:Gunjan Surgical and Scient",
+    "src:Devendra Surana",
+    "src:Akay Natural Ingredients (",
+    "src:V.M. & Co"
    ]
   },
   {
@@ -1331,172 +1907,182 @@
    "expected": [
     "src:DG Anti Profiteering",
     "src:MNS Enterprises",
-    "src:DG Anti Profiteering, Direct",
+    "src:DG Anti Profiteering, Dire",
     "src:Abdul Gafoor M",
-    "src:Mohit Singh"
+    "src:Mohit Singh",
+    "src:Directorate General of Goo",
+    "src:Mega Flex Plastics Ltd",
+    "src:Bengal Cold Rollers (P.) L",
+    "src:Assistant Commissioner (An",
+    "src:Maruti Enterprises",
+    "src:Giri Transport Company",
+    "src:CG Tollway Ltd",
+    "src:Shakib Qureshi",
+    "src:Ranjeet Kumar Poddar",
+    "src:Zakir Steel",
+    "src:Bhupender Kumar",
+    "src:Tvl.Sri Balajee Udyog",
+    "src:Samujjal Phukan",
+    "src:Sona Enterprises",
+    "src:Srivalli Shipping and Tran",
+    "src:Creative Technomates",
+    "src:Kishan Cement Stores",
+    "src:Unitech Engineers, In re (",
+    "src:Bhimas Hotels (P.) Ltd",
+    "src:Chief Commissioner of Cent",
+    "src:Nijumoni Gogoi",
+    "src:Tvl. SAM Enterprises",
+    "src:Midas Tankers (P.) Ltd",
+    "src:NE Ferro and Alloys (P.) L",
+    "src:M R K Enterprises",
+    "src:Abdul Karim",
+    "src:Transafe Services Ltd",
+    "src:D P Jain & Co. Infrastruct",
+    "src:SVR Developers",
+    "src:Hansraj Gurjar",
+    "src:Gunjan Surgical and Scient",
+    "src:Devendra Surana",
+    "src:Akay Natural Ingredients (",
+    "src:V.M. & Co"
    ]
   },
   {
    "id": 152,
-   "category": "judgment_issue",
-   "query": "judgments on anti-profiteering",
+   "category": "multi_hop",
+   "query": "Which notification note Section 51 of the CGST Act and what does that notification say?",
    "expected": [
-    "src:DG Anti Profiteering",
-    "src:DG Anti Profiteering, Direct",
-    "src:DG Anti Profiteering, Direct",
-    "src:DG Anti Profiteering, Direct",
-    "src:DG Anti Profiteering, Direct"
+    "src:50/2018",
+    "Section 51"
    ]
   },
   {
    "id": 153,
-   "category": "judgment_issue",
-   "query": "case law where anti-profiteering was considered",
+   "category": "multi_hop",
+   "query": "Which notification substituted Section 51 of the CGST Act and what does that notification say?",
    "expected": [
-    "src:DG Anti Profiteering",
-    "src:DG Anti Profiteering, Direct",
-    "src:DG Anti Profiteering, Direct",
-    "src:DG Anti Profiteering, Direct",
-    "src:DG Anti Profiteering, Direct"
+    "src:92/2020",
+    "Section 51"
    ]
   },
   {
    "id": 154,
    "category": "multi_hop",
-   "query": "Which notification inserted Section 5 of the CGST Act and what does that notification say?",
+   "query": "Which notification inserted Rule 96 of the CGST Rules and what does that notification say?",
    "expected": [
-    "src:17/2024",
-    "Section 5"
+    "src:75/2017",
+    "Rule 96"
    ]
   },
   {
    "id": 155,
    "category": "multi_hop",
-   "query": "Which notification inserted Rule 86 of the CGST Rules and what does that notification say?",
+   "query": "Which notification inserted Rule 59 of the CGST Rules and what does that notification say?",
    "expected": [
-    "src:16/2020",
-    "Rule 86"
+    "src:27/2021",
+    "Rule 59"
    ]
   },
   {
    "id": 156,
    "category": "multi_hop",
-   "query": "Which notification inserted Rule 21 of the CGST Rules and what does that notification say?",
+   "query": "Which notification inserted Section 16 of the CGST Act and what does that notification say?",
    "expected": [
-    "src:94/2020",
-    "Rule 21"
+    "src:28/2023",
+    "Section 16"
    ]
   },
   {
    "id": 157,
    "category": "multi_hop",
-   "query": "Which notification inserted Rule 117 of the CGST Rules and what does that notification say?",
+   "query": "Which notification omitted Section 152 of the CGST Act and what does that notification say?",
    "expected": [
-    "src:48/2018",
-    "Rule 117"
+    "src:39/2021",
+    "Section 152"
    ]
   },
   {
    "id": 158,
    "category": "multi_hop",
-   "query": "Which notification substituted Rule 159 of the CGST Rules and what does that notification say?",
+   "query": "Which notification inserted Rule 46A of the CGST Rules and what does that notification say?",
    "expected": [
-    "src:40/2021",
-    "Rule 159"
+    "src:26/2022",
+    "Rule 46A"
    ]
   },
   {
    "id": 159,
    "category": "multi_hop",
-   "query": "Which notification substituted Section 54 of the CGST Act and what does that notification say?",
+   "query": "Which notification inserted Section 49 of the CGST Act and what does that notification say?",
    "expected": [
-    "src:2/2019",
-    "Section 54"
+    "src:17/2024",
+    "Section 49"
    ]
   },
   {
    "id": 160,
    "category": "multi_hop",
-   "query": "Which notification inserted Section 74 of the CGST Act and what does that notification say?",
+   "query": "Which notification substituted Rule 138 of the CGST Rules and what does that notification say?",
    "expected": [
-    "src:17/2024",
-    "Section 74"
+    "src:94/2020",
+    "Rule 138"
    ]
   },
   {
    "id": 161,
    "category": "multi_hop",
-   "query": "Which notification inserted Section 10 of the CGST Act and what does that notification say?",
+   "query": "Which notification inserted Rule 89 of the CGST Rules and what does that notification say?",
    "expected": [
-    "src:17/2024",
-    "Section 10"
+    "src:26/2022",
+    "Rule 89"
    ]
   },
   {
    "id": 162,
    "category": "multi_hop",
-   "query": "Which notification substituted Section 2 of the CGST Act and what does that notification say?",
+   "query": "Which notification inserted Rule 21A of the CGST Rules and what does that notification say?",
    "expected": [
-    "src:28/2023",
-    "Section 2"
+    "src:94/2020",
+    "Rule 21A"
    ]
   },
   {
    "id": 163,
    "category": "multi_hop",
-   "query": "Which notification inserted Section 2 of the CGST Act and what does that notification say?",
+   "query": "Which notification inserted Rule 40 of the CGST Rules and what does that notification say?",
    "expected": [
-    "src:48/2023",
-    "Section 2"
+    "src:12/2024",
+    "Rule 40"
    ]
   },
   {
    "id": 164,
    "category": "multi_hop",
-   "query": "Which notification inserted Section 52 of the CGST Act and what does that notification say?",
+   "query": "Which notification substituted Rule 54 of the CGST Rules and what does that notification say?",
    "expected": [
-    "src:28/2023",
-    "Section 52"
+    "src:55/2017",
+    "Rule 54"
    ]
   },
   {
    "id": 165,
    "category": "multi_hop",
-   "query": "Which notification substituted Rule 62 of the CGST Rules and what does that notification say?",
+   "query": "Which notification substituted Section 130 of the CGST Act and what does that notification say?",
    "expected": [
-    "src:20/2019",
-    "Rule 62"
+    "src:39/2021",
+    "Section 130"
    ]
   },
   {
    "id": 166,
    "category": "multi_hop",
-   "query": "Which notification inserted Rule 91 of the CGST Rules and what does that notification say?",
+   "query": "Which notification substituted Rule 9 of the CGST Rules and what does that notification say?",
    "expected": [
-    "src:49/2019",
-    "Rule 91"
+    "src:94/2020",
+    "Rule 9"
    ]
   },
   {
    "id": 167,
-   "category": "multi_hop",
-   "query": "Which notification inserted Rule 138C of the CGST Rules and what does that notification say?",
-   "expected": [
-    "src:28/2018",
-    "Rule 138C"
-   ]
-  },
-  {
-   "id": 168,
-   "category": "multi_hop",
-   "query": "Which notification inserted Rule 21 of the CGST Rules and what does that notification say?",
-   "expected": [
-    "src:19/2022",
-    "Rule 21"
-   ]
-  },
-  {
-   "id": 169,
    "category": "paraphrased",
    "query": "ITC availed in GSTR-3B exceeds credit reflected in GSTR-2B",
    "expected": [
@@ -1506,7 +2092,7 @@
    ]
   },
   {
-   "id": 170,
+   "id": 168,
    "category": "paraphrased",
    "query": "Supplier did not file GSTR-1 and the recipient's credit is not appearing in 2B",
    "expected": [
@@ -1516,7 +2102,7 @@
    ]
   },
   {
-   "id": 171,
+   "id": 169,
    "category": "paraphrased",
    "query": "Turnover declared in GSTR-1 does not match GSTR-3B",
    "expected": [
@@ -1526,7 +2112,7 @@
    ]
   },
   {
-   "id": 172,
+   "id": 170,
    "category": "paraphrased",
    "query": "ITC claimed on invoices older than the September deadline of the next year",
    "expected": [
@@ -1534,7 +2120,7 @@
    ]
   },
   {
-   "id": 173,
+   "id": 171,
    "category": "paraphrased",
    "query": "Credit availed but payment to supplier not made within 180 days",
    "expected": [
@@ -1543,7 +2129,7 @@
    ]
   },
   {
-   "id": 174,
+   "id": 172,
    "category": "paraphrased",
    "query": "ITC claimed on motor vehicles used for directors' travel",
    "expected": [
@@ -1551,7 +2137,7 @@
    ]
   },
   {
-   "id": 175,
+   "id": 173,
    "category": "paraphrased",
    "query": "ITC on food, beverages and outdoor catering for employees",
    "expected": [
@@ -1559,7 +2145,7 @@
    ]
   },
   {
-   "id": 176,
+   "id": 174,
    "category": "paraphrased",
    "query": "Common credit used for taxable and exempt supplies not reversed proportionately",
    "expected": [
@@ -1569,7 +2155,7 @@
    ]
   },
   {
-   "id": 177,
+   "id": 175,
    "category": "paraphrased",
    "query": "Tax collected from customers but not deposited with the government",
    "expected": [
@@ -1577,7 +2163,7 @@
    ]
   },
   {
-   "id": 178,
+   "id": 176,
    "category": "paraphrased",
    "query": "No opportunity of personal hearing was given before passing the adverse order",
    "expected": [
@@ -1585,7 +2171,7 @@
    ]
   },
   {
-   "id": 179,
+   "id": 177,
    "category": "paraphrased",
    "query": "Order passed beyond the limitation period for issuing notice",
    "expected": [
@@ -1594,7 +2180,7 @@
    ]
   },
   {
-   "id": 180,
+   "id": 178,
    "category": "paraphrased",
    "query": "Suppression of taxable turnover detected during audit with intent to evade",
    "expected": [
@@ -1602,7 +2188,7 @@
    ]
   },
   {
-   "id": 181,
+   "id": 179,
    "category": "paraphrased",
    "query": "Registered person failed to file returns for six consecutive months",
    "expected": [
@@ -1611,7 +2197,7 @@
    ]
   },
   {
-   "id": 182,
+   "id": 180,
    "category": "paraphrased",
    "query": "Application to restore registration cancelled for non-filing",
    "expected": [
@@ -1620,7 +2206,7 @@
    ]
   },
   {
-   "id": 183,
+   "id": 181,
    "category": "paraphrased",
    "query": "Interest on tax paid late through the electronic cash ledger",
    "expected": [
@@ -1629,7 +2215,7 @@
    ]
   },
   {
-   "id": 184,
+   "id": 182,
    "category": "paraphrased",
    "query": "Refund of unutilised ITC on account of inverted duty structure",
    "expected": [
@@ -1638,7 +2224,7 @@
    ]
   },
   {
-   "id": 185,
+   "id": 183,
    "category": "paraphrased",
    "query": "Refund claim filed after two years from the relevant date",
    "expected": [
@@ -1646,7 +2232,7 @@
    ]
   },
   {
-   "id": 186,
+   "id": 184,
    "category": "paraphrased",
    "query": "Export made without payment of tax under LUT but refund of ITC pending",
    "expected": [
@@ -1656,7 +2242,7 @@
    ]
   },
   {
-   "id": 187,
+   "id": 185,
    "category": "paraphrased",
    "query": "Goods in transit intercepted without an e-way bill",
    "expected": [
@@ -1665,7 +2251,7 @@
    ]
   },
   {
-   "id": 188,
+   "id": 186,
    "category": "paraphrased",
    "query": "Vehicle detained and penalty demanded for expired e-way bill",
    "expected": [
@@ -1673,7 +2259,7 @@
    ]
   },
   {
-   "id": 189,
+   "id": 187,
    "category": "paraphrased",
    "query": "Issuing invoices without any actual supply of goods to pass on credit",
    "expected": [
@@ -1682,7 +2268,7 @@
    ]
   },
   {
-   "id": 190,
+   "id": 188,
    "category": "paraphrased",
    "query": "Fake firms created to fraudulently avail and pass input tax credit",
    "expected": [
@@ -1691,7 +2277,7 @@
    ]
   },
   {
-   "id": 191,
+   "id": 189,
    "category": "paraphrased",
    "query": "Blocking of electronic credit ledger by the Commissioner",
    "expected": [
@@ -1699,7 +2285,7 @@
    ]
   },
   {
-   "id": 192,
+   "id": 190,
    "category": "paraphrased",
    "query": "Provisional attachment of bank account during investigation",
    "expected": [
@@ -1707,7 +2293,7 @@
    ]
   },
   {
-   "id": 193,
+   "id": 191,
    "category": "paraphrased",
    "query": "Composition dealer collected tax from customers",
    "expected": [
@@ -1715,7 +2301,7 @@
    ]
   },
   {
-   "id": 194,
+   "id": 192,
    "category": "paraphrased",
    "query": "Turnover exceeded the threshold but the supplier did not obtain registration",
    "expected": [
@@ -1724,7 +2310,7 @@
    ]
   },
   {
-   "id": 195,
+   "id": 193,
    "category": "paraphrased",
    "query": "Liability under reverse charge on services of an advocate not discharged",
    "expected": [
@@ -1733,7 +2319,7 @@
    ]
   },
   {
-   "id": 196,
+   "id": 194,
    "category": "paraphrased",
    "query": "GTA services received but tax not paid under reverse charge",
    "expected": [
@@ -1742,7 +2328,7 @@
    ]
   },
   {
-   "id": 197,
+   "id": 195,
    "category": "paraphrased",
    "query": "Goods sent for job work not returned within the prescribed period",
    "expected": [
@@ -1751,7 +2337,7 @@
    ]
   },
   {
-   "id": 198,
+   "id": 196,
    "category": "paraphrased",
    "query": "Stock transferred to a branch in another State without paying IGST",
    "expected": [
@@ -1760,7 +2346,7 @@
    ]
   },
   {
-   "id": 199,
+   "id": 197,
    "category": "paraphrased",
    "query": "Discount given after supply through credit notes reduced taxable value",
    "expected": [
@@ -1769,7 +2355,7 @@
    ]
   },
   {
-   "id": 200,
+   "id": 198,
    "category": "paraphrased",
    "query": "Recovery proceedings initiated for self-assessed tax declared in returns",
    "expected": [
@@ -1778,7 +2364,7 @@
    ]
   },
   {
-   "id": 201,
+   "id": 199,
    "category": "paraphrased",
    "query": "Summons issued to produce documents during an enquiry",
    "expected": [
@@ -1786,7 +2372,7 @@
    ]
   },
   {
-   "id": 202,
+   "id": 200,
    "category": "paraphrased",
    "query": "Goods seized during search of business premises without recording reasons",
    "expected": [
@@ -1794,7 +2380,7 @@
    ]
   },
   {
-   "id": 203,
+   "id": 201,
    "category": "paraphrased",
    "query": "Best judgment assessment done because returns were not filed",
    "expected": [
@@ -1802,7 +2388,7 @@
    ]
   },
   {
-   "id": 204,
+   "id": 202,
    "category": "paraphrased",
    "query": "Audit by the department commenced at the taxpayer's premises",
    "expected": [
@@ -1810,7 +2396,7 @@
    ]
   },
   {
-   "id": 205,
+   "id": 203,
    "category": "paraphrased",
    "query": "Special audit ordered on direction of the Commissioner",
    "expected": [
@@ -1818,7 +2404,7 @@
    ]
   },
   {
-   "id": 206,
+   "id": 204,
    "category": "paraphrased",
    "query": "Advance received for services but tax not paid at time of receipt",
    "expected": [
@@ -1826,7 +2412,7 @@
    ]
   },
   {
-   "id": 207,
+   "id": 205,
    "category": "timeline",
    "query": "What percentage of unmatched ITC could be claimed under rule 36(4) as on 15-06-2021",
    "expected": [
@@ -1835,7 +2421,7 @@
    "as_of": "2021-06-15"
   },
   {
-   "id": 208,
+   "id": 206,
    "category": "timeline",
    "query": "rule 36 CGST as it existed on 01-03-2019",
    "expected": [
@@ -1844,7 +2430,7 @@
    "as_of": "2019-03-01"
   },
   {
-   "id": 209,
+   "id": 207,
    "category": "timeline",
    "query": "Section 38 CGST as on 01-01-2020",
    "expected": [
@@ -1853,7 +2439,7 @@
    "as_of": "2020-01-01"
   },
   {
-   "id": 210,
+   "id": 208,
    "category": "timeline",
    "query": "Rule 61 as applicable for returns of March 2020",
    "expected": [
@@ -1862,7 +2448,7 @@
    "as_of": "2020-03-31"
   },
   {
-   "id": 211,
+   "id": 209,
    "category": "timeline",
    "query": "Section 50 interest provision as on 01-06-2020",
    "expected": [
@@ -1871,7 +2457,7 @@
    "as_of": "2020-06-01"
   },
   {
-   "id": 212,
+   "id": 210,
    "category": "timeline",
    "query": "e-way bill rule as it existed on 01-02-2018",
    "expected": [
@@ -1880,7 +2466,7 @@
    "as_of": "2018-02-01"
   },
   {
-   "id": 213,
+   "id": 211,
    "category": "timeline",
    "query": "Rule 89 refund application rule as on 30-09-2019",
    "expected": [
@@ -1889,7 +2475,7 @@
    "as_of": "2019-09-30"
   },
   {
-   "id": 214,
+   "id": 212,
    "category": "timeline",
    "query": "Section 16(4) time limit for availing ITC as on 30-11-2021",
    "expected": [
@@ -1898,7 +2484,7 @@
    "as_of": "2021-11-30"
   },
   {
-   "id": 215,
+   "id": 213,
    "category": "timeline",
    "query": "Rule 96A export under LUT as on 01-10-2017",
    "expected": [
@@ -1907,7 +2493,7 @@
    "as_of": "2017-10-01"
   },
   {
-   "id": 216,
+   "id": 214,
    "category": "timeline",
    "query": "Section 129 detention provision before the 2021 amendment",
    "expected": [
@@ -1916,7 +2502,7 @@
    "as_of": "2021-01-01"
   },
   {
-   "id": 217,
+   "id": 215,
    "category": "timeline",
    "query": "Rule 46 invoice particulars as on 01-04-2021",
    "expected": [
@@ -1925,7 +2511,7 @@
    "as_of": "2021-04-01"
   },
   {
-   "id": 218,
+   "id": 216,
    "category": "timeline",
    "query": "Section 30 revocation time limit as on 01-01-2021",
    "expected": [
@@ -1934,7 +2520,7 @@
    "as_of": "2021-01-01"
   },
   {
-   "id": 219,
+   "id": 217,
    "category": "timeline",
    "query": "Rule 23 revocation procedure as on 01-01-2021",
    "expected": [
@@ -1943,7 +2529,7 @@
    "as_of": "2021-01-01"
   },
   {
-   "id": 220,
+   "id": 218,
    "category": "timeline",
    "query": "Section 54 refund provision as on 01-02-2019",
    "expected": [
@@ -1952,7 +2538,7 @@
    "as_of": "2019-02-01"
   },
   {
-   "id": 221,
+   "id": 219,
    "category": "timeline",
    "query": "Rule 86A credit blocking power when introduced",
    "expected": [
@@ -1961,7 +2547,7 @@
    "as_of": "2020-01-01"
   },
   {
-   "id": 222,
+   "id": 220,
    "category": "timeline",
    "query": "composition scheme turnover limit under section 10 as on 01-04-2019",
    "expected": [
@@ -1970,7 +2556,7 @@
    "as_of": "2019-04-01"
   },
   {
-   "id": 223,
+   "id": 221,
    "category": "timeline",
    "query": "Section 62 best judgment assessment as on 01-01-2024",
    "expected": [
@@ -1979,7 +2565,7 @@
    "as_of": "2024-01-01"
   },
   {
-   "id": 224,
+   "id": 222,
    "category": "timeline",
    "query": "Rule 88C when was it inserted",
    "expected": [
@@ -1987,7 +2573,7 @@
    ]
   },
   {
-   "id": 225,
+   "id": 223,
    "category": "timeline",
    "query": "When was rule 36(4) amended and what changed",
    "expected": [
