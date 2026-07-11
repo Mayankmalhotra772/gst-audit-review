@@ -27,6 +27,21 @@ def _match(exp: str, hit) -> bool:
     return bool(re.search(rf"(?i)\b{re.escape(exp)}\b", hit.label or ""))
 
 
+def _match_q(q: dict, hits) -> bool:
+    """Issue-based judgment queries (expect_kw): a hit counts when it is a
+    judgment whose text carries the topic keyword — name-list membership is
+    the wrong criterion when hundreds of cases are relevant (2026-07-11:
+    newest-40 sample vs dense-best retrieval had ~zero overlap by chance)."""
+    kws = q.get("expect_kw") or []
+    for h in hits:
+        if any(_match(e, h) for e in q["expected"]):
+            return True
+        if kws and h.kind == "judgment" and any(
+                k.lower() in (h.text or "").lower() for k in kws):
+            return True
+    return False
+
+
 def main():
     args = sys.argv[1:]
     gpath = REPO / "eval/golden.json"
@@ -39,9 +54,12 @@ def main():
     mrr_sum = r5 = r1 = 0
     for q in queries:
         hits = retrieve(q["query"], top_k=5, as_of_date=q.get("as_of"))
+        kws = q.get("expect_kw") or []
         ok_at = None
         for i, h in enumerate(hits):
-            if any(_match(e, h) for e in q["expected"]):
+            if any(_match(e, h) for e in q["expected"]) or (
+                    kws and h.kind == "judgment" and any(
+                        k.lower() in (h.text or "").lower() for k in kws)):
                 ok_at = i
                 break
         r5 += ok_at is not None
