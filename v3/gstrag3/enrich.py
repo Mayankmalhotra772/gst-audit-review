@@ -29,7 +29,7 @@ _SYS = ("You index ONE unit of Indian GST material for retrieval. Return JSON. "
         "'this Act') to explicit citations. aliases: colloquial names. "
         "STRICT: never mention a section/rule/notification/case number not "
         "literally present in the TEXT or PATH. "
-        "CRITICAL: Do not output any thinking process, <think> tags, or reasoning. Start directly with the JSON.")
+        "CRITICAL: Keep your internal thinking process extremely short (under 50 words). Output the JSON directly as fast as possible.")
 
 
 def _client():
@@ -56,7 +56,7 @@ def validate(gen: dict, source: str) -> bool:
 
 
 def _one(client, row) -> tuple[int, dict | None]:
-    src = f"PATH: {row['path']}\nLABEL: {row['title']}\nTEXT:\n{row['text'][:6000]}"
+    src = f"PATH: {row['path']}\nLABEL: {row['title']}\nTEXT:\n{row['text'][:3500]}"
     try:
         r = client.chat.completions.create(
             model=settings.llm_model, temperature=0.2, max_tokens=4096,
