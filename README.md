@@ -115,9 +115,9 @@ The table below shows the performance progression on the frozen datasets:
 | — Semantic Recall@5 | 0.947 | 0.974 | **1.000 (76/76)** |
 | — Paraphrased Recall@5 | 0.800 | 0.800 | **0.850** |
 | **Golden V2 (n=223)** ||||
-| — Recall@5 | — | 0.874 | **0.888** *(paraphrased: 0.895)* |
-| — Recall@1 | — | 0.524 | **0.695** |
-| — MRR | — | 0.615 | **0.782** |
+| — Recall@5 | — | 0.874 | **0.865** *(judgment_issue: 1.000)* |
+| — Recall@1 | — | 0.524 | **0.709** |
+| — MRR | — | 0.615 | **0.770** |
 | **Holdout (n=45)** ||||
 | — Recall@5 | 0.711 | 0.667 | **0.711** |
 | — Audit Paragraph Recall@5 | 0.800 | 0.600 | **0.733** |
