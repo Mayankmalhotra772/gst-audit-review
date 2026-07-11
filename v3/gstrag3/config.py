@@ -20,9 +20,9 @@ class Settings(BaseSettings):
     guidance_html_dir: str = str(REPO_DIR / "circulars")
     cases_dir: str = str(REPO_DIR / "cases")
 
-    # LLM enrichment endpoint (H100, no rate limit)
-    llm_base_url: str = "https://<vllm-endpoint>/v1"
-    llm_api_key: str = "REDACTED_API_KEY"
+    # LLM enrichment endpoint (Local vLLM running on Portainer server)
+    llm_base_url: str = "http://localhost:8001/v1"
+    llm_api_key: str = "none"
     llm_model: str = "Qwen/Qwen3.6-27B-FP8"
     enrich_concurrency: int = 12
 
