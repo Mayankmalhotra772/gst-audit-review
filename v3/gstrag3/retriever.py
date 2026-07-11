@@ -94,7 +94,9 @@ def _embed(q: str):
 
 
 def _rerank(query: str, rows: list[dict]) -> list[dict]:
-    """Remote CE → local CE → fused order (V2 pattern, optional here)."""
+    """Remote CE → local CE → fused order. FAILURE IS LOUD (2026-07-11: a
+    silent CE load failure returned unranked rows and quietly cost ~8 golden
+    points — twice)."""
     try:
         from sentence_transformers import CrossEncoder
         model = _rerank._m if hasattr(_rerank, "_m") else CrossEncoder(
@@ -103,7 +105,11 @@ def _rerank(query: str, rows: list[dict]) -> list[dict]:
         scores = model.predict([(query, r["text"][:1500]) for r in rows])
         return [r for _s, r in sorted(zip(scores, rows),
                                       key=lambda x: -x[0])]
-    except Exception:
+    except Exception as exc:
+        if not getattr(_rerank, "_warned", False):
+            _rerank._warned = True
+            print(f"[retriever] !!! CE RERANKER UNAVAILABLE — fused order only "
+                  f"(quality degraded): {exc}", flush=True)
         return rows
 
 
