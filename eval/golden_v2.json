@@ -1363,14 +1363,113 @@
   {
    "id": 154,
    "category": "multi_hop",
-   "query": "Which notification inserted Section 61 of the CGST Act and what does that notification say?",
+   "query": "Which notification inserted Section 5 of the CGST Act and what does that notification say?",
    "expected": [
     "src:17/2024",
-    "Section 61"
+    "Section 5"
    ]
   },
   {
    "id": 155,
+   "category": "multi_hop",
+   "query": "Which notification inserted Rule 86 of the CGST Rules and what does that notification say?",
+   "expected": [
+    "src:16/2020",
+    "Rule 86"
+   ]
+  },
+  {
+   "id": 156,
+   "category": "multi_hop",
+   "query": "Which notification inserted Rule 21 of the CGST Rules and what does that notification say?",
+   "expected": [
+    "src:94/2020",
+    "Rule 21"
+   ]
+  },
+  {
+   "id": 157,
+   "category": "multi_hop",
+   "query": "Which notification inserted Rule 117 of the CGST Rules and what does that notification say?",
+   "expected": [
+    "src:48/2018",
+    "Rule 117"
+   ]
+  },
+  {
+   "id": 158,
+   "category": "multi_hop",
+   "query": "Which notification substituted Rule 159 of the CGST Rules and what does that notification say?",
+   "expected": [
+    "src:40/2021",
+    "Rule 159"
+   ]
+  },
+  {
+   "id": 159,
+   "category": "multi_hop",
+   "query": "Which notification substituted Section 54 of the CGST Act and what does that notification say?",
+   "expected": [
+    "src:2/2019",
+    "Section 54"
+   ]
+  },
+  {
+   "id": 160,
+   "category": "multi_hop",
+   "query": "Which notification inserted Section 74 of the CGST Act and what does that notification say?",
+   "expected": [
+    "src:17/2024",
+    "Section 74"
+   ]
+  },
+  {
+   "id": 161,
+   "category": "multi_hop",
+   "query": "Which notification inserted Section 10 of the CGST Act and what does that notification say?",
+   "expected": [
+    "src:17/2024",
+    "Section 10"
+   ]
+  },
+  {
+   "id": 162,
+   "category": "multi_hop",
+   "query": "Which notification substituted Section 2 of the CGST Act and what does that notification say?",
+   "expected": [
+    "src:28/2023",
+    "Section 2"
+   ]
+  },
+  {
+   "id": 163,
+   "category": "multi_hop",
+   "query": "Which notification inserted Section 2 of the CGST Act and what does that notification say?",
+   "expected": [
+    "src:48/2023",
+    "Section 2"
+   ]
+  },
+  {
+   "id": 164,
+   "category": "multi_hop",
+   "query": "Which notification inserted Section 52 of the CGST Act and what does that notification say?",
+   "expected": [
+    "src:28/2023",
+    "Section 52"
+   ]
+  },
+  {
+   "id": 165,
+   "category": "multi_hop",
+   "query": "Which notification substituted Rule 62 of the CGST Rules and what does that notification say?",
+   "expected": [
+    "src:20/2019",
+    "Rule 62"
+   ]
+  },
+  {
+   "id": 166,
    "category": "multi_hop",
    "query": "Which notification inserted Rule 91 of the CGST Rules and what does that notification say?",
    "expected": [
@@ -1379,120 +1478,21 @@
    ]
   },
   {
-   "id": 156,
-   "category": "multi_hop",
-   "query": "Which notification inserted Rule 159 of the CGST Rules and what does that notification say?",
-   "expected": [
-    "src:40/2021",
-    "Rule 159"
-   ]
-  },
-  {
-   "id": 157,
-   "category": "multi_hop",
-   "query": "Which notification omitted Rule 24 of the CGST Rules and what does that notification say?",
-   "expected": [
-    "src:7/2017",
-    "Rule 24"
-   ]
-  },
-  {
-   "id": 158,
-   "category": "multi_hop",
-   "query": "Which notification substituted Section 29 of the CGST Act and what does that notification say?",
-   "expected": [
-    "src:92/2020",
-    "Section 29"
-   ]
-  },
-  {
-   "id": 159,
-   "category": "multi_hop",
-   "query": "Which notification inserted Rule 142 of the CGST Rules and what does that notification say?",
-   "expected": [
-    "src:20/2024",
-    "Rule 142"
-   ]
-  },
-  {
-   "id": 160,
-   "category": "multi_hop",
-   "query": "Which notification inserted Rule 120A of the CGST Rules and what does that notification say?",
-   "expected": [
-    "src:34/2017",
-    "Rule 120A"
-   ]
-  },
-  {
-   "id": 161,
-   "category": "multi_hop",
-   "query": "Which notification inserted Rule 164 of the CGST Rules and what does that notification say?",
-   "expected": [
-    "src:20/2024",
-    "Rule 164"
-   ]
-  },
-  {
-   "id": 162,
-   "category": "multi_hop",
-   "query": "Which notification substituted Rule 83A of the CGST Rules and what does that notification say?",
-   "expected": [
-    "src:49/2019",
-    "Rule 83A"
-   ]
-  },
-  {
-   "id": 163,
-   "category": "multi_hop",
-   "query": "Which notification inserted Section 54 of the CGST Act and what does that notification say?",
-   "expected": [
-    "src:17/2024",
-    "Section 54"
-   ]
-  },
-  {
-   "id": 164,
-   "category": "multi_hop",
-   "query": "Which notification inserted Rule 95B of the CGST Rules and what does that notification say?",
-   "expected": [
-    "src:12/2024",
-    "Rule 95B"
-   ]
-  },
-  {
-   "id": 165,
-   "category": "multi_hop",
-   "query": "Which notification inserted Rule 92 of the CGST Rules and what does that notification say?",
-   "expected": [
-    "src:16/2020",
-    "Rule 92"
-   ]
-  },
-  {
-   "id": 166,
-   "category": "multi_hop",
-   "query": "Which notification substituted Rule 9 of the CGST Rules and what does that notification say?",
-   "expected": [
-    "src:94/2020",
-    "Rule 9"
-   ]
-  },
-  {
    "id": 167,
    "category": "multi_hop",
-   "query": "Which notification inserted Rule 8 of the CGST Rules and what does that notification say?",
+   "query": "Which notification inserted Rule 138C of the CGST Rules and what does that notification say?",
    "expected": [
-    "src:26/2022",
-    "Rule 8"
+    "src:28/2018",
+    "Rule 138C"
    ]
   },
   {
    "id": 168,
    "category": "multi_hop",
-   "query": "Which notification substituted Rule 118 of the CGST Rules and what does that notification say?",
+   "query": "Which notification inserted Rule 21 of the CGST Rules and what does that notification say?",
    "expected": [
-    "src:36/2017",
-    "Rule 118"
+    "src:19/2022",
+    "Rule 21"
    ]
   },
   {
