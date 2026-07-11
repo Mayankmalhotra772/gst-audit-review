@@ -218,7 +218,11 @@ def main():
             _boiler = re.compile(
                 r"(?i)^(central tax|integrated tax|union territory tax|"
                 r"f\.?\s*no|notification no|circular no|instruction no|"
-                r"order no|dated\b|\[?cbec|\[?cbic)")
+                r"order no|dated\b|\[?cbec|\[?cbic|"
+                r"amendment in notification|corrigendum)")
+            # OCR-garbled tails ('I 9. Gst/Inv/…'): need ≥3 real words
+            if len(re.findall(r"[A-Za-z]{3,}", tail)) < 3:
+                continue
             if _boiler.match(tail):
                 tail = parts[-2].strip() if len(parts) >= 2 else ""
                 if (len(tail) < 25 or _boiler.match(tail)
@@ -271,8 +275,13 @@ def main():
             if len(p) >= 8 and p[:26] not in str(exp):
                 exp.append(f"src:{p[:26]}")
         if len(exp) >= 8:
+            # expect_kw: issue-based criterion (harness 2026-07-11) — ANY
+            # retrieved judgment whose text carries the topic keyword counts;
+            # the name list stays as a secondary criterion.
             add("judgment_issue", f"judgments on {topic}", exp[:40])
+            out[-1]["expect_kw"] = [kw]
             add("judgment_issue", f"case law where {topic} was considered", exp[:40])
+            out[-1]["expect_kw"] = [kw]
 
     # ---- multi-hop: amendments ↔ notifications (from the real graph) ----
     am = q("""SELECT n.label, n.act, a.instrument, a.amend_type, a.effective_from,
