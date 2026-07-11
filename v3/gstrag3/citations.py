@@ -14,7 +14,10 @@ from collections import defaultdict
 SOURCE_DOC_TYPES = ("judgment", "circular", "notification", "instruction",
                     "guideline", "letter", "faq", "press_release")
 
-_NUM = r"\d{1,3}[A-Z]{0,2}"
+# (?<!\d)/(?!\d): a provision number is never part of a longer digit run —
+# without the guards 'CGST Rules 2017' parsed as Rule 201 (and '2017' could
+# yield a phantom '17'). Found via enrichment-validation telemetry 2026-07-11.
+_NUM = r"(?<!\d)\d{1,3}[A-Z]{0,2}(?!\d)"
 
 
 def _ocr_num(tok: str) -> str:
