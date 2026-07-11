@@ -24,7 +24,7 @@ class Settings(BaseSettings):
     llm_base_url: str = "http://localhost:8001/v1"
     llm_api_key: str = "REDACTED_API_KEY"
     llm_model: str = "Qwen/Qwen3.6-27B-FP8"
-    enrich_concurrency: int = 12
+    enrich_concurrency: int = 48
 
     embed_model: str = "BAAI/bge-m3"
     embed_dim: int = 1024
