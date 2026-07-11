@@ -28,7 +28,8 @@ _SYS = ("You index ONE unit of Indian GST material for retrieval. Return JSON. "
         "PATH) and resolving internal references ('the said sub-section', "
         "'this Act') to explicit citations. aliases: colloquial names. "
         "STRICT: never mention a section/rule/notification/case number not "
-        "literally present in the TEXT or PATH.")
+        "literally present in the TEXT or PATH. "
+        "CRITICAL: Do not output any thinking process, <think> tags, or reasoning. Start directly with the JSON.")
 
 
 def _client():
@@ -58,7 +59,7 @@ def _one(client, row) -> tuple[int, dict | None]:
     src = f"PATH: {row['path']}\nLABEL: {row['title']}\nTEXT:\n{row['text'][:6000]}"
     try:
         r = client.chat.completions.create(
-            model=settings.llm_model, temperature=0.2, max_tokens=700,
+            model=settings.llm_model, temperature=0.2, max_tokens=4096,
             extra_body={"guided_json": SCHEMA},
             messages=[{"role": "system", "content": _SYS},
                       {"role": "user", "content": src}])
