@@ -42,17 +42,36 @@ def _client():
                          default_headers=headers)
 
 
-def validate(gen: dict, source: str) -> bool:
+def _norm_key(key: str) -> str:
+    """Normalize a citation key to its dangerous core: the NUMBER.
+    Formatting variance (leading zeros, notification suffixes, act-prefix
+    guesses on state GST acts) caused ~12% false rejects; a hallucinated
+    number is the real risk, and that still fails this check.
+      CGST:S:17 → S:17 · NTF:09/2023-CT → NTF:9/2023 · CIR:057/... → CIR:57/..."""
+    parts = key.split(":")
+    if len(parts) == 3 and parts[1] in ("S", "R"):
+        return f"{parts[1]}:{parts[2].lstrip('0') or '0'}"
+    if parts[0] in ("NTF", "CIR", "INS"):
+        num = parts[1].split("-")[0]
+        num = "/".join(p.lstrip("0") or "0" for p in num.split("/"))
+        return f"{parts[0]}:{num}"
+    return key
+
+
+def validate(gen: dict, source: str, chunk_id: int | None = None) -> bool:
     blob = " ".join([str(gen.get("summary") or ""),
                      " ".join(map(str, gen.get("keywords") or [])),
                      " ".join(map(str, gen.get("questions") or [])),
                      str(gen.get("resolved_refs") or ""),
                      " ".join(map(str, gen.get("aliases") or []))])
-    gk = {k for _t, k, _s in extract_refs(blob)}
+    gk = {_norm_key(k) for _t, k, _s in extract_refs(blob)}
     if not gk:
         return True
-    sk = {k for _t, k, _s in extract_refs(source)}
-    return gk <= sk
+    sk = {_norm_key(k) for _t, k, _s in extract_refs(source)}
+    bad = gk - sk
+    if bad:
+        print(f"[enrich] {chunk_id}: REJECT invented refs: {sorted(bad)[:6]}")
+    return not bad
 
 
 def _parse_json(content: str | None) -> dict:
@@ -82,7 +101,7 @@ def _one(client, row) -> tuple[int, dict | None]:
             messages=[{"role": "system", "content": _SYS},
                       {"role": "user", "content": src}])
         gen = _parse_json(r.choices[0].message.content)
-        if not validate(gen, src):
+        if not validate(gen, src, row["id"]):
             return row["id"], None            # rejected → stays un-enriched
         return row["id"], gen
     except Exception as exc:
