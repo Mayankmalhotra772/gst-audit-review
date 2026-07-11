@@ -74,6 +74,11 @@ graphify-out/
 # Claude config directory
 .claude/
 
+# Temporary session summaries, charts, and test scripts
+2026-*.md
+2026-*.txt
+test_api.py
+
 # ───────────────────────── Data / Corpus ────────────────────────
 cases/
 dataset/
