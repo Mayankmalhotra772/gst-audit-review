@@ -28,6 +28,7 @@ def main() -> None:
                 f.write(json.dumps({"id": r["id"],
                                     "chunk_id": r.get("chunk_id", r["id"]),
                                     "doc_type": r["doc_type"],
+                                    "meta": r.get("meta") or {},
                                     "v": [round(float(x), 6) for x in v]}) + "\n")
             if (i // BATCH) % 20 == 0:
                 print(f"  {min(i + BATCH, len(rows))}/{len(rows)}")

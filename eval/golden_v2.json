@@ -564,7 +564,7 @@
   {
    "id": 71,
    "category": "notification",
-   "query": "notification regarding Amendment In Notification No. 73/2017-Central Tax, Dated 29-12-2017 (2017)",
+   "query": "notification regarding Waiver Of Late Fee Payable For All Registered Persons Who Failed To Furnish Return In Form Gstr-4 By Due Date (2017)",
    "expected": [
     "src:73/2017",
     "src:104010000000094248.html"
@@ -573,7 +573,7 @@
   {
    "id": 72,
    "category": "notification",
-   "query": "notification regarding Amendment In Notification No.30/2017-Central Tax, Dated 11-9-2017 (2017)",
+   "query": "notification regarding Extension Of Time Limit For Filing Gstr-1, Gstr-2 And Gstr-3 For The Month Of July, 2017 (2017)",
    "expected": [
     "src:30/2017",
     "src:104010000000052908.html"
@@ -582,7 +582,7 @@
   {
    "id": 73,
    "category": "notification",
-   "query": "notification regarding Amendment In Notification No. 83/2020-Central Tax, Dated 10-11-2020 (2020)",
+   "query": "notification regarding Extension Of Time Limit For Furnishing Details Of Outward Supplies In Form Gstr-1 (2020)",
    "expected": [
     "src:83/2020",
     "src:104010000000104352.html"
@@ -600,7 +600,7 @@
   {
    "id": 75,
    "category": "notification",
-   "query": "notification regarding Amendment In Notification No. 9/2025-Central Tax (Rate)[G.S.R. 641(E)], Dated 17-9-2025 (2025)",
+   "query": "notification regarding Cgst Rate Schedule For Goods (2025)",
    "expected": [
     "src:9/2025",
     "src:104010000000115674.html"
@@ -618,7 +618,7 @@
   {
    "id": 77,
    "category": "notification",
-   "query": "notification regarding Amendment In Notification No. 11/2017-Central Tax (Rate), Dated 28-6-2017 (2017)",
+   "query": "notification regarding Cgst Rate Schedule For Services (2017)",
    "expected": [
     "src:11/2017",
     "src:104010000000064628.html"
@@ -636,7 +636,7 @@
   {
    "id": 79,
    "category": "notification",
-   "query": "notification regarding Amendment In Notification No. 1/2017-Central Tax (Rate), Dated 28-6-2017 (2017)",
+   "query": "notification regarding Cgst Rate Schedule For Goods (2017)",
    "expected": [
     "src:1/2017",
     "src:104010000000101920.html"
@@ -654,7 +654,7 @@
   {
    "id": 81,
    "category": "notification",
-   "query": "notification regarding Amendment In Notification No. 2/2022-Central Tax (Rate), Dated 31-3-2022 (2022)",
+   "query": "notification regarding Exemption From Central Tax On Intra-State Supplies Of Specified Goods (2022)",
    "expected": [
     "src:2/2022",
     "src:104010000000099357.html"
@@ -672,7 +672,7 @@
   {
    "id": 83,
    "category": "notification",
-   "query": "notification regarding Amendment In Notification No. 12/2017-Central Tax (Rate), Dated 28-6-2017 (2017)",
+   "query": "notification regarding Cgst Exempt Services (Nil Rated Services) (2017)",
    "expected": [
     "src:12/2017",
     "src:104010000000068739.html"
@@ -681,15 +681,6 @@
   {
    "id": 84,
    "category": "notification",
-   "query": "notification regarding Amendment In Notification No. 29/2020 (2020)",
-   "expected": [
-    "src:29/2020",
-    "src:104010000000066536.html"
-   ]
-  },
-  {
-   "id": 85,
-   "category": "notification",
    "query": "notification regarding Appointment Of Officers To Pass Decision Or Orders In Respect Of Notices Issued To Specified Noticees By Offic (2024)",
    "expected": [
     "src:28/2024",
@@ -697,25 +688,25 @@
    ]
   },
   {
-   "id": 86,
+   "id": 85,
    "category": "notification",
-   "query": "notification regarding Amendment In Notification No. 11/2020-Central Tax , Dated 21-3-2020 (2020)",
+   "query": "notification regarding Corporate Debtors Have To Follow Special Notified Procedures With Respect To Registration, Filing Of Return An (2020)",
    "expected": [
     "src:11/2020",
     "src:104010000000066706.html"
    ]
   },
   {
-   "id": 87,
+   "id": 86,
    "category": "notification",
-   "query": "notification regarding Amendment In Notification No. 44/2019-Central Tax, Dated 9-10-2019 (2019)",
+   "query": "notification regarding Extension Of Time Limit For Filing Of Form Gstr-3B By Registered Persons Having Principal Place Of Business In (2019)",
    "expected": [
     "src:44/2019-CENTRAL",
     "src:104010000000064714.html"
    ]
   },
   {
-   "id": 88,
+   "id": 87,
    "category": "notification",
    "query": "notification regarding Filing Of Form No. Gstr 3B (2017)",
    "expected": [
@@ -724,7 +715,7 @@
    ]
   },
   {
-   "id": 89,
+   "id": 88,
    "category": "notification",
    "query": "notification regarding Supersession Of Notification No. 26/2017-Central Tax, Dated 28-8-2017 (2017)",
    "expected": [
@@ -733,7 +724,7 @@
    ]
   },
   {
-   "id": 90,
+   "id": 89,
    "category": "notification",
    "query": "notification regarding Invoice Issued By Registered Person Having Aggregate Turnover Exceeding Five Hundred Crore Rupees To An Unregi (2019)",
    "expected": [
@@ -742,7 +733,7 @@
    ]
   },
   {
-   "id": 91,
+   "id": 90,
    "category": "notification",
    "query": "notification regarding Registered Person Whose Aggregate Turnover In Preceding Financial Year Did Not Exceed One Crore And Fifty Lakh (2017)",
    "expected": [
@@ -751,16 +742,16 @@
    ]
   },
   {
-   "id": 92,
+   "id": 91,
    "category": "notification",
-   "query": "notification regarding Amendment In Notification No.4/2017-Central Tax (Rate), Dated 28-6-2017 (2017)",
+   "query": "notification regarding Reverse Charge On Certain Specified Supplies Of Goods (2017)",
    "expected": [
     "src:4/2017",
     "src:104010000000056743.html"
    ]
   },
   {
-   "id": 93,
+   "id": 92,
    "category": "notification",
    "query": "notification regarding Amendment In Rules 21, 46, 49, 66, 67, 87, 91, 92, 94, 128, 129, 132, 133, 138, 138E, Form Gst Reg-01, Form Gs (2019)",
    "expected": [
@@ -769,21 +760,30 @@
    ]
   },
   {
-   "id": 94,
-   "category": "notification",
-   "query": "notification regarding Amendment In Rules 24, 45, 96 & 96A (2017)",
-   "expected": [
-    "src:51/2017",
-    "src:104010000000052883.html"
-   ]
-  },
-  {
-   "id": 95,
+   "id": 93,
    "category": "notification",
    "query": "notification regarding Exemption To Specified Goods (2021)",
    "expected": [
     "src:5/2021",
     "src:104010000000094354.html"
+   ]
+  },
+  {
+   "id": 94,
+   "category": "notification",
+   "query": "notification regarding Notified Supplies Of Goods In Respect Of Which No Refund Of Unutilised Input Tax Credit Shall Be Allowed Where (2017)",
+   "expected": [
+    "src:5/2017",
+    "src:104010000000051312.html"
+   ]
+  },
+  {
+   "id": 95,
+   "category": "notification",
+   "query": "notification regarding Notified Rate, Turnover And Other Conditions (2019)",
+   "expected": [
+    "src:14/2019",
+    "src:104010000000098380.html"
    ]
   },
   {
@@ -1163,6 +1163,9 @@
     "src:Pramod Kumar Nanda",
     "src:S. Umashankar",
     "src:Narendra Choudhary"
+   ],
+   "expect_kw": [
+    "e-way"
    ]
   },
   {
@@ -1208,6 +1211,9 @@
     "src:Pramod Kumar Nanda",
     "src:S. Umashankar",
     "src:Narendra Choudhary"
+   ],
+   "expect_kw": [
+    "e-way"
    ]
   },
   {
@@ -1254,6 +1260,9 @@
     "src:Girivar Alloys (P.) Ltd",
     "src:Abarna Enterprises",
     "src:Rameshwari Narpatram Bishn"
+   ],
+   "expect_kw": [
+    "cancell"
    ]
   },
   {
@@ -1300,6 +1309,9 @@
     "src:Girivar Alloys (P.) Ltd",
     "src:Abarna Enterprises",
     "src:Rameshwari Narpatram Bishn"
+   ],
+   "expect_kw": [
+    "cancell"
    ]
   },
   {
@@ -1345,6 +1357,9 @@
     "src:Celebration Blenders & Dis",
     "src:J.K. Papad Industries",
     "src:Director General of Anti-P"
+   ],
+   "expect_kw": [
+    "refund"
    ]
   },
   {
@@ -1390,6 +1405,9 @@
     "src:Celebration Blenders & Dis",
     "src:J.K. Papad Industries",
     "src:Director General of Anti-P"
+   ],
+   "expect_kw": [
+    "refund"
    ]
   },
   {
@@ -1437,6 +1455,9 @@
     "src:Kishan Cement Stores",
     "src:Lrs of Krishan Lal",
     "src:Nijumoni Gogoi"
+   ],
+   "expect_kw": [
+    "hearing"
    ]
   },
   {
@@ -1484,6 +1505,9 @@
     "src:Kishan Cement Stores",
     "src:Lrs of Krishan Lal",
     "src:Nijumoni Gogoi"
+   ],
+   "expect_kw": [
+    "hearing"
    ]
   },
   {
@@ -1530,6 +1554,9 @@
     "src:Patra Enterprises",
     "src:HRD Commercial Industrial ",
     "src:Gulermak TPL Pune Metro Jo"
+   ],
+   "expect_kw": [
+    "attach"
    ]
   },
   {
@@ -1576,6 +1603,9 @@
     "src:Patra Enterprises",
     "src:HRD Commercial Industrial ",
     "src:Gulermak TPL Pune Metro Jo"
+   ],
+   "expect_kw": [
+    "attach"
    ]
   },
   {
@@ -1621,6 +1651,9 @@
     "src:Smurti Waghdhare",
     "src:Gautam Kumar",
     "src:Anil Kumar Gupta"
+   ],
+   "expect_kw": [
+    "arrest"
    ]
   },
   {
@@ -1666,6 +1699,9 @@
     "src:Smurti Waghdhare",
     "src:Gautam Kumar",
     "src:Anil Kumar Gupta"
+   ],
+   "expect_kw": [
+    "arrest"
    ]
   },
   {
@@ -1713,6 +1749,9 @@
     "src:Mrs. Anjita Dokania",
     "src:Sanket Mittal",
     "src:RDTMT Steels (India) (P.) "
+   ],
+   "expect_kw": [
+    "credit ledger"
    ]
   },
   {
@@ -1760,6 +1799,9 @@
     "src:Mrs. Anjita Dokania",
     "src:Sanket Mittal",
     "src:RDTMT Steels (India) (P.) "
+   ],
+   "expect_kw": [
+    "credit ledger"
    ]
   },
   {
@@ -1806,6 +1848,9 @@
     "src:Comfort Battery",
     "src:V.M. & Co",
     "src:Rajnish Kumar"
+   ],
+   "expect_kw": [
+    "show cause"
    ]
   },
   {
@@ -1852,6 +1897,9 @@
     "src:Comfort Battery",
     "src:V.M. & Co",
     "src:Rajnish Kumar"
+   ],
+   "expect_kw": [
+    "show cause"
    ]
   },
   {
@@ -1898,6 +1946,9 @@
     "src:Devendra Surana",
     "src:Akay Natural Ingredients (",
     "src:V.M. & Co"
+   ],
+   "expect_kw": [
+    "TRAN"
    ]
   },
   {
@@ -1944,82 +1995,121 @@
     "src:Devendra Surana",
     "src:Akay Natural Ingredients (",
     "src:V.M. & Co"
+   ],
+   "expect_kw": [
+    "TRAN"
    ]
   },
   {
    "id": 152,
    "category": "multi_hop",
-   "query": "Which notification note Section 51 of the CGST Act and what does that notification say?",
+   "query": "Which notification inserted Rule 92 of the CGST Rules and what does that notification say?",
    "expected": [
-    "src:50/2018",
-    "Section 51"
+    "src:15/2021",
+    "Rule 92"
    ]
   },
   {
    "id": 153,
    "category": "multi_hop",
-   "query": "Which notification substituted Section 51 of the CGST Act and what does that notification say?",
+   "query": "Which notification substituted Section 118 of the CGST Act and what does that notification say?",
    "expected": [
-    "src:92/2020",
-    "Section 51"
+    "src:28/2023",
+    "Section 118"
    ]
   },
   {
    "id": 154,
    "category": "multi_hop",
-   "query": "Which notification inserted Rule 96 of the CGST Rules and what does that notification say?",
+   "query": "Which notification substituted Rule 96 of the CGST Rules and what does that notification say?",
    "expected": [
-    "src:75/2017",
+    "src:14/2022",
     "Rule 96"
    ]
   },
   {
    "id": 155,
    "category": "multi_hop",
-   "query": "Which notification inserted Rule 59 of the CGST Rules and what does that notification say?",
+   "query": "Which notification inserted Rule 36 of the CGST Rules and what does that notification say?",
    "expected": [
-    "src:27/2021",
-    "Rule 59"
+    "src:20/2024",
+    "Rule 36"
    ]
   },
   {
    "id": 156,
    "category": "multi_hop",
-   "query": "Which notification inserted Section 16 of the CGST Act and what does that notification say?",
+   "query": "Which notification substituted Rule 59 of the CGST Rules and what does that notification say?",
    "expected": [
-    "src:28/2023",
-    "Section 16"
+    "src:35/2021",
+    "Rule 59"
    ]
   },
   {
    "id": 157,
    "category": "multi_hop",
-   "query": "Which notification omitted Section 152 of the CGST Act and what does that notification say?",
+   "query": "Which notification inserted Rule 164 of the CGST Rules and what does that notification say?",
    "expected": [
-    "src:39/2021",
-    "Section 152"
+    "src:11/2025",
+    "Rule 164"
    ]
   },
   {
    "id": 158,
    "category": "multi_hop",
-   "query": "Which notification inserted Rule 46A of the CGST Rules and what does that notification say?",
+   "query": "Which notification substituted Rule 137 of the CGST Rules and what does that notification say?",
    "expected": [
-    "src:26/2022",
-    "Rule 46A"
+    "src:24/2022",
+    "Rule 137"
    ]
   },
   {
    "id": 159,
    "category": "multi_hop",
-   "query": "Which notification inserted Section 49 of the CGST Act and what does that notification say?",
+   "query": "Which notification inserted Section 31 of the CGST Act and what does that notification say?",
    "expected": [
     "src:17/2024",
-    "Section 49"
+    "Section 31"
    ]
   },
   {
    "id": 160,
+   "category": "multi_hop",
+   "query": "Which notification inserted Rule 58 of the CGST Rules and what does that notification say?",
+   "expected": [
+    "src:28/2018",
+    "Rule 58"
+   ]
+  },
+  {
+   "id": 161,
+   "category": "multi_hop",
+   "query": "Which notification inserted Section 61 of the CGST Act and what does that notification say?",
+   "expected": [
+    "src:17/2024",
+    "Section 61"
+   ]
+  },
+  {
+   "id": 162,
+   "category": "multi_hop",
+   "query": "Which notification inserted Rule 88C of the CGST Rules and what does that notification say?",
+   "expected": [
+    "src:12/2024",
+    "Rule 88C"
+   ]
+  },
+  {
+   "id": 163,
+   "category": "multi_hop",
+   "query": "Which notification inserted Rule 97 of the CGST Rules and what does that notification say?",
+   "expected": [
+    "src:49/2019",
+    "Rule 97"
+   ]
+  },
+  {
+   "id": 164,
    "category": "multi_hop",
    "query": "Which notification substituted Rule 138 of the CGST Rules and what does that notification say?",
    "expected": [
@@ -2028,57 +2118,21 @@
    ]
   },
   {
-   "id": 161,
-   "category": "multi_hop",
-   "query": "Which notification inserted Rule 89 of the CGST Rules and what does that notification say?",
-   "expected": [
-    "src:26/2022",
-    "Rule 89"
-   ]
-  },
-  {
-   "id": 162,
-   "category": "multi_hop",
-   "query": "Which notification inserted Rule 21A of the CGST Rules and what does that notification say?",
-   "expected": [
-    "src:94/2020",
-    "Rule 21A"
-   ]
-  },
-  {
-   "id": 163,
-   "category": "multi_hop",
-   "query": "Which notification inserted Rule 40 of the CGST Rules and what does that notification say?",
-   "expected": [
-    "src:12/2024",
-    "Rule 40"
-   ]
-  },
-  {
-   "id": 164,
-   "category": "multi_hop",
-   "query": "Which notification substituted Rule 54 of the CGST Rules and what does that notification say?",
-   "expected": [
-    "src:55/2017",
-    "Rule 54"
-   ]
-  },
-  {
    "id": 165,
    "category": "multi_hop",
-   "query": "Which notification substituted Section 130 of the CGST Act and what does that notification say?",
+   "query": "Which notification inserted Rule 21 of the CGST Rules and what does that notification say?",
    "expected": [
-    "src:39/2021",
-    "Section 130"
+    "src:94/2020",
+    "Rule 21"
    ]
   },
   {
    "id": 166,
    "category": "multi_hop",
-   "query": "Which notification substituted Rule 9 of the CGST Rules and what does that notification say?",
+   "query": "Which notification inserted Rule 92 of the CGST Rules and what does that notification say?",
    "expected": [
-    "src:94/2020",
-    "Rule 9"
+    "src:16/2020",
+    "Rule 92"
    ]
   },
   {

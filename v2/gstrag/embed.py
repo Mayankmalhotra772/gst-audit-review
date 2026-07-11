@@ -64,20 +64,26 @@ def export_embed_texts(out_path: str | Path | None = None,
     child_pid = CHILD_POINT_BASE
     with get_conn() as conn, open(out, "w", encoding="utf-8") as f:
         rows = conn.execute(
-            "SELECT id, title, summary, keywords, questions, text, doc_type"
+            "SELECT id, title, summary, keywords, questions, text, doc_type,"
+            "       COALESCE(act,'') act, COALESCE(tax_family,'') tax_family,"
+            "       COALESCE(instrument_type,'') instrument_type,"
+            "       COALESCE(year,0) year"
             " FROM chunks WHERE excluded=0 AND scope='global' ORDER BY id").fetchall()
         for r in rows:
+            # 2026-07-10: metadata rides along to become Qdrant payload.
+            meta = {k: r[k] for k in ("act", "tax_family", "instrument_type", "year")
+                    if r[k]}
             if not children_only:
                 f.write(json.dumps({
                     "id": r["id"], "chunk_id": r["id"], "doc_type": r["doc_type"],
-                    "text": doc_embed_text(dict(r)),
+                    "meta": meta, "text": doc_embed_text(dict(r)),
                     "recipe": RECIPE_VERSION}) + "\n")
                 n += 1
             if r["doc_type"] in _CHILD_DOC_TYPES:
                 for win in _body_windows(r["text"]):
                     f.write(json.dumps({
                         "id": child_pid, "chunk_id": r["id"],
-                        "doc_type": r["doc_type"],
+                        "doc_type": r["doc_type"], "meta": meta,
                         "text": f"{r['title']}. {win}",
                         "recipe": RECIPE_VERSION + "_child"}) + "\n")
                     child_pid += 1
@@ -99,7 +105,7 @@ def import_vectors(vec_path: str | Path | None = None) -> int:
             assert len(v) == settings.embed_dim, \
                 f"dim {len(v)} != {settings.embed_dim} (recipe/model mismatch?)"
             items.append((o["id"], v, o.get("chunk_id", o["id"]),
-                          o.get("doc_type", "act")))
+                          o.get("doc_type", "act"), o.get("meta") or {}))
             if len(items) >= 2048:
                 n += idx.upsert(items); items = []
     if items:

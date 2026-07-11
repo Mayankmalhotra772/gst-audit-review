@@ -66,6 +66,14 @@ class Settings(BaseSettings):
     #   parent statute over topically-equivalent guidance the CE prefers.
     #   Default 0 = off; adopt only on gate pass.
 
+    # ---- 2026-07-10 metadata retrieval knobs (corpus-survey schema) ----
+    current_statute_edition: str = "2025-04-11"  # non-current editions (the
+    #   2022 download PDFs) are retrieval-excluded; kept in DB for the
+    #   amendment timeline. '' on a chunk = edition-less source, allowed.
+    act_match_bonus: float = 0.004  # blend bonus when a statute row's act
+    #   matches the act the query names (or CGST when none named — soft
+    #   default, never a hard filter). Gate before raising.
+
     # ---- reference viewer ----
     refcache_dir_name: str = "refcache"    # annotated/display PDFs cache
 
