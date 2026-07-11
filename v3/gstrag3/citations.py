@@ -24,6 +24,16 @@ def _ocr_num(tok: str) -> str:
     return re.sub(r"[lIO]", lambda m: {"l": "1", "I": "1", "O": "0"}[m.group(0)], tok)
 
 
+def _norm_instr(num: str) -> str:
+    """Canonical instrument number for pin keys (2026-07-11): OCR digits,
+    UPPERCASE suffix, leading zeros stripped per path segment — query-side
+    'Instruction No. 03/2023-Gst' and corpus-side '3/2023-GST' must collide."""
+    num = _ocr_num((num or "").strip()).upper().rstrip(".-")
+    core, sep, suffix = num.partition("-")
+    core = "/".join(p.lstrip("0") or "0" for p in core.split("/"))
+    return core + (sep + suffix if suffix else "")
+
+
 def _act_prefix(window: str) -> str:
     w = window.lower()
     if "igst" in w or "integrated goods" in w:
@@ -137,17 +147,17 @@ def extract_refs(text: str) -> list[tuple[str, str, str]]:
         for n in _expand_nums(m.group(1)):
             refs.append(("cites_rule", f"{act}:R:{n}", m.group(0)[:120]))
     for m in _CIR_RE.finditer(text):
-        refs.append(("cites_circular", f"CIR:{_ocr_num(m.group(1)).rstrip('.-')}",
+        refs.append(("cites_circular", f"CIR:{_norm_instr(m.group(1))}",
                      m.group(0)[:120]))
     for m in _NTF_RE.finditer(text):
         tok = m.group(1)
         core = re.split(r"-(?=[A-Za-z])", tok)[0]
         tail = tok[len(core):] + text[m.end():m.end() + 60]
         refs.append(("cites_notification",
-                     f"NTF:{_ocr_num(core).rstrip('.-')}{_ntf_suffix(tail)}",
+                     f"NTF:{_norm_instr(core)}{_ntf_suffix(tail)}",
                      m.group(0)[:120]))
     for m in _INS_RE.finditer(text):
-        refs.append(("cites_instruction", f"INS:{_ocr_num(m.group(1)).rstrip('.-')}",
+        refs.append(("cites_instruction", f"INS:{_norm_instr(m.group(1))}",
                      m.group(0)[:120]))
     for rx in _CASE_RES:
         for m in rx.finditer(text):
@@ -253,7 +263,7 @@ def build_guidance_map(conn: sqlite3.Connection) -> dict[str, str]:
         p = itype_prefix.get(itype or "")
         if not p:
             continue
-        num = _ocr_num(no).rstrip(".-")
+        num = _norm_instr(no)
         if p == "NTF":
             code = _SUBTYPE_TO_CODE.get(sub or "")
             if code:

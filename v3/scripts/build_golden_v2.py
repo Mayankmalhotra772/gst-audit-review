@@ -211,6 +211,19 @@ def main():
             tail = parts[-1] if parts else ""
             if len(tail) < 25 or tail.upper().startswith(("SECTION", "RULE")):
                 continue
+            # 2026-07-11: reject BOILERPLATE tails — 'Central Tax, Dated …',
+            # 'F. No. …', 'Notification No. …' are unanswerable-by-design
+            # (dozens of instruments share them); prefer the previous segment
+            # if it is descriptive, else skip the doc.
+            _boiler = re.compile(
+                r"(?i)^(central tax|integrated tax|union territory tax|"
+                r"f\.?\s*no|notification no|circular no|instruction no|"
+                r"order no|dated\b|\[?cbec|\[?cbic)")
+            if _boiler.match(tail):
+                tail = parts[-2].strip() if len(parts) >= 2 else ""
+                if (len(tail) < 25 or _boiler.match(tail)
+                        or tail.upper().startswith(("SECTION", "RULE"))):
+                    continue
             yr = (r["issued_date"] or "")[:4]
             query = f"{itype.replace('_', ' ')} regarding {tail.title()[:110]}"
             if yr:
