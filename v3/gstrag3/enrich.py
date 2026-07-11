@@ -33,8 +33,12 @@ _SYS = ("You index ONE unit of Indian GST material for retrieval. Return JSON. "
 
 def _client():
     import openai
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+    }
     return openai.OpenAI(base_url=settings.llm_base_url,
-                         api_key=settings.llm_api_key)
+                         api_key=settings.llm_api_key,
+                         default_headers=headers)
 
 
 def validate(gen: dict, source: str) -> bool:
