@@ -1,0 +1,122 @@
+"""S6 — LLM enrichment against the H100 endpoint (plan.md S6).
+Idempotent + resumable (WHERE enriched_at IS NULL). Anti-invention enforced
+in code. Run:  python -m gstrag3.enrich [--limit N] [--pilot]
+"""
+from __future__ import annotations
+
+import json
+import sys
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+from .citations import extract_refs
+from .config import settings
+from .db import get_conn, now
+
+SCHEMA = {"type": "object", "properties": {
+    "summary": {"type": "string", "maxLength": 1200},
+    "keywords": {"type": "array", "items": {"type": "string"}, "maxItems": 12},
+    "questions": {"type": "array", "items": {"type": "string"}, "maxItems": 2},
+    "resolved_refs": {"type": "string", "maxLength": 600},
+    "aliases": {"type": "array", "items": {"type": "string"}, "maxItems": 6}},
+    "required": ["summary", "keywords", "questions", "resolved_refs", "aliases"]}
+
+_SYS = ("You index ONE unit of Indian GST material for retrieval. Return JSON. "
+        "summary: 3-5 sentences in tax officers' operational vocabulary, exact "
+        "thresholds/percentages/FORM numbers as written. keywords: up to 12 "
+        "search terms. questions: 2 likely officer questions. resolved_refs: "
+        "1-2 sentences stating exactly which provision/document this is (use "
+        "PATH) and resolving internal references ('the said sub-section', "
+        "'this Act') to explicit citations. aliases: colloquial names. "
+        "STRICT: never mention a section/rule/notification/case number not "
+        "literally present in the TEXT or PATH.")
+
+
+def _client():
+    import openai
+    return openai.OpenAI(base_url=settings.llm_base_url,
+                         api_key=settings.llm_api_key)
+
+
+def validate(gen: dict, source: str) -> bool:
+    blob = " ".join([str(gen.get("summary") or ""),
+                     " ".join(map(str, gen.get("keywords") or [])),
+                     " ".join(map(str, gen.get("questions") or [])),
+                     str(gen.get("resolved_refs") or ""),
+                     " ".join(map(str, gen.get("aliases") or []))])
+    gk = {k for _t, k, _s in extract_refs(blob)}
+    if not gk:
+        return True
+    sk = {k for _t, k, _s in extract_refs(source)}
+    return gk <= sk
+
+
+def _one(client, row) -> tuple[int, dict | None]:
+    src = f"PATH: {row['path']}\nLABEL: {row['title']}\nTEXT:\n{row['text'][:6000]}"
+    try:
+        r = client.chat.completions.create(
+            model=settings.llm_model, temperature=0.2, max_tokens=700,
+            response_format={"type": "json_schema",
+                             "json_schema": {"name": "enrich", "schema": SCHEMA}},
+            messages=[{"role": "system", "content": _SYS},
+                      {"role": "user", "content": src}])
+        gen = json.loads(r.choices[0].message.content)
+        if not validate(gen, src):
+            return row["id"], None            # rejected → stays un-enriched
+        return row["id"], gen
+    except Exception as exc:
+        print(f"[enrich] {row['id']}: {exc}")
+        return row["id"], None
+
+
+def run(limit: int | None = None) -> dict:
+    client = _client()
+    stats = {"done": 0, "rejected": 0}
+    while True:
+        with get_conn() as conn:
+            rows = [dict(r) for r in conn.execute(
+                "SELECT id, title, path, text FROM chunks"
+                " WHERE enriched_at IS NULL AND excluded=0 AND role='parent'"
+                " ORDER BY id LIMIT 200")]
+        if not rows:
+            break
+        with ThreadPoolExecutor(settings.enrich_concurrency) as ex:
+            futs = [ex.submit(_one, client, r) for r in rows]
+            results = [f.result() for f in as_completed(futs)]
+        with get_conn() as conn:
+            for cid, gen in results:
+                if gen is None:
+                    conn.execute("UPDATE chunks SET enriched_at=? WHERE id=?",
+                                 (now() + "#rejected", cid))
+                    stats["rejected"] += 1
+                    continue
+                conn.execute(
+                    "UPDATE chunks SET summary=?, keywords=?, questions=?,"
+                    " resolved_refs=?, aliases=?, enriched_at=? WHERE id=?",
+                    (str(gen.get("summary") or "")[:1500],
+                     ", ".join(map(str, gen.get("keywords") or []))[:400],
+                     "\n".join(map(str, gen.get("questions") or []))[:400],
+                     str(gen.get("resolved_refs") or "")[:800],
+                     ", ".join(map(str, gen.get("aliases") or []))[:300],
+                     now(), cid))
+                # propagate parent enrichment to children (plan S6: children
+                # inherit; child resolved_refs comes from path prefix already)
+                conn.execute(
+                    "UPDATE chunks SET summary=(SELECT summary FROM chunks p"
+                    " WHERE p.id=?), keywords=(SELECT keywords FROM chunks p"
+                    " WHERE p.id=?), enriched_at=? "
+                    " WHERE parent_chunk_id=? AND enriched_at IS NULL",
+                    (cid, cid, now() + "#inherit", cid))
+                stats["done"] += 1
+        print(f"[enrich] {stats}", flush=True)
+        if limit and stats["done"] >= limit:
+            break
+    return stats
+
+
+if __name__ == "__main__":
+    lim = None
+    if "--pilot" in sys.argv:
+        lim = 100
+    elif "--limit" in sys.argv:
+        lim = int(sys.argv[sys.argv.index("--limit") + 1])
+    print(run(lim))
