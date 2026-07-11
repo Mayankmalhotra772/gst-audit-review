@@ -259,6 +259,9 @@ def retrieve(query: str, top_k: int | None = None, as_of_date: str | None = None
         score = settings.ce_weight / (k + cr) + 1.0 / (k + fr)
         if r["id"] in pin_ids:
             score += settings.pin_blend_bonus   # lift into top-k, never forced #1
+        if plan.boost_instrument and \
+                r.get("instrument_type") == plan.boost_instrument:
+            score += settings.instrument_match_bonus  # query NAMED this instrument kind
         if r["doc_type"] in ("act", "rule", "schedule"):
             score += settings.statute_blend_bonus
             a = r.get("act") or ""
