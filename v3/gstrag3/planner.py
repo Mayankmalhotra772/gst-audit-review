@@ -7,8 +7,14 @@ from dataclasses import dataclass, field
 
 from .citations import extract_refs, query_act_filter
 
-_JUDG_RE = re.compile(r"(?i)\b(judgm?ents?|case\s*law|precedents?|rulings?|"
-                      r"decided|held|court|tribunal|aar)\b")
+# CASE-SEEKING intent only. Bare legal-vocabulary words are NOT intent:
+# 'best judgment assessment', 'appellate tribunal', 'advance ruling' are
+# statutory topics — the old broad pattern flipped them to judgment-only and
+# excluded the statute entirely (golden S.63/S.97/S.112 misses, 2026-07-11).
+_JUDG_RE = re.compile(
+    r"(?i)\b((?<!best\s)judgments?|case\s*law|precedents?|cases?\s+(?:on|about|where|decided)|"
+    r"court\s+(?:held|ruled|decisions?)|(?:hc|sc|high\s+court|supreme\s+court)\s+"
+    r"(?:judgments?|rulings?|decisions?))\b")
 _STAT_RE = re.compile(r"(?i)\b(sections?|rules?|provisions?|act|schedule|"
                       r"statute|u/ss?)\b")
 _LEGACY_RE = re.compile(r"(?i)\b(service\s+tax|excise|VAT|CST|cenvat|"
