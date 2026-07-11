@@ -1,0 +1,1998 @@
+{
+ "_about": "Balanced V3 benchmark (2026-07-11). Multi-authority expected (OR). judgment_exact vs judgment_issue split. golden.json/holdout.json remain FROZEN regression sets.",
+ "queries": [
+  {
+   "id": 1,
+   "category": "section_lookup",
+   "query": "Summary assessment in certain special cases",
+   "expected": [
+    "Section 64"
+   ]
+  },
+  {
+   "id": 2,
+   "category": "section_lookup",
+   "query": "Presumption as to documents in certain cases",
+   "expected": [
+    "Section 144"
+   ]
+  },
+  {
+   "id": 3,
+   "category": "section_lookup",
+   "query": "Cognizance of offences",
+   "expected": [
+    "Section 134"
+   ]
+  },
+  {
+   "id": 4,
+   "category": "section_lookup",
+   "query": "Appearance by authorised representative",
+   "expected": [
+    "Section 116"
+   ]
+  },
+  {
+   "id": 5,
+   "category": "section_lookup",
+   "query": "Provisional attachment to protect revenue in certain cases",
+   "expected": [
+    "Section 83"
+   ]
+  },
+  {
+   "id": 6,
+   "category": "section_lookup",
+   "query": "Rectification of errors apparent on the face of record",
+   "expected": [
+    "Section 161"
+   ]
+  },
+  {
+   "id": 7,
+   "category": "section_lookup",
+   "query": "Amendment of registration",
+   "expected": [
+    "Section 28"
+   ]
+  },
+  {
+   "id": 8,
+   "category": "section_lookup",
+   "query": "Scope of supply",
+   "expected": [
+    "Section 7"
+   ]
+  },
+  {
+   "id": 9,
+   "category": "section_lookup",
+   "query": "Initiation of recovery proceedings",
+   "expected": [
+    "Section 78"
+   ]
+  },
+  {
+   "id": 10,
+   "category": "section_lookup",
+   "query": "Service of notice in certain circumstances",
+   "expected": [
+    "Section 169"
+   ]
+  },
+  {
+   "id": 11,
+   "category": "section_lookup",
+   "query": "Liability of guardians, trustees, etc",
+   "expected": [
+    "Section 91"
+   ]
+  },
+  {
+   "id": 12,
+   "category": "section_lookup",
+   "query": "Power to impose penalty in certain cases",
+   "expected": [
+    "Section 127"
+   ]
+  },
+  {
+   "id": 13,
+   "category": "section_lookup",
+   "query": "Furnishing of returns",
+   "expected": [
+    "Section 39"
+   ]
+  },
+  {
+   "id": 14,
+   "category": "section_lookup",
+   "query": "Interest on refund of amount paid for admission of appeal",
+   "expected": [
+    "Section 115"
+   ]
+  },
+  {
+   "id": 15,
+   "category": "section_lookup",
+   "query": "Accounts and other records",
+   "expected": [
+    "Section 35"
+   ]
+  },
+  {
+   "id": 16,
+   "category": "section_lookup",
+   "query": "Liability in other cases",
+   "expected": [
+    "Section 94"
+   ]
+  },
+  {
+   "id": 17,
+   "category": "section_lookup",
+   "query": "Short title, extent and commencement",
+   "expected": [
+    "Section 1"
+   ]
+  },
+  {
+   "id": 18,
+   "category": "section_lookup",
+   "query": "Anti-profiteering measure",
+   "expected": [
+    "Section 171"
+   ]
+  },
+  {
+   "id": 19,
+   "category": "section_lookup",
+   "query": "Migration of existing taxpayers",
+   "expected": [
+    "Section 139"
+   ]
+  },
+  {
+   "id": 20,
+   "category": "section_lookup",
+   "query": "Bar on jurisdiction of civil courts",
+   "expected": [
+    "Section 162"
+   ]
+  },
+  {
+   "id": 21,
+   "category": "section_lookup",
+   "query": "Levy of late fee",
+   "expected": [
+    "Section 47"
+   ]
+  },
+  {
+   "id": 22,
+   "category": "section_lookup",
+   "query": "Liability of partners of firm to pay tax",
+   "expected": [
+    "Section 90"
+   ]
+  },
+  {
+   "id": 23,
+   "category": "section_lookup",
+   "query": "Authorisation  of officers of State tax or Union territory tax as  proper officer in",
+   "expected": [
+    "Section 6"
+   ]
+  },
+  {
+   "id": 24,
+   "category": "section_lookup",
+   "query": "Appeal to Appellate Authority",
+   "expected": [
+    "Section 100"
+   ]
+  },
+  {
+   "id": 25,
+   "category": "section_lookup",
+   "query": "Appeal to High Court",
+   "expected": [
+    "Section 117"
+   ]
+  },
+  {
+   "id": 26,
+   "category": "section_lookup",
+   "query": "Officers to assist proper officers",
+   "expected": [
+    "Section 72"
+   ]
+  },
+  {
+   "id": 27,
+   "category": "section_lookup",
+   "query": "Powers of officers",
+   "expected": [
+    "Section 5"
+   ]
+  },
+  {
+   "id": 28,
+   "category": "section_lookup",
+   "query": "Continuation and validation of certain recovery proceedings",
+   "expected": [
+    "Section 84"
+   ]
+  },
+  {
+   "id": 29,
+   "category": "section_lookup",
+   "query": "Assessment of non-filers of returns",
+   "expected": [
+    "Section 62"
+   ]
+  },
+  {
+   "id": 30,
+   "category": "section_lookup",
+   "query": "Disclosure of information by a public servant",
+   "expected": [
+    "Section 158"
+   ]
+  },
+  {
+   "id": 31,
+   "category": "section_lookup",
+   "query": "Place of supply of goods other than supply of goods imported into, or exported",
+   "expected": [
+    "Section 10"
+   ]
+  },
+  {
+   "id": 32,
+   "category": "section_lookup",
+   "query": "Power to grant Exemption from tax",
+   "expected": [
+    "Section 6"
+   ]
+  },
+  {
+   "id": 33,
+   "category": "section_lookup",
+   "query": "Laying of rules, regulations and notifications",
+   "expected": [
+    "Section 24"
+   ]
+  },
+  {
+   "id": 34,
+   "category": "section_lookup",
+   "query": "Authorisation of officers  of  State  tax or  Union  territory  tax  as  proper  officer  in",
+   "expected": [
+    "Section 4"
+   ]
+  },
+  {
+   "id": 35,
+   "category": "section_lookup",
+   "query": "Power to make rules",
+   "expected": [
+    "Section 22"
+   ]
+  },
+  {
+   "id": 36,
+   "category": "section_lookup",
+   "query": "Appointment of Officers",
+   "expected": [
+    "Section 3"
+   ]
+  },
+  {
+   "id": 37,
+   "category": "section_lookup",
+   "query": "Short title, extent and commencement",
+   "expected": [
+    "Section 1"
+   ]
+  },
+  {
+   "id": 38,
+   "category": "section_lookup",
+   "query": "Tax  wrongfully  collected  and  paid  to  Central  Government  or  Union  territory",
+   "expected": [
+    "Section 12"
+   ]
+  },
+  {
+   "id": 39,
+   "category": "section_lookup",
+   "query": "Constitution of Appellate Authority for Advance Ruling",
+   "expected": [
+    "Section 16"
+   ]
+  },
+  {
+   "id": 40,
+   "category": "section_lookup",
+   "query": "Laying of rules, regulations and notifications",
+   "expected": [
+    "Section 24"
+   ]
+  },
+  {
+   "id": 41,
+   "category": "rule_lookup",
+   "query": "[Functions] of the Authority",
+   "expected": [
+    "Rule 127"
+   ]
+  },
+  {
+   "id": 42,
+   "category": "rule_lookup",
+   "query": "Prohibition against sale on holidays",
+   "expected": [
+    "Rule 149"
+   ]
+  },
+  {
+   "id": 43,
+   "category": "rule_lookup",
+   "query": "Payment voucher",
+   "expected": [
+    "Rule 52"
+   ]
+  },
+  {
+   "id": 44,
+   "category": "rule_lookup",
+   "query": "Recovery from surety ",
+   "expected": [
+    "Rule 157"
+   ]
+  },
+  {
+   "id": 45,
+   "category": "rule_lookup",
+   "query": "Provisional attachment of property",
+   "expected": [
+    "Rule 159"
+   ]
+  },
+  {
+   "id": 46,
+   "category": "rule_lookup",
+   "query": "Generation and maintenance of electronic records",
+   "expected": [
+    "Rule 57"
+   ]
+  },
+  {
+   "id": 47,
+   "category": "rule_lookup",
+   "query": "Recovery by deduction from any money owed",
+   "expected": [
+    "Rule 143"
+   ]
+  },
+  {
+   "id": 48,
+   "category": "rule_lookup",
+   "query": "Suo moto registration",
+   "expected": [
+    "Rule 16"
+   ]
+  },
+  {
+   "id": 49,
+   "category": "rule_lookup",
+   "query": "Verification of the application and approval",
+   "expected": [
+    "Rule 9"
+   ]
+  },
+  {
+   "id": 50,
+   "category": "rule_lookup",
+   "query": "Procedure for compounding of offences",
+   "expected": [
+    "Rule 162"
+   ]
+  },
+  {
+   "id": 51,
+   "category": "rule_lookup",
+   "query": "Notice to non-filers of returns ",
+   "expected": [
+    "Rule 68"
+   ]
+  },
+  {
+   "id": 52,
+   "category": "rule_lookup",
+   "query": "Documentary requirements and conditions for claiming input tax credit",
+   "expected": [
+    "Rule 36"
+   ]
+  },
+  {
+   "id": 53,
+   "category": "rule_lookup",
+   "query": "Attachment of interest in partnership",
+   "expected": [
+    "Rule 153"
+   ]
+  },
+  {
+   "id": 54,
+   "category": "rule_lookup",
+   "query": "Declaration of stock held by a principal and  [job-worker]",
+   "expected": [
+    "Rule 119"
+   ]
+  },
+  {
+   "id": 55,
+   "category": "rule_lookup",
+   "query": "Recovery through execution of a decree, etc",
+   "expected": [
+    "Rule 146"
+   ]
+  },
+  {
+   "id": 56,
+   "category": "rule_lookup",
+   "query": "Prohibition against bidding or purchase by officer",
+   "expected": [
+    "Rule 148"
+   ]
+  },
+  {
+   "id": 57,
+   "category": "rule_lookup",
+   "query": "Power to determine the methodology and procedure",
+   "expected": [
+    "Rule 126"
+   ]
+  },
+  {
+   "id": 58,
+   "category": "rule_lookup",
+   "query": "Identification number for each transaction",
+   "expected": [
+    "Rule 88"
+   ]
+  },
+  {
+   "id": 59,
+   "category": "rule_lookup",
+   "query": "Procedure in respect of seized goods",
+   "expected": [
+    "Rule 141"
+   ]
+  },
+  {
+   "id": 60,
+   "category": "rule_lookup",
+   "query": "Issue of registration certificate",
+   "expected": [
+    "Rule 10"
+   ]
+  },
+  {
+   "id": 61,
+   "category": "rule_lookup",
+   "query": "Scrutiny of returns",
+   "expected": [
+    "Rule 99"
+   ]
+  },
+  {
+   "id": 62,
+   "category": "rule_lookup",
+   "query": "Form and manner of submission of return by an Input Service Distributor",
+   "expected": [
+    "Rule 65"
+   ]
+  },
+  {
+   "id": 63,
+   "category": "rule_lookup",
+   "query": "Effective date for composition levy",
+   "expected": [
+    "Rule 4"
+   ]
+  },
+  {
+   "id": 64,
+   "category": "rule_lookup",
+   "query": "Form and manner of submission of return by non-resident taxable person",
+   "expected": [
+    "Rule 63"
+   ]
+  },
+  {
+   "id": 65,
+   "category": "rule_lookup",
+   "query": "Recovery through court ",
+   "expected": [
+    "Rule 156"
+   ]
+  },
+  {
+   "id": 66,
+   "category": "rule_lookup",
+   "query": "Form and manner of submission of return by a person required to deduct tax at",
+   "expected": [
+    "Rule 66"
+   ]
+  },
+  {
+   "id": 67,
+   "category": "rule_lookup",
+   "query": "Examination of application by the Standing Committee and Screening Committee",
+   "expected": [
+    "Rule 128"
+   ]
+  },
+  {
+   "id": 68,
+   "category": "rule_lookup",
+   "query": "Migration of persons registered under the existing law",
+   "expected": [
+    "Rule 24"
+   ]
+  },
+  {
+   "id": 69,
+   "category": "rule_lookup",
+   "query": "Extension in period of operation by casual taxable person and non-resident taxable",
+   "expected": [
+    "Rule 15"
+   ]
+  },
+  {
+   "id": 70,
+   "category": "rule_lookup",
+   "query": "Grant of registration to non-resident taxable person",
+   "expected": [
+    "Rule 13"
+   ]
+  },
+  {
+   "id": 71,
+   "category": "notification",
+   "query": "Section 9 Of The Central Goods And Services Tax Act, 2017 - Levy And Collection Of Tax - Cgst Rate Schedule No",
+   "expected": [
+    "src:1/2017",
+    "src:104010000000051688.html"
+   ]
+  },
+  {
+   "id": 72,
+   "category": "notification",
+   "query": "Section 47, Read With Section 128 Of The Central Goods And Services Tax Act, 2017 - Return - Levy Of Late Fee ",
+   "expected": [
+    "src:73/2017",
+    "src:104010000000094248.html"
+   ]
+  },
+  {
+   "id": 73,
+   "category": "notification",
+   "query": "Section 39, Read With Sections 37, 38 And 168, Of The Central Goods And Services Tax Act, 2017 - Returns - Fur",
+   "expected": [
+    "src:30/2017",
+    "src:104010000000052908.html"
+   ]
+  },
+  {
+   "id": 74,
+   "category": "notification",
+   "query": "Section 37, Read With Section 168 Of The Central Goods And Services Tax Act, 2017 - Returns - Extension Of Tim",
+   "expected": [
+    "src:83/2020",
+    "src:104010000000104352.html"
+   ]
+  },
+  {
+   "id": 75,
+   "category": "notification",
+   "query": "Central Goods And Services Tax (Amendment) Rules, 2024 - Amendment In Rule 80",
+   "expected": [
+    "src:2/2024",
+    "src:104010000000105979.html"
+   ]
+  },
+  {
+   "id": 76,
+   "category": "notification",
+   "query": "Section 47, Read With Section 128, Of The Central Gst Act, 2017 - Returns - Levy Of Late Fee - Waiver Of Late ",
+   "expected": [
+    "src:41/2018",
+    "src:104010000000058731.html"
+   ]
+  },
+  {
+   "id": 77,
+   "category": "notification",
+   "query": "Section 23, Read With Section 9, Of The Central Goods And Services Tax Act, 2017, Registration - Persons Not L",
+   "expected": [
+    "src:5/2017",
+    "src:104010000000051166.html"
+   ]
+  },
+  {
+   "id": 78,
+   "category": "notification",
+   "query": "Section 9 Of The Central Goods And Services Tax Act, 2017 - Levy And Collection Of Tax - Cgst Rate Schedule Fo",
+   "expected": [
+    "src:9/2025",
+    "src:104010000000115674.html"
+   ]
+  },
+  {
+   "id": 79,
+   "category": "notification",
+   "query": "Section 55 Of The Cgst Act, 2017 - Refund In Certain Cases - Notified Specialised Agencies Entitled To Claim A",
+   "expected": [
+    "src:16/2017",
+    "src:104010000000051328.html"
+   ]
+  },
+  {
+   "id": 80,
+   "category": "notification",
+   "query": "Section 9, Read With Sections 11, 15 And 16 Of The Central Goods And Services Tax Act, 2017 - Levy And Collect",
+   "expected": [
+    "src:11/2017",
+    "src:104010000000064628.html"
+   ]
+  },
+  {
+   "id": 81,
+   "category": "notification",
+   "query": "Section 47, Read With Section 128, Of The Central Goods And Services Tax Act, 2017 - Return - Levy Of Late Fee",
+   "expected": [
+    "src:76/2018",
+    "src:104010000000066531.html"
+   ]
+  },
+  {
+   "id": 82,
+   "category": "notification",
+   "query": "Central Goods And Services Tax (Eighth Amendment) Rules, 2019 - Amendment In Rule 48",
+   "expected": [
+    "src:68/2019",
+    "src:104010000000064721.html"
+   ]
+  },
+  {
+   "id": 83,
+   "category": "notification",
+   "query": "Central Goods And Services Tax (Third Amendment) Rules, 2023 - Insertion Of Rules 31B And 31C",
+   "expected": [
+    "src:45/2023",
+    "src:104010000000104481.html"
+   ]
+  },
+  {
+   "id": 84,
+   "category": "notification",
+   "query": "Central Goods And Services Tax (Third Amendment) Rules, 2022 - Amendment In Form Gstr-9",
+   "expected": [
+    "src:22/2022",
+    "src:104010000000101562.html"
+   ]
+  },
+  {
+   "id": 85,
+   "category": "notification",
+   "query": "Section 11, Read With Section 9 Of The Central Goods And Services Tax Act, 2017 - Power To Grant Exemption Fro",
+   "expected": [
+    "src:2/2022",
+    "src:104010000000099357.html"
+   ]
+  },
+  {
+   "id": 86,
+   "category": "notification",
+   "query": "Central Goods And Services Tax Rules, 2017 - Notified Date On Which Provisions Of Serial Numbers 2(I) And 2(Ii",
+   "expected": [
+    "src:74/2017",
+    "src:104010000000054029.html"
+   ]
+  },
+  {
+   "id": 87,
+   "category": "notification",
+   "query": "Section 11 Of The Central Goods And Services Tax Act, 2017 - Power To Grant Exemption From Tax - Cgst Exempt S",
+   "expected": [
+    "src:12/2017",
+    "src:104010000000068739.html"
+   ]
+  },
+  {
+   "id": 88,
+   "category": "notification",
+   "query": "Section 39 Of The Central Goods And Services Tax Act, 2017, Read With Rule 61 Of The Central Goods And Service",
+   "expected": [
+    "src:29/2020",
+    "src:104010000000066536.html"
+   ]
+  },
+  {
+   "id": 89,
+   "category": "notification",
+   "query": "Section 5 Of The Central Goods And Services Tax Act, 2017, Read With Section 3 Of The Integrated Goods And Ser",
+   "expected": [
+    "src:28/2024",
+    "src:104010000000108934.html"
+   ]
+  },
+  {
+   "id": 90,
+   "category": "notification",
+   "query": "Section 148, Read With Sections 16, 22 And 40 Of The Central Goods And Services Tax Act, 2017 - Special Proced",
+   "expected": [
+    "src:11/2020",
+    "src:104010000000066706.html"
+   ]
+  },
+  {
+   "id": 91,
+   "category": "notification",
+   "query": "Section 39 Of The Central Goods And Services Tax Act, 2017, Read With Rule 61 Of The Central Goods And Service",
+   "expected": [
+    "src:44/2019-CENTRAL",
+    "src:104010000000064714.html"
+   ]
+  },
+  {
+   "id": 92,
+   "category": "notification",
+   "query": "Section 39, Read With Sections 37 And 38, Of The Cgst Act, 2017 And Rule 61 Of The Cgst Rules, 2017 - Returns ",
+   "expected": [
+    "src:23/2017",
+    "src:104010000000051989.html"
+   ]
+  },
+  {
+   "id": 93,
+   "category": "notification",
+   "query": "Section 39 Of The Central Goods And Services Tax Act, 2017, Read With Rule 65 Of The Central Goods And Service",
+   "expected": [
+    "src:26/2017",
+    "src:104010000000052726.html"
+   ]
+  },
+  {
+   "id": 94,
+   "category": "notification",
+   "query": "Section 31 Of The Central Goods And Services Tax Act, 2017, Read With Rule 46 Of The Central Goods And Service",
+   "expected": [
+    "src:72/2019-CENTRAL",
+    "src:104010000000064718.html"
+   ]
+  },
+  {
+   "id": 95,
+   "category": "notification",
+   "query": "Section 12, Read With Section 10, Of The Central Goods And Services Tax Act, 2017 - Supply Of Goods - Time Of ",
+   "expected": [
+    "src:40/2017-CENTRAL",
+    "src:104010000000052748.html"
+   ]
+  },
+  {
+   "id": 96,
+   "category": "circular",
+   "query": "Section 39, Read With Sections 37 And 38, Of The Central Goods And Services Tax Act, 2017 - Returns - Furnishi",
+   "expected": [
+    "src:26/26/2017-GST",
+    "src:104010000000054023.html"
+   ]
+  },
+  {
+   "id": 97,
+   "category": "circular",
+   "query": "Section 11 Of The Central Gst Act, 2017 - Power To Grant Exemption From Tax - Cgst Exempt Services (Nil Rated ",
+   "expected": [
+    "src:51/25/2018-GST",
+    "src:104010000000057858.html"
+   ]
+  },
+  {
+   "id": 98,
+   "category": "circular",
+   "query": "Mandatory Furnishing Of Correct And Proper Information Of Inter-State Supplies And Amount Of Ineligible/Blocke",
+   "expected": [
+    "src:170/02/2022-GST",
+    "src:104010000000099303.html"
+   ]
+  },
+  {
+   "id": 99,
+   "category": "circular",
+   "query": "Section 17, Read With Section 18 Of The Central Goods And Services Tax Act, 2017 And Rule 41 Of The Central Go",
+   "expected": [
+    "src:133/03/2020-GST",
+    "src:104010000000066461.html"
+   ]
+  },
+  {
+   "id": 100,
+   "category": "circular",
+   "query": "Section 168 Read With Section 9 And Section 10 Of The Cgst Act, 2017 And Read With Rule 6 Of The Cgst Rules, 2",
+   "expected": [
+    "src:77/51/2018-GST",
+    "src:104010000000060077.html"
+   ]
+  },
+  {
+   "id": 101,
+   "category": "circular",
+   "query": "Section 68 Of The Central Gst Act, 2017 Read With Rule 138 Of The Cgst Rules, 2017 - E-Way Bill - E-Way Bill I",
+   "expected": [
+    "src:61/35/2018-GST",
+    "src:104010000000058728.html"
+   ]
+  },
+  {
+   "id": 102,
+   "category": "circular",
+   "query": "Manner Of Filing Refund Of Unutilized Itc On Account Of Export Of Electricity",
+   "expected": [
+    "src:175/07/2022-GST",
+    "src:104010000000099308.html"
+   ]
+  },
+  {
+   "id": 103,
+   "category": "circular",
+   "query": "Clarification Regarding Refund Of Igst Paid On Import In Case Of Risky Exporters",
+   "expected": [
+    "src:22/2019-CUSTOM",
+    "src:104010000000062911.html"
+   ]
+  },
+  {
+   "id": 104,
+   "category": "circular",
+   "query": "Rule 55, Read With Rule 138, Of The Central Goods And Services Tax Rules, 2017 And Section 5 Of The Integrated",
+   "expected": [
+    "src:10/10/2017-GST",
+    "src:104010000000052783.html"
+   ]
+  },
+  {
+   "id": 105,
+   "category": "circular",
+   "query": "Clarification Regarding Gst Rates And Classification Of Certain Goods Based On The Recommendations Of Gst Coun",
+   "expected": [
+    "src:200/12/2023-GST",
+    "src:104010000000104001.html"
+   ]
+  },
+  {
+   "id": 106,
+   "category": "circular",
+   "query": "Section 39 Of The Central Goods And Services Tax Act, 2017 - Returns - Furnishing Of - Mentioning Details Of I",
+   "expected": [
+    "src:89/08/2019-GST",
+    "src:104010000000060258.html"
+   ]
+  },
+  {
+   "id": 107,
+   "category": "circular",
+   "query": "Section 9 Of The Central Goods And Services Tax Act, 2017 - Levy And Collection - Clarification Regarding Gst ",
+   "expected": [
+    "src:229/23/2024-GST",
+    "src:104010000000107254.html"
+   ]
+  },
+  {
+   "id": 108,
+   "category": "circular",
+   "query": "Section 54 Of The Central Goods And Services Tax Act, 2017, Read With Section 20 Of The Integrated Goods And S",
+   "expected": [
+    "src:5/2021-CUSTOMS",
+    "src:104010000000070535.html"
+   ]
+  },
+  {
+   "id": 109,
+   "category": "circular",
+   "query": "Clarification Regarding Tax Payment Made For Supply Of Warehoused Goods While Being Deposited In A Customs Bon",
+   "expected": [
+    "src:91/10/2019-GST",
+    "src:104010000000060260.html"
+   ]
+  },
+  {
+   "id": 110,
+   "category": "circular",
+   "query": "Clarification Regarding Jurisdiction In Cases Involving Migration/ Transfer Of Taxable Persons From One Jurisd",
+   "expected": [
+    "src:255/01/2026-GST",
+    "src:104010000000116314.html"
+   ]
+  },
+  {
+   "id": 111,
+   "category": "instruction",
+   "query": "Special Refund And Drawback Disposal Drive - Implementation Of Decision To Expedite Pending Refund And Drawbac",
+   "expected": [
+    "src:03/2020-CUSTOMS",
+    "src:104010000000066550.html"
+   ]
+  },
+  {
+   "id": 112,
+   "category": "instruction",
+   "query": "Instruction No. 01/2021-22 [Gst-Inv]",
+   "expected": [
+    "src:01/2021-22",
+    "src:Instruction-01-21-22.pdf"
+   ]
+  },
+  {
+   "id": 113,
+   "category": "instruction",
+   "query": "Manner Of Processing And Sanction Of Igst Refunds, Withheld In Terms Of Clause (C) Of Sub-Rule (4) Of Rule 96,",
+   "expected": [
+    "src:4/2022-GST",
+    "src:104010000000101641.html"
+   ]
+  },
+  {
+   "id": 114,
+   "category": "instruction",
+   "query": "51. H. Gst/Inv/I Nstructions/21-22",
+   "expected": [
+    "src:01/2025-GST",
+    "src:ins-gst-01-2025.pdf"
+   ]
+  },
+  {
+   "id": 115,
+   "category": "instruction",
+   "query": "Standard Operating Procedure For Scrutiny Of Returns For Fy 2019-20 Onwards",
+   "expected": [
+    "src:2/2023-GST",
+    "src:104010000000103506.html"
+   ]
+  },
+  {
+   "id": 116,
+   "category": "instruction",
+   "query": "Instruction No. 03/2023-Gst",
+   "expected": [
+    "src:03/2023-GST",
+    "src:ins-gst-no-03-2023.pdf"
+   ]
+  },
+  {
+   "id": 117,
+   "category": "instruction",
+   "query": "Guidelines For Second Special All-India Drive Against Fake Registrations",
+   "expected": [
+    "src:2/2024-GST",
+    "src:104010000000107565.html"
+   ]
+  },
+  {
+   "id": 118,
+   "category": "instruction",
+   "query": "F. No. Gst/Inv/Instructions/2022-23",
+   "expected": [
+    "src:01/2022-23",
+    "src:Instructuon-No-01-2022-23-INV.pdf"
+   ]
+  },
+  {
+   "id": 119,
+   "category": "instruction",
+   "query": "Central Gst Act, 2017 - Gstin Requirement For Purpose Of Import And Export",
+   "expected": [
+    "src:10/2017-CUSTOMS",
+    "src:104010000000057591.html"
+   ]
+  },
+  {
+   "id": 120,
+   "category": "instruction",
+   "query": "Implementation Of Special Refund And Drawback Disposal Drive From 15-5-2021 To 31-5-2021",
+   "expected": [
+    "src:10/2021-CUSTOMS",
+    "src:104010000000094113.html"
+   ]
+  },
+  {
+   "id": 121,
+   "category": "instruction",
+   "query": "Deposit Of Tax During Course Of Search, Inspection Or Investigation",
+   "expected": [
+    "src:1/2022-23",
+    "src:104010000000098979.html"
+   ]
+  },
+  {
+   "id": 122,
+   "category": "instruction",
+   "query": "Section 54 Of The Central Goods And Services Tax Act, 2017 - Refunds Instructions Regarding Refund Of Igst Pai",
+   "expected": [
+    "src:20/2018-CUSTOMS",
+    "src:104010000000059825.html"
+   ]
+  },
+  {
+   "id": 123,
+   "category": "instruction",
+   "query": "Instruction No. 02/2024-Gst",
+   "expected": [
+    "src:02/2024-GST",
+    "src:ins-gst-no-02-2024.pdf"
+   ]
+  },
+  {
+   "id": 124,
+   "category": "instruction",
+   "query": "Guidelines For Special All-India Drive Against Fake Registrations",
+   "expected": [
+    "src:1/2023-GST",
+    "src:104010000000103405.html"
+   ]
+  },
+  {
+   "id": 125,
+   "category": "instruction",
+   "query": "Section 54 Of The Central Goods And Services Tax Act, 2017 - Refund Of Tax - Implementation Of Decision To Exp",
+   "expected": [
+    "src:2/1/2020-GST",
+    "src:104010000000066551.html"
+   ]
+  },
+  {
+   "id": 126,
+   "category": "judgment_exact",
+   "query": "What did the court hold in Sakthi Poly Products v. Commercial Tax Officer?",
+   "expected": [
+    "src:Sakthi Poly Products"
+   ]
+  },
+  {
+   "id": 127,
+   "category": "judgment_exact",
+   "query": "What did the court hold in Phanidhar Borsaikia v. State of Assam?",
+   "expected": [
+    "src:Phanidhar Borsaikia"
+   ]
+  },
+  {
+   "id": 128,
+   "category": "judgment_exact",
+   "query": "What did the court hold in Ameer Hamza Enterprises v. State Tax Officer?",
+   "expected": [
+    "src:Ameer Hamza Enterprises"
+   ]
+  },
+  {
+   "id": 129,
+   "category": "judgment_exact",
+   "query": "What did the court hold in Shree Jagannath Traders v. Commissioner of State Tax Odisha, Cuttack?",
+   "expected": [
+    "src:Shree Jagannath Traders"
+   ]
+  },
+  {
+   "id": 130,
+   "category": "judgment_exact",
+   "query": "What did the court hold in K.G. Babu Naidu v. Assistant Commissioner of State Tax?",
+   "expected": [
+    "src:K.G. Babu Naidu"
+   ]
+  },
+  {
+   "id": 131,
+   "category": "judgment_exact",
+   "query": "What did the court hold in Adventurers Abode Tourism?",
+   "expected": [
+    "src:Adventurers Abode Tourism (P.)"
+   ]
+  },
+  {
+   "id": 132,
+   "category": "judgment_exact",
+   "query": "What did the court hold in Collector of Central Excise v. Wood Crafts?",
+   "expected": [
+    "src:Collector of Central Excise"
+   ]
+  },
+  {
+   "id": 133,
+   "category": "judgment_exact",
+   "query": "What did the court hold in Aayushi Hygiene and Care?",
+   "expected": [
+    "src:Aayushi Hygiene and Care (P.) "
+   ]
+  },
+  {
+   "id": 134,
+   "category": "judgment_issue",
+   "query": "judgments on e-way bill expired detention",
+   "expected": [
+    "src:Directorate General of GST I",
+    "src:MNS Enterprises",
+    "src:Maruti Enterprises",
+    "src:Ranjeet Kumar Poddar",
+    "src:Tvl.Sri Balajee Udyog"
+   ]
+  },
+  {
+   "id": 135,
+   "category": "judgment_issue",
+   "query": "case law where e-way bill expired detention was considered",
+   "expected": [
+    "src:Directorate General of GST I",
+    "src:MNS Enterprises",
+    "src:Maruti Enterprises",
+    "src:Ranjeet Kumar Poddar",
+    "src:Tvl.Sri Balajee Udyog"
+   ]
+  },
+  {
+   "id": 136,
+   "category": "judgment_issue",
+   "query": "judgments on cancellation of registration restored",
+   "expected": [
+    "src:DG Anti Profiteering, Direct",
+    "src:Huma Power & Tower (P.) Ltd",
+    "src:MD. Nekib Hussain",
+    "src:SRK Traders",
+    "src:Impact Inc"
+   ]
+  },
+  {
+   "id": 137,
+   "category": "judgment_issue",
+   "query": "case law where cancellation of registration restored was considered",
+   "expected": [
+    "src:DG Anti Profiteering, Direct",
+    "src:Huma Power & Tower (P.) Ltd",
+    "src:MD. Nekib Hussain",
+    "src:SRK Traders",
+    "src:Impact Inc"
+   ]
+  },
+  {
+   "id": 138,
+   "category": "judgment_issue",
+   "query": "judgments on refund of unutilised input tax credit",
+   "expected": [
+    "src:Noordeen Enterprises",
+    "src:IBA Crafts (P.) Ltd",
+    "src:GHS Traders",
+    "src:SNS Minerals (P.) Ltd",
+    "src:Techno Waxchem (P.) Ltd"
+   ]
+  },
+  {
+   "id": 139,
+   "category": "judgment_issue",
+   "query": "case law where refund of unutilised input tax credit was considered",
+   "expected": [
+    "src:Noordeen Enterprises",
+    "src:IBA Crafts (P.) Ltd",
+    "src:GHS Traders",
+    "src:SNS Minerals (P.) Ltd",
+    "src:Techno Waxchem (P.) Ltd"
+   ]
+  },
+  {
+   "id": 140,
+   "category": "judgment_issue",
+   "query": "judgments on personal hearing natural justice violation",
+   "expected": [
+    "src:Huma Power & Tower (P.) Ltd",
+    "src:Tvl. Narumanam Spices",
+    "src:Mishra Security Services",
+    "src:Federal Bank Ltd",
+    "src:Bengal Cold Rollers (P.) Ltd"
+   ]
+  },
+  {
+   "id": 141,
+   "category": "judgment_issue",
+   "query": "case law where personal hearing natural justice violation was considered",
+   "expected": [
+    "src:Huma Power & Tower (P.) Ltd",
+    "src:Tvl. Narumanam Spices",
+    "src:Mishra Security Services",
+    "src:Federal Bank Ltd",
+    "src:Bengal Cold Rollers (P.) Ltd"
+   ]
+  },
+  {
+   "id": 142,
+   "category": "judgment_issue",
+   "query": "judgments on provisional attachment of bank account",
+   "expected": [
+    "src:NKR Traders",
+    "src:SRK Traders",
+    "src:Elitecon International Ltd",
+    "src:Aurosis Enterprises",
+    "src:P. Sankar Lorry Body Labour "
+   ]
+  },
+  {
+   "id": 143,
+   "category": "judgment_issue",
+   "query": "case law where provisional attachment of bank account was considered",
+   "expected": [
+    "src:NKR Traders",
+    "src:SRK Traders",
+    "src:Elitecon International Ltd",
+    "src:Aurosis Enterprises",
+    "src:P. Sankar Lorry Body Labour "
+   ]
+  },
+  {
+   "id": 144,
+   "category": "judgment_issue",
+   "query": "judgments on arrest during GST investigation",
+   "expected": [
+    "src:Harish Wadhwani",
+    "src:Directorate General of GST I",
+    "src:Ashish Tyagi",
+    "src:Pradeep Goyal",
+    "src:Baldeep Singh Sapra"
+   ]
+  },
+  {
+   "id": 145,
+   "category": "judgment_issue",
+   "query": "case law where arrest during GST investigation was considered",
+   "expected": [
+    "src:Harish Wadhwani",
+    "src:Directorate General of GST I",
+    "src:Ashish Tyagi",
+    "src:Pradeep Goyal",
+    "src:Baldeep Singh Sapra"
+   ]
+  },
+  {
+   "id": 146,
+   "category": "judgment_issue",
+   "query": "judgments on blocking of electronic credit ledger",
+   "expected": [
+    "src:Elitecon International Ltd",
+    "src:Ram Chandra Sahoo",
+    "src:Samarpan Jain",
+    "src:Surya Textile",
+    "src:Shreyash Retail (P.) Ltd"
+   ]
+  },
+  {
+   "id": 147,
+   "category": "judgment_issue",
+   "query": "case law where blocking of electronic credit ledger was considered",
+   "expected": [
+    "src:Elitecon International Ltd",
+    "src:Ram Chandra Sahoo",
+    "src:Samarpan Jain",
+    "src:Surya Textile",
+    "src:Shreyash Retail (P.) Ltd"
+   ]
+  },
+  {
+   "id": 148,
+   "category": "judgment_issue",
+   "query": "judgments on show cause notice vague or without reasons",
+   "expected": [
+    "src:Malabar Trade Links",
+    "src:Creators Constructions",
+    "src:Federal Bank Ltd",
+    "src:S. S. Iron & Steel",
+    "src:Directorate General of Goods"
+   ]
+  },
+  {
+   "id": 149,
+   "category": "judgment_issue",
+   "query": "case law where show cause notice vague or without reasons was considered",
+   "expected": [
+    "src:Malabar Trade Links",
+    "src:Creators Constructions",
+    "src:Federal Bank Ltd",
+    "src:S. S. Iron & Steel",
+    "src:Directorate General of Goods"
+   ]
+  },
+  {
+   "id": 150,
+   "category": "judgment_issue",
+   "query": "judgments on transitional credit TRAN-1",
+   "expected": [
+    "src:DG Anti Profiteering",
+    "src:MNS Enterprises",
+    "src:DG Anti Profiteering, Direct",
+    "src:Abdul Gafoor M",
+    "src:Mohit Singh"
+   ]
+  },
+  {
+   "id": 151,
+   "category": "judgment_issue",
+   "query": "case law where transitional credit TRAN-1 was considered",
+   "expected": [
+    "src:DG Anti Profiteering",
+    "src:MNS Enterprises",
+    "src:DG Anti Profiteering, Direct",
+    "src:Abdul Gafoor M",
+    "src:Mohit Singh"
+   ]
+  },
+  {
+   "id": 152,
+   "category": "judgment_issue",
+   "query": "judgments on anti-profiteering",
+   "expected": [
+    "src:DG Anti Profiteering",
+    "src:DG Anti Profiteering, Direct",
+    "src:DG Anti Profiteering, Direct",
+    "src:DG Anti Profiteering, Direct",
+    "src:DG Anti Profiteering, Direct"
+   ]
+  },
+  {
+   "id": 153,
+   "category": "judgment_issue",
+   "query": "case law where anti-profiteering was considered",
+   "expected": [
+    "src:DG Anti Profiteering",
+    "src:DG Anti Profiteering, Direct",
+    "src:DG Anti Profiteering, Direct",
+    "src:DG Anti Profiteering, Direct",
+    "src:DG Anti Profiteering, Direct"
+   ]
+  },
+  {
+   "id": 154,
+   "category": "multi_hop",
+   "query": "Which notification inserted Section 61 of the CGST Act and what does that notification say?",
+   "expected": [
+    "src:17/2024",
+    "Section 61"
+   ]
+  },
+  {
+   "id": 155,
+   "category": "multi_hop",
+   "query": "Which notification inserted Rule 91 of the CGST Rules and what does that notification say?",
+   "expected": [
+    "src:49/2019",
+    "Rule 91"
+   ]
+  },
+  {
+   "id": 156,
+   "category": "multi_hop",
+   "query": "Which notification inserted Rule 159 of the CGST Rules and what does that notification say?",
+   "expected": [
+    "src:40/2021",
+    "Rule 159"
+   ]
+  },
+  {
+   "id": 157,
+   "category": "multi_hop",
+   "query": "Which notification omitted Rule 24 of the CGST Rules and what does that notification say?",
+   "expected": [
+    "src:7/2017",
+    "Rule 24"
+   ]
+  },
+  {
+   "id": 158,
+   "category": "multi_hop",
+   "query": "Which notification substituted Section 29 of the CGST Act and what does that notification say?",
+   "expected": [
+    "src:92/2020",
+    "Section 29"
+   ]
+  },
+  {
+   "id": 159,
+   "category": "multi_hop",
+   "query": "Which notification inserted Rule 142 of the CGST Rules and what does that notification say?",
+   "expected": [
+    "src:20/2024",
+    "Rule 142"
+   ]
+  },
+  {
+   "id": 160,
+   "category": "multi_hop",
+   "query": "Which notification inserted Rule 120A of the CGST Rules and what does that notification say?",
+   "expected": [
+    "src:34/2017",
+    "Rule 120A"
+   ]
+  },
+  {
+   "id": 161,
+   "category": "multi_hop",
+   "query": "Which notification inserted Rule 164 of the CGST Rules and what does that notification say?",
+   "expected": [
+    "src:20/2024",
+    "Rule 164"
+   ]
+  },
+  {
+   "id": 162,
+   "category": "multi_hop",
+   "query": "Which notification substituted Rule 83A of the CGST Rules and what does that notification say?",
+   "expected": [
+    "src:49/2019",
+    "Rule 83A"
+   ]
+  },
+  {
+   "id": 163,
+   "category": "multi_hop",
+   "query": "Which notification inserted Section 54 of the CGST Act and what does that notification say?",
+   "expected": [
+    "src:17/2024",
+    "Section 54"
+   ]
+  },
+  {
+   "id": 164,
+   "category": "multi_hop",
+   "query": "Which notification inserted Rule 95B of the CGST Rules and what does that notification say?",
+   "expected": [
+    "src:12/2024",
+    "Rule 95B"
+   ]
+  },
+  {
+   "id": 165,
+   "category": "multi_hop",
+   "query": "Which notification inserted Rule 92 of the CGST Rules and what does that notification say?",
+   "expected": [
+    "src:16/2020",
+    "Rule 92"
+   ]
+  },
+  {
+   "id": 166,
+   "category": "multi_hop",
+   "query": "Which notification substituted Rule 9 of the CGST Rules and what does that notification say?",
+   "expected": [
+    "src:94/2020",
+    "Rule 9"
+   ]
+  },
+  {
+   "id": 167,
+   "category": "multi_hop",
+   "query": "Which notification inserted Rule 8 of the CGST Rules and what does that notification say?",
+   "expected": [
+    "src:26/2022",
+    "Rule 8"
+   ]
+  },
+  {
+   "id": 168,
+   "category": "multi_hop",
+   "query": "Which notification substituted Rule 118 of the CGST Rules and what does that notification say?",
+   "expected": [
+    "src:36/2017",
+    "Rule 118"
+   ]
+  },
+  {
+   "id": 169,
+   "category": "paraphrased",
+   "query": "ITC availed in GSTR-3B exceeds credit reflected in GSTR-2B",
+   "expected": [
+    "Rule 36",
+    "Section 16",
+    "Rule 88D"
+   ]
+  },
+  {
+   "id": 170,
+   "category": "paraphrased",
+   "query": "Supplier did not file GSTR-1 and the recipient's credit is not appearing in 2B",
+   "expected": [
+    "Rule 36",
+    "Section 16",
+    "Rule 37A"
+   ]
+  },
+  {
+   "id": 171,
+   "category": "paraphrased",
+   "query": "Turnover declared in GSTR-1 does not match GSTR-3B",
+   "expected": [
+    "Section 37",
+    "Section 59",
+    "Rule 88C"
+   ]
+  },
+  {
+   "id": 172,
+   "category": "paraphrased",
+   "query": "ITC claimed on invoices older than the September deadline of the next year",
+   "expected": [
+    "Section 16"
+   ]
+  },
+  {
+   "id": 173,
+   "category": "paraphrased",
+   "query": "Credit availed but payment to supplier not made within 180 days",
+   "expected": [
+    "Section 16",
+    "Rule 37"
+   ]
+  },
+  {
+   "id": 174,
+   "category": "paraphrased",
+   "query": "ITC claimed on motor vehicles used for directors' travel",
+   "expected": [
+    "Section 17"
+   ]
+  },
+  {
+   "id": 175,
+   "category": "paraphrased",
+   "query": "ITC on food, beverages and outdoor catering for employees",
+   "expected": [
+    "Section 17"
+   ]
+  },
+  {
+   "id": 176,
+   "category": "paraphrased",
+   "query": "Common credit used for taxable and exempt supplies not reversed proportionately",
+   "expected": [
+    "Section 17",
+    "Rule 42",
+    "Rule 43"
+   ]
+  },
+  {
+   "id": 177,
+   "category": "paraphrased",
+   "query": "Tax collected from customers but not deposited with the government",
+   "expected": [
+    "Section 76"
+   ]
+  },
+  {
+   "id": 178,
+   "category": "paraphrased",
+   "query": "No opportunity of personal hearing was given before passing the adverse order",
+   "expected": [
+    "Section 75"
+   ]
+  },
+  {
+   "id": 179,
+   "category": "paraphrased",
+   "query": "Order passed beyond the limitation period for issuing notice",
+   "expected": [
+    "Section 73",
+    "Section 74"
+   ]
+  },
+  {
+   "id": 180,
+   "category": "paraphrased",
+   "query": "Suppression of taxable turnover detected during audit with intent to evade",
+   "expected": [
+    "Section 74"
+   ]
+  },
+  {
+   "id": 181,
+   "category": "paraphrased",
+   "query": "Registered person failed to file returns for six consecutive months",
+   "expected": [
+    "Section 29",
+    "Rule 22"
+   ]
+  },
+  {
+   "id": 182,
+   "category": "paraphrased",
+   "query": "Application to restore registration cancelled for non-filing",
+   "expected": [
+    "Section 30",
+    "Rule 23"
+   ]
+  },
+  {
+   "id": 183,
+   "category": "paraphrased",
+   "query": "Interest on tax paid late through the electronic cash ledger",
+   "expected": [
+    "Section 50",
+    "Rule 88B"
+   ]
+  },
+  {
+   "id": 184,
+   "category": "paraphrased",
+   "query": "Refund of unutilised ITC on account of inverted duty structure",
+   "expected": [
+    "Section 54",
+    "Rule 89"
+   ]
+  },
+  {
+   "id": 185,
+   "category": "paraphrased",
+   "query": "Refund claim filed after two years from the relevant date",
+   "expected": [
+    "Section 54"
+   ]
+  },
+  {
+   "id": 186,
+   "category": "paraphrased",
+   "query": "Export made without payment of tax under LUT but refund of ITC pending",
+   "expected": [
+    "Section 54",
+    "Rule 96A",
+    "Rule 89"
+   ]
+  },
+  {
+   "id": 187,
+   "category": "paraphrased",
+   "query": "Goods in transit intercepted without an e-way bill",
+   "expected": [
+    "Rule 138",
+    "Section 129"
+   ]
+  },
+  {
+   "id": 188,
+   "category": "paraphrased",
+   "query": "Vehicle detained and penalty demanded for expired e-way bill",
+   "expected": [
+    "Section 129"
+   ]
+  },
+  {
+   "id": 189,
+   "category": "paraphrased",
+   "query": "Issuing invoices without any actual supply of goods to pass on credit",
+   "expected": [
+    "Section 122",
+    "Section 132"
+   ]
+  },
+  {
+   "id": 190,
+   "category": "paraphrased",
+   "query": "Fake firms created to fraudulently avail and pass input tax credit",
+   "expected": [
+    "Section 132",
+    "Section 122"
+   ]
+  },
+  {
+   "id": 191,
+   "category": "paraphrased",
+   "query": "Blocking of electronic credit ledger by the Commissioner",
+   "expected": [
+    "Rule 86A"
+   ]
+  },
+  {
+   "id": 192,
+   "category": "paraphrased",
+   "query": "Provisional attachment of bank account during investigation",
+   "expected": [
+    "Section 83"
+   ]
+  },
+  {
+   "id": 193,
+   "category": "paraphrased",
+   "query": "Composition dealer collected tax from customers",
+   "expected": [
+    "Section 10"
+   ]
+  },
+  {
+   "id": 194,
+   "category": "paraphrased",
+   "query": "Turnover exceeded the threshold but the supplier did not obtain registration",
+   "expected": [
+    "Section 22",
+    "Section 25"
+   ]
+  },
+  {
+   "id": 195,
+   "category": "paraphrased",
+   "query": "Liability under reverse charge on services of an advocate not discharged",
+   "expected": [
+    "Section 9",
+    "src:13/2017"
+   ]
+  },
+  {
+   "id": 196,
+   "category": "paraphrased",
+   "query": "GTA services received but tax not paid under reverse charge",
+   "expected": [
+    "Section 9",
+    "src:13/2017"
+   ]
+  },
+  {
+   "id": 197,
+   "category": "paraphrased",
+   "query": "Goods sent for job work not returned within the prescribed period",
+   "expected": [
+    "Section 143",
+    "Section 19"
+   ]
+  },
+  {
+   "id": 198,
+   "category": "paraphrased",
+   "query": "Stock transferred to a branch in another State without paying IGST",
+   "expected": [
+    "Section 7",
+    "Section 25"
+   ]
+  },
+  {
+   "id": 199,
+   "category": "paraphrased",
+   "query": "Discount given after supply through credit notes reduced taxable value",
+   "expected": [
+    "Section 15",
+    "Section 34"
+   ]
+  },
+  {
+   "id": 200,
+   "category": "paraphrased",
+   "query": "Recovery proceedings initiated for self-assessed tax declared in returns",
+   "expected": [
+    "Section 75",
+    "Section 79"
+   ]
+  },
+  {
+   "id": 201,
+   "category": "paraphrased",
+   "query": "Summons issued to produce documents during an enquiry",
+   "expected": [
+    "Section 70"
+   ]
+  },
+  {
+   "id": 202,
+   "category": "paraphrased",
+   "query": "Goods seized during search of business premises without recording reasons",
+   "expected": [
+    "Section 67"
+   ]
+  },
+  {
+   "id": 203,
+   "category": "paraphrased",
+   "query": "Best judgment assessment done because returns were not filed",
+   "expected": [
+    "Section 62"
+   ]
+  },
+  {
+   "id": 204,
+   "category": "paraphrased",
+   "query": "Audit by the department commenced at the taxpayer's premises",
+   "expected": [
+    "Section 65"
+   ]
+  },
+  {
+   "id": 205,
+   "category": "paraphrased",
+   "query": "Special audit ordered on direction of the Commissioner",
+   "expected": [
+    "Section 66"
+   ]
+  },
+  {
+   "id": 206,
+   "category": "paraphrased",
+   "query": "Advance received for services but tax not paid at time of receipt",
+   "expected": [
+    "Section 13"
+   ]
+  },
+  {
+   "id": 207,
+   "category": "timeline",
+   "query": "What percentage of unmatched ITC could be claimed under rule 36(4) as on 15-06-2021",
+   "expected": [
+    "Rule 36"
+   ],
+   "as_of": "2021-06-15"
+  },
+  {
+   "id": 208,
+   "category": "timeline",
+   "query": "rule 36 CGST as it existed on 01-03-2019",
+   "expected": [
+    "Rule 36"
+   ],
+   "as_of": "2019-03-01"
+  },
+  {
+   "id": 209,
+   "category": "timeline",
+   "query": "Section 38 CGST as on 01-01-2020",
+   "expected": [
+    "Section 38"
+   ],
+   "as_of": "2020-01-01"
+  },
+  {
+   "id": 210,
+   "category": "timeline",
+   "query": "Rule 61 as applicable for returns of March 2020",
+   "expected": [
+    "Rule 61"
+   ],
+   "as_of": "2020-03-31"
+  },
+  {
+   "id": 211,
+   "category": "timeline",
+   "query": "Section 50 interest provision as on 01-06-2020",
+   "expected": [
+    "Section 50"
+   ],
+   "as_of": "2020-06-01"
+  },
+  {
+   "id": 212,
+   "category": "timeline",
+   "query": "e-way bill rule as it existed on 01-02-2018",
+   "expected": [
+    "Rule 138"
+   ],
+   "as_of": "2018-02-01"
+  },
+  {
+   "id": 213,
+   "category": "timeline",
+   "query": "Rule 89 refund application rule as on 30-09-2019",
+   "expected": [
+    "Rule 89"
+   ],
+   "as_of": "2019-09-30"
+  },
+  {
+   "id": 214,
+   "category": "timeline",
+   "query": "Section 16(4) time limit for availing ITC as on 30-11-2021",
+   "expected": [
+    "Section 16"
+   ],
+   "as_of": "2021-11-30"
+  },
+  {
+   "id": 215,
+   "category": "timeline",
+   "query": "Rule 96A export under LUT as on 01-10-2017",
+   "expected": [
+    "Rule 96A"
+   ],
+   "as_of": "2017-10-01"
+  },
+  {
+   "id": 216,
+   "category": "timeline",
+   "query": "Section 129 detention provision before the 2021 amendment",
+   "expected": [
+    "Section 129"
+   ],
+   "as_of": "2021-01-01"
+  },
+  {
+   "id": 217,
+   "category": "timeline",
+   "query": "Rule 46 invoice particulars as on 01-04-2021",
+   "expected": [
+    "Rule 46"
+   ],
+   "as_of": "2021-04-01"
+  },
+  {
+   "id": 218,
+   "category": "timeline",
+   "query": "Section 30 revocation time limit as on 01-01-2021",
+   "expected": [
+    "Section 30"
+   ],
+   "as_of": "2021-01-01"
+  },
+  {
+   "id": 219,
+   "category": "timeline",
+   "query": "Rule 23 revocation procedure as on 01-01-2021",
+   "expected": [
+    "Rule 23"
+   ],
+   "as_of": "2021-01-01"
+  },
+  {
+   "id": 220,
+   "category": "timeline",
+   "query": "Section 54 refund provision as on 01-02-2019",
+   "expected": [
+    "Section 54"
+   ],
+   "as_of": "2019-02-01"
+  },
+  {
+   "id": 221,
+   "category": "timeline",
+   "query": "Rule 86A credit blocking power when introduced",
+   "expected": [
+    "Rule 86A"
+   ],
+   "as_of": "2020-01-01"
+  },
+  {
+   "id": 222,
+   "category": "timeline",
+   "query": "composition scheme turnover limit under section 10 as on 01-04-2019",
+   "expected": [
+    "Section 10"
+   ],
+   "as_of": "2019-04-01"
+  },
+  {
+   "id": 223,
+   "category": "timeline",
+   "query": "Section 62 best judgment assessment as on 01-01-2024",
+   "expected": [
+    "Section 62"
+   ],
+   "as_of": "2024-01-01"
+  },
+  {
+   "id": 224,
+   "category": "timeline",
+   "query": "Rule 88C when was it inserted",
+   "expected": [
+    "Rule 88C"
+   ]
+  },
+  {
+   "id": 225,
+   "category": "timeline",
+   "query": "When was rule 36(4) amended and what changed",
+   "expected": [
+    "Rule 36"
+   ]
+  }
+ ]
+}
