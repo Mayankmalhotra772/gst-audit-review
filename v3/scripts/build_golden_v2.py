@@ -189,8 +189,8 @@ def main():
 
     # ---- instruments (query from subject text; expected = its source file) ----
     def instruments(itype, n, cat):
-        rows = q("SELECT c.instrument_no, c.text, s.filename FROM chunks c"
-                 " JOIN sources s ON s.id=c.source_id"
+        rows = q("SELECT c.instrument_no, c.issued_date, c.text, s.filename"
+                 " FROM chunks c JOIN sources s ON s.id=c.source_id"
                  " WHERE c.instrument_type=? AND c.role='parent'"
                  " AND c.instrument_no != '' AND length(c.text) > 400",
                  (itype,)).fetchall()
@@ -201,13 +201,23 @@ def main():
                 break
             if r["instrument_no"] in used:
                 continue
-            # subject line = first ALL-CAPS-ish line of the masthead
-            subj = " ".join(r["text"].split("\n")[0].split())[:110]
-            if len(subj) < 25:
+            # 2026-07-11 rebuild: the DISTINCTIVE part of a Taxmann subject is
+            # the TAIL after the last ' - ' (the operative description); the
+            # head is statutory boilerplate ('SECTION 9 OF THE CGST ACT…')
+            # shared by dozens of instruments — head-built queries were
+            # non-unique and statute-dominated.
+            subj = " ".join(r["text"].split("\n")[0].split())
+            parts = [p.strip() for p in re.split(r"\s[-–]\s", subj) if p.strip()]
+            tail = parts[-1] if parts else ""
+            if len(tail) < 25 or tail.upper().startswith(("SECTION", "RULE")):
                 continue
+            yr = (r["issued_date"] or "")[:4]
+            query = f"{itype.replace('_', ' ')} regarding {tail.title()[:110]}"
+            if yr:
+                query += f" ({yr})"
             used.add(r["instrument_no"])
-            add(cat, subj.title(), [f"src:{r['instrument_no']}",
-                                    f"src:{r['filename'][:40]}"])
+            add(cat, query, [f"src:{r['instrument_no']}",
+                             f"src:{r['filename'][:40]}"])
     instruments("notification", 25, "notification")
     instruments("circular", 15, "circular")
     instruments("instruction", 15, "instruction")
@@ -235,17 +245,21 @@ def main():
               ("transitional credit TRAN-1", "TRAN"),
               ("anti-profiteering", "profiteer")]
     for topic, kw in topics:
+        # 2026-07-11 rebuild: expected lists must be WIDE (retriever picks
+        # from the full corpus — a 5-name list from a snapshot produced
+        # false misses like VKC Footsteps 'missing' on refund). Match the
+        # keyword in the HEADNOTE (parent) only, take up to 40 party names.
         cases = q("SELECT c.title FROM chunks c WHERE c.doc_type='judgment'"
-                  " AND c.role='parent' AND c.text LIKE ? LIMIT 6",
+                  " AND c.role='parent' AND c.text LIKE ? LIMIT 40",
                   (f"%{kw}%",)).fetchall()
         exp = []
         for c in cases:
             p = c["title"].split(" v. ")[0].strip()
-            if len(p) >= 6:
-                exp.append(f"src:{p[:28]}")
-        if len(exp) >= 3:
-            add("judgment_issue", f"judgments on {topic}", exp[:5])
-            add("judgment_issue", f"case law where {topic} was considered", exp[:5])
+            if len(p) >= 8 and p[:26] not in str(exp):
+                exp.append(f"src:{p[:26]}")
+        if len(exp) >= 8:
+            add("judgment_issue", f"judgments on {topic}", exp[:40])
+            add("judgment_issue", f"case law where {topic} was considered", exp[:40])
 
     # ---- multi-hop: amendments ↔ notifications (from the real graph) ----
     am = q("""SELECT n.label, n.act, a.instrument, a.amend_type, a.effective_from,
