@@ -56,6 +56,19 @@ CREATE TABLE IF NOT EXISTS chunks (
     questions      TEXT DEFAULT '',         -- LLM enrichment: hypothetical questions (newline-sep)
     enriched_at    TEXT,
     excluded       INTEGER NOT NULL DEFAULT 0,
+    -- ---- 2026-07-10 metadata schema (corpus survey; regex-owned) ----
+    act            TEXT DEFAULT '',         -- cgst_act|cgst_rules|igst_act|igst_rules|utgst_act|compensation_act
+    provision_type TEXT DEFAULT '',         -- section|rule|schedule|chapter
+    provision_num  TEXT DEFAULT '',         -- '17', '36', '74A' (act-scoped)
+    edition        TEXT DEFAULT '',         -- statute edition tag ('2025-04-11' | '2022'); non-current excluded by default
+    instrument_type TEXT DEFAULT '',        -- circular|notification|instruction|order|letter|office_memorandum|press_release|faq|advisory|trade_notice|corrigendum|guideline
+    instrument_no  TEXT DEFAULT '',         -- '57/31/2018-GST', '13/2020' (normalized)
+    notif_subtype  TEXT DEFAULT '',         -- central_tax|central_tax_rate|integrated_tax|integrated_tax_rate|ut_tax|ut_tax_rate|comp_cess|comp_cess_rate
+    issued_date    TEXT DEFAULT '',         -- ISO date of instrument
+    year           INTEGER DEFAULT 0,       -- instrument/judgment year
+    court_level    TEXT DEFAULT '',         -- SC|HC|GSTAT|CESTAT|AAAR|AAR|NAA
+    court_place    TEXT DEFAULT '',         -- 'Madras', 'AAR - GUJARAT', ...
+    tax_family     TEXT DEFAULT '',         -- gst|gst_composite|legacy (judgments)
     UNIQUE(node_id, version)
 );
 CREATE INDEX IF NOT EXISTS idx_chunks_source   ON chunks(source_id);
@@ -63,6 +76,10 @@ CREATE INDEX IF NOT EXISTS idx_chunks_doctype  ON chunks(doc_type);
 CREATE INDEX IF NOT EXISTS idx_chunks_scope    ON chunks(scope);
 CREATE INDEX IF NOT EXISTS idx_chunks_ntfref   ON chunks(notification_ref);
 CREATE INDEX IF NOT EXISTS idx_chunks_parent   ON chunks(parent_node_id);
+CREATE INDEX IF NOT EXISTS idx_chunks_act      ON chunks(act, provision_type, provision_num);
+CREATE INDEX IF NOT EXISTS idx_chunks_instr    ON chunks(instrument_type, year);
+CREATE INDEX IF NOT EXISTS idx_chunks_court    ON chunks(court_level);
+CREATE INDEX IF NOT EXISTS idx_chunks_family   ON chunks(tax_family);
 
 CREATE TABLE IF NOT EXISTS citation_edges (
     id             INTEGER PRIMARY KEY,
@@ -117,9 +134,35 @@ def get_conn():
         conn.close()
 
 
+# 2026-07-10 metadata columns — ALTERed in for DBs created before the survey
+# schema (CREATE TABLE IF NOT EXISTS never alters). Idempotent.
+_META_COLUMNS: list[tuple[str, str]] = [
+    ("act", "TEXT DEFAULT ''"),
+    ("provision_type", "TEXT DEFAULT ''"),
+    ("provision_num", "TEXT DEFAULT ''"),
+    ("edition", "TEXT DEFAULT ''"),
+    ("instrument_type", "TEXT DEFAULT ''"),
+    ("instrument_no", "TEXT DEFAULT ''"),
+    ("notif_subtype", "TEXT DEFAULT ''"),
+    ("issued_date", "TEXT DEFAULT ''"),
+    ("year", "INTEGER DEFAULT 0"),
+    ("court_level", "TEXT DEFAULT ''"),
+    ("court_place", "TEXT DEFAULT ''"),
+    ("tax_family", "TEXT DEFAULT ''"),
+]
+
+
+def _migrate_meta_columns(conn: sqlite3.Connection) -> None:
+    have = {r[1] for r in conn.execute("PRAGMA table_info(chunks)")}
+    for col, decl in _META_COLUMNS:
+        if col not in have:
+            conn.execute(f"ALTER TABLE chunks ADD COLUMN {col} {decl}")
+
+
 def init_db() -> None:
     with get_conn() as conn:
         conn.executescript(SCHEMA)
+        _migrate_meta_columns(conn)
         # Automatic Table of Contents Chunk Exclusion.
         # TIGHTENED 2026-07-06: the old predicate ran on EVERY startup and
         # excluded any chunk whose TEXT merely contained 'ARRANGEMENT OF
@@ -142,15 +185,25 @@ def init_db() -> None:
         """)
         # Repair rows the old predicate wrongly excluded (idempotent): titled
         # statute chunks outside the genuine TOC page range come back.
+        # 2026-07-10: edition-tagged rows are MANAGED BY INGEST (old editions
+        # are deliberately excluded) — the repair must not resurrect them.
         conn.execute("""
             UPDATE chunks SET excluded = 0
             WHERE excluded = 1
+              AND COALESCE(edition,'') = ''
               AND (LOWER(COALESCE(title,'')) LIKE 'section %'
                    OR LOWER(COALESCE(title,'')) LIKE 'rule %'
                    OR LOWER(COALESCE(title,'')) LIKE 'schedule%')
               AND NOT (page_end BETWEEN 1 AND 15 AND source_id IN
                      (SELECT id FROM sources WHERE filename LIKE '%Bare-Law%'))
         """)
+        # Declarative re-assert: non-current statute editions stay excluded.
+        from .config import settings as _s
+        cur = _s.current_statute_edition
+        conn.execute(
+            "UPDATE chunks SET excluded=1 WHERE COALESCE(edition,'') != ''"
+            " AND edition != ? AND edition != ? AND excluded = 0",
+            (cur, cur[:4]))
 
 
 

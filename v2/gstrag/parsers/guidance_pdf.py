@@ -77,5 +77,22 @@ def parse_guidance_pdf(path: Path) -> tuple[list[Chunk], dict, str, int]:
     if not chunks and full_text.strip():
         chunks = [Chunk(node_id=f"{base}__c1", title=label, text=full_text[:8000],
                         page_start=1, page_end=min(n_pages, 1) or 1)]
-    meta = {"doc_type": kind, "label": label, "effective_from": eff}
+
+    # 2026-07-10 metadata schema (shared masthead classifier with the HTML
+    # guidance parser; falls back to the label/filename kind).
+    from .taxmann_html import classify_instrument
+    itype, number, notif_sub = classify_instrument(full_text[:1500])
+    if not itype:
+        itype = {"instruction": "instruction", "circular": "circular",
+                 "guideline": "guideline", "notification": "notification",
+                 "letter": "letter"}.get(kind, "")
+        nm = re.search(r"No\.?\s*[:\-]?\s*([0-9][0-9A-Za-z/.\-]*)", label)
+        number = nm.group(1).strip() if nm else ""
+    chunk_meta = {"instrument_type": itype, "instrument_no": number,
+                  "notif_subtype": notif_sub, "issued_date": eff or "",
+                  "year": int(eff[:4]) if eff else 0}
+    for c in chunks:
+        c.meta.update(chunk_meta)
+
+    meta = {"doc_type": kind, "label": label, "effective_from": eff, **chunk_meta}
     return chunks, meta, full_text, n_pages

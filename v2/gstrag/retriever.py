@@ -24,6 +24,7 @@ V2 upgrades:
 """
 from __future__ import annotations
 
+import re as _re
 import threading
 from dataclasses import dataclass, field
 
@@ -37,7 +38,12 @@ from .rerank import rerank
 
 _EMBED_LOCK = threading.Lock()
 
-_GUIDANCE = {"instruction", "circular", "guideline", "letter", "faq", "notification"}
+_GUIDANCE = {"instruction", "circular", "guideline", "letter", "faq",
+             "notification", "press_release"}
+
+# 2026-07-10: query explicitly about pre-GST law → legacy case law allowed.
+_LEGACY_SEEK_RE = _re.compile(
+    r"(?i)\b(service\s+tax|excise|VAT|CST|cenvat|finance\s+act,?\s*1994)\b")
 
 
 @dataclass
@@ -109,7 +115,8 @@ def _rrf_fuse(*ranked_lists: list[tuple[int, float]]) -> list[int]:
 
 _AUTHORITY = {"act": 0, "rule": 0, "schedule": 0,
               "judgment": 1, "circular": 1, "notification": 1,
-              "instruction": 2, "guideline": 2, "letter": 2, "faq": 2}
+              "instruction": 2, "guideline": 2, "letter": 2, "faq": 2,
+              "press_release": 3}   # 2026-07-10: tier 3 (530 of them, lowest authority)
 
 
 def _dedupe_authority(cands: list[dict]) -> list[dict]:
@@ -286,12 +293,19 @@ def retrieve(query: str, top_k: int | None = None, as_of_date: str | None = None
              scope: str | None = None) -> list[Hit]:
     allowed = {"global"} | ({scope} if scope else set())
 
+    # 2026-07-10 metadata policy: hard act filter ONLY when the query names an
+    # act family; legacy (pre-GST) case law only when the query asks for it.
+    acts = citations.query_act_filter(query)
+    legacy_ok = bool(_LEGACY_SEEK_RE.search(query or ""))
+
     lexical = fts.search(query, settings.pool)
     with _EMBED_LOCK:            # V2 #13: only the local model is serialized
         qvec = embed_query(query)
     idx = QdrantIndex()
-    vec_statute = idx.search(qvec, settings.pool, judgments=False)
-    vec_judg = idx.search(qvec, settings.judg_vec_pool, judgments=True)
+    vec_statute = idx.search(qvec, settings.pool, judgments=False,
+                             acts=acts or None)
+    vec_judg = idx.search(qvec, settings.judg_vec_pool, judgments=True,
+                          exclude_legacy=not legacy_ok)
     if not lexical and not vec_statute and not vec_judg:
         return []
 
@@ -325,6 +339,18 @@ def retrieve(query: str, top_k: int | None = None, as_of_date: str | None = None
     def _filt(rows: list[dict]) -> list[dict]:
         rows = [s for s in rows if not s.get("excluded")]
         rows = [s for s in rows if s.get("scope", "global") in allowed]
+        # 2026-07-10 metadata filters (FTS-leg rows bypass Qdrant payload
+        # filters, so re-apply here):
+        cur_ed = settings.current_statute_edition
+        rows = [s for s in rows
+                if not s.get("edition") or s.get("edition") == cur_ed
+                or (cur_ed and s.get("edition") == cur_ed[:4])]
+        if acts:      # explicit act named → statute rows must match
+            rows = [s for s in rows
+                    if s.get("doc_type") not in ("act", "rule", "schedule")
+                    or not s.get("act") or s.get("act") in acts]
+        if not legacy_ok:
+            rows = [s for s in rows if s.get("tax_family") != "legacy"]
         if as_of_date:
             rows = [s for s in rows if _in_force(s, as_of_date)]
         return rows
@@ -355,6 +381,11 @@ def retrieve(query: str, top_k: int | None = None, as_of_date: str | None = None
             score = settings.ce_weight / (k + cr) + 1.0 / (k + fr)
             if s.get("doc_type") in ("act", "rule", "schedule"):
                 score += settings.statute_blend_bonus
+                # 2026-07-10 act-match bonus: acts named → matching rows up;
+                # none named → soft CGST default (audit practice), never hard.
+                a = s.get("act") or ""
+                if (acts and a in acts) or (not acts and a.startswith("cgst")):
+                    score += settings.act_match_bonus
             blended.append((score, s))
         ordered_statute = [s for _, s in
                            sorted(blended, key=lambda x: x[0], reverse=True)]

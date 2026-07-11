@@ -12,7 +12,7 @@ import sqlite3
 from collections import defaultdict
 
 SOURCE_DOC_TYPES = ("judgment", "circular", "notification", "instruction",
-                    "guideline", "letter", "faq")
+                    "guideline", "letter", "faq", "press_release")
 
 _NUM = r"\d{1,3}[A-Z]{0,2}"
 
@@ -30,6 +30,38 @@ def _act_prefix(window: str) -> str:
     if "compensation to states" in w or "cess act" in w:
         return "CESS"
     return "CGST"
+
+
+# chunks.act column value → citation-key prefix (2026-07-10 metadata schema).
+ACT_TO_PREFIX = {
+    "cgst_act": "CGST", "cgst_rules": "CGST",
+    "igst_act": "IGST", "igst_rules": "IGST",
+    "utgst_act": "UTGST", "compensation_act": "CESS",
+}
+
+# Explicit act-family mention in a QUERY → hard retrieval filter (2026-07-10
+# decision: filter only when the user NAMES an act; bare 'GST' stays broad,
+# and no act named → soft CGST boost in the blend, never a hard filter).
+_QUERY_ACT_RES: list[tuple[re.Pattern, tuple[str, ...]]] = [
+    (re.compile(r"(?i)\bIGST\b|\bintegrated\s+goods\s+and\s+services\s+tax\b"),
+     ("igst_act", "igst_rules")),
+    (re.compile(r"(?i)\bUTGST\b|\bunion\s+territory\s+goods\s+and\s+services\s+tax\b"),
+     ("utgst_act",)),
+    (re.compile(r"(?i)\bcompensation\s+(?:to\s+states|cess)\b|\bcess\s+act\b"),
+     ("compensation_act",)),
+    (re.compile(r"(?i)\bCGST\b|\bcentral\s+goods\s+and\s+services\s+tax\b"),
+     ("cgst_act", "cgst_rules")),
+]
+
+
+def query_act_filter(query: str) -> set[str]:
+    """Acts the query EXPLICITLY names → allowed `chunks.act` values for the
+    statute lane. Empty set = no explicit act = no hard filter."""
+    acts: set[str] = set()
+    for rx, vals in _QUERY_ACT_RES:
+        if rx.search(query or ""):
+            acts.update(vals)
+    return acts
 
 
 def _expand_nums(blob: str) -> list[str]:
@@ -161,13 +193,17 @@ _MIN_BODY = 300
 
 
 def build_statute_map(conn: sqlite3.Connection) -> dict[str, str]:
-    """{CGST:S:16 → node_id} — case-insensitive title match, stubs excluded."""
-    # PIN POISONING FIX (2026-07-05): the 101st Constitutional Amendment Act
-    # is ingested with doc_type='act', so its "Section 17" (Seventh Schedule
-    # amendment) claimed the CGST:S:17 pin over the real CGST provision.
-    # Exclude amendment/constitution sources and amendment-verb titles.
+    """{CGST:S:16 / IGST:S:17 / CGST:R:36 → node_id}.
+
+    2026-07-10 REWRITE: act-qualified keys from the `chunks.act` column. The
+    old map forced every provision to CGST:* — 'Section 17 of the IGST Act'
+    pinned the CGST provision. Rows carrying act metadata now key under their
+    own act (constitution_amendment rows get no pins at all — the impostor
+    family the 2026-07-05 pin-poisoning fix band-aided). Legacy rows without
+    act metadata (pre-migration DBs) fall through to the old CGST heuristic."""
     rows = conn.execute(
-        "SELECT c.node_id, c.title, c.doc_type, length(c.text) L FROM chunks c"
+        "SELECT c.node_id, c.title, c.doc_type, length(c.text) L,"
+        "       COALESCE(c.act,'') act FROM chunks c"
         " JOIN sources s ON s.id = c.source_id"
         " WHERE c.doc_type IN ('act','rule') AND c.scope='global'"
         " AND c.effective_to IS NULL AND c.excluded=0"
@@ -183,16 +219,21 @@ def build_statute_map(conn: sqlite3.Connection) -> dict[str, str]:
         r"insertion of new|substitution of new|omission of|"
         r"compensation to states for loss|of the constitution)")
     cands: dict[str, list] = defaultdict(list)
-    for node_id, title, doc_type, L in rows:
-        if "(cont." in (title or "") or _amend_title.search(title or ""):
-            continue
+    for node_id, title, doc_type, L, act in rows:
+        if act == "constitution_amendment":
+            continue                      # never a pin target
+        prefix = ACT_TO_PREFIX.get(act, "")
+        if not prefix:                    # legacy row: old CGST heuristic
+            if "(cont." in (title or "") or _amend_title.search(title or ""):
+                continue
+            prefix = "CGST"
         m = _TITLE_RE.match(title or "")
         if not m:
             continue
         kind = "S" if m.group(1).lower() == "section" else "R"
         if (kind == "S") != (doc_type == "act"):
             continue
-        cands[f"CGST:{kind}:{m.group(2).upper()}"].append((L, node_id))
+        cands[f"{prefix}:{kind}:{m.group(2).upper()}"].append((L, node_id))
     out: dict[str, str] = {}
     for key, lst in cands.items():
         real = [c for c in lst if c[0] >= _MIN_BODY]
@@ -201,14 +242,50 @@ def build_statute_map(conn: sqlite3.Connection) -> dict[str, str]:
     return out
 
 
+# notif_subtype column value → the _ntf_suffix code used in query-side keys.
+_SUBTYPE_TO_CODE = {
+    "central_tax": "CT", "central_tax_rate": "CTR",
+    "integrated_tax": "IT", "integrated_tax_rate": "ITR",
+    "ut_tax": "UTT", "ut_tax_rate": "UTT",
+    "comp_cess": "CC", "comp_cess_rate": "CC",
+}
+
+
 def build_guidance_map(conn: sqlite3.Connection) -> dict[str, str]:
-    """{INS:num / CIR:num / NTF:num → first chunk node_id} from source labels."""
+    """{INS:num / CIR:num / NTF:num[-CT] → first chunk node_id}.
+
+    2026-07-10: prefers the instrument_no/notif_subtype metadata columns
+    (subtype-suffixed keys let 'Notification 13/2020-Central Tax' resolve
+    exactly); falls back to label parsing for pre-migration rows."""
+    out: dict[str, str] = {}
+    itype_prefix = {"instruction": "INS", "order": "INS",
+                    "office_memorandum": "INS", "circular": "CIR",
+                    "corrigendum": "CIR", "trade_notice": "CIR",
+                    "clarification": "CIR", "notification": "NTF"}
+    try:
+        rows = conn.execute(
+            "SELECT c.instrument_type, c.instrument_no, c.notif_subtype,"
+            "       c.node_id, MIN(c.id) FROM chunks c"
+            " WHERE c.scope='global' AND COALESCE(c.instrument_no,'') != ''"
+            " GROUP BY c.source_id").fetchall()
+    except sqlite3.OperationalError:
+        rows = []
+    for itype, no, sub, node_id, _ in rows:
+        p = itype_prefix.get(itype or "")
+        if not p:
+            continue
+        num = _ocr_num(no).rstrip(".-")
+        if p == "NTF":
+            code = _SUBTYPE_TO_CODE.get(sub or "")
+            if code:
+                out.setdefault(f"NTF:{num}-{code}", node_id)
+        out.setdefault(f"{p}:{num}", node_id)
+
     rows = conn.execute(
         "SELECT s.label, c.node_id, MIN(c.id) FROM chunks c"
         " JOIN sources s ON s.id = c.source_id"
         " WHERE c.doc_type IN ('instruction','circular','guideline','notification','letter','faq')"
         "   AND c.scope='global' GROUP BY c.source_id").fetchall()
-    out: dict[str, str] = {}
     label_re = re.compile(
         r"(Instruction|Circular|Notification)\s+No\.?\s*[:\-]?\s*([0-9OlI][0-9A-Za-z/.\-]*)", re.I)
     prefix = {"instruction": "INS", "circular": "CIR", "notification": "NTF"}

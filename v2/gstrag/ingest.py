@@ -61,6 +61,20 @@ def _supersede(conn, filename: str, effective_to: str | None) -> None:
         " (SELECT id FROM sources WHERE filename=?)", (effective_to, filename))
 
 
+# 2026-07-10 metadata schema: chunk.meta keys persisted to columns.
+_META_KEYS = ("act", "provision_type", "provision_num", "edition",
+              "instrument_type", "instrument_no", "notif_subtype",
+              "issued_date", "year", "court_level", "court_place", "tax_family")
+
+
+def _meta_values(c: Chunk) -> tuple:
+    vals = []
+    for k in _META_KEYS:
+        v = c.meta.get(k, 0 if k == "year" else "")
+        vals.append(v if v is not None else (0 if k == "year" else ""))
+    return tuple(vals)
+
+
 def _store(conn, *, path: Path, corpus: str, doc_type: str, label: str,
            eff_from: str | None, generation: int, pages: int,
            chunks: list[Chunk], sha: str, notification_ref: str = "",
@@ -87,11 +101,15 @@ def _store(conn, *, path: Path, corpus: str, doc_type: str, label: str,
             "INSERT OR REPLACE INTO chunks"
             " (node_id, version, source_id, parent_node_id, seq, level, title,"
             "  text, char_start, char_end, page_start, page_end, doc_type, scope,"
-            "  effective_from, effective_to, notification_ref)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "  effective_from, effective_to, notification_ref,"
+            "  act, provision_type, provision_num, edition, instrument_type,"
+            "  instrument_no, notif_subtype, issued_date, year, court_level,"
+            "  court_place, tax_family)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (nid, generation, source_id, parent, c.seq, c.level, c.title,
              c.text, c.char_start, c.char_end, c.page_start, c.page_end,
-             doc_type, scope, eff_from, None, notification_ref))
+             doc_type, scope, eff_from, None, notification_ref,
+             *_meta_values(c)))
         ids.append(cur.lastrowid)
         c.meta["db_node_id"] = nid
 
@@ -167,21 +185,31 @@ def _ingest_pdf(path: Path, corpus: str, reset: bool = False) -> dict:
             src_ns = node_slug(path.stem, 40)
             ids = []
             chapter_map: dict[str, str] = {}
+            # 2026-07-10: non-current editions kept for the amendment timeline
+            # but retrieval-excluded (excluded=1).
+            cur_ed = settings.current_statute_edition
             for c in chunks:
                 dt = {"rule": "rule", "schedule": "schedule",
                       "chapter": "act", "section": "act",
                       "document": "act"}[c.level]
+                ed = c.meta.get("edition", "")
+                stale = 1 if (ed and cur_ed and ed != cur_ed
+                              and ed != cur_ed[:4]) else 0
                 nid = f"{src_ns}__g{generation}__{c.node_id[:60]}__{c.seq}"
                 parent = chapter_map.get(c.parent_node_id or "", None)
                 cur2 = conn.execute(
                     "INSERT OR REPLACE INTO chunks (node_id, version, source_id,"
                     " parent_node_id, seq, level, title, text, char_start,"
                     " char_end, page_start, page_end, doc_type, scope,"
-                    " effective_from, effective_to, notification_ref)"
-                    " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    " effective_from, effective_to, notification_ref, excluded,"
+                    " act, provision_type, provision_num, edition, instrument_type,"
+                    " instrument_no, notif_subtype, issued_date, year, court_level,"
+                    " court_place, tax_family)"
+                    " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     (nid, generation, source_id, parent, c.seq, c.level, c.title,
                      c.text, c.char_start, c.char_end, c.page_start, c.page_end,
-                     dt, "global", GST_START, None, ""))
+                     dt, "global", GST_START, None, "", stale,
+                     *_meta_values(c)))
                 ids.append(cur2.lastrowid)
                 if c.level == "chapter":
                     chapter_map[c.node_id] = nid
@@ -273,7 +301,11 @@ def ingest_judgments_dir(limit: int | None = None, newest_first: bool = True) ->
                 continue
             generation = (existing["generation"] + 1) if existing else 1
             try:
-                chunks, jmeta, full_text = parse_judgment_file(path)
+                # 2026-07-10: legacy (pre-GST) families are INGESTED with
+                # tax_family='legacy' and default-excluded at retrieval;
+                # ValueError now only means no Taxmann masthead at all.
+                chunks, jmeta, full_text = parse_judgment_file(
+                    path, allow_non_gst=True)
             except ValueError:
                 conn.execute(
                     "INSERT OR REPLACE INTO sources (filename, path, corpus,"
@@ -288,6 +320,8 @@ def ingest_judgments_dir(limit: int | None = None, newest_first: bool = True) ->
                 if stats["errors"] <= 5:
                     print(f"[ingest:cases] {path.name}: {exc}")
                 continue
+            if jmeta.get("tax_family") == "legacy":
+                stats["legacy"] = stats.get("legacy", 0) + 1
 
             bare_cite = jmeta["neutral_citation"].split(" (")[0]
             if bare_cite and not existing:
