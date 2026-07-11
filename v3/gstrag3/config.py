@@ -64,5 +64,10 @@ class Settings(BaseSettings):
     def db_path(self) -> Path:
         return self.data_path / "app_v3.db"
 
+    @property
+    def refcache_path(self) -> Path:
+        p = self.data_path / "refcache"; p.mkdir(parents=True, exist_ok=True)
+        return p
+
 
 settings = Settings()

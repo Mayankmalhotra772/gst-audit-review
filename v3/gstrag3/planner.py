@@ -43,13 +43,15 @@ def plan_query(q: str) -> QueryPlan:
         p.doc_types = {"judgment"}
         p.judgment_only = True
     elif wants_stat and not wants_judg:
-        p.doc_types = {"act", "rule", "schedule",
-                       "circular", "notification", "instruction",
-                       "guideline", "letter", "faq"}
-        # statute-led; guidance still allowed (interprets the provision),
-        # judgments excluded per explicit statute intent
+        # Statute words alone DO NOT exclude case law (2026-07-11 golden
+        # fix: "was the arrest lawful under the CGST Act" expects a judgment
+        # — 'Act' is incidental). Default mix; judgments stay capped at 2.
+        p.doc_types = set()
     elif wants_judg and wants_stat:
-        p.doc_types = set()          # both → default mix
+        # both explicitly asked → statute + case law ONLY (user spec
+        # 2026-07-11: 'sections and judgments → retrieve that only');
+        # guidance excluded — it was not asked for.
+        p.doc_types = {"act", "rule", "schedule", "judgment"}
 
     for rx in _ASOF_RES:
         m = rx.search(q or "")
