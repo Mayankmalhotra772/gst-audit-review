@@ -55,15 +55,33 @@ def validate(gen: dict, source: str) -> bool:
     return gk <= sk
 
 
+def _parse_json(content: str | None) -> dict:
+    """Fence-tolerant: model may wrap JSON in ```json fences / leading text."""
+    if not content:
+        raise ValueError("empty content (thinking consumed the token budget?)")
+    s = content.strip()
+    if s.startswith("```"):
+        s = s.split("\n", 1)[1] if "\n" in s else s
+        s = s.rsplit("```", 1)[0]
+    a, b = s.find("{"), s.rfind("}")
+    if a < 0 or b <= a:
+        raise ValueError("no JSON object in content")
+    return json.loads(s[a:b + 1])
+
+
 def _one(client, row) -> tuple[int, dict | None]:
     src = f"PATH: {row['path']}\nLABEL: {row['title']}\nTEXT:\n{row['text'][:3500]}"
     try:
         r = client.chat.completions.create(
-            model=settings.llm_model, temperature=0.2, max_tokens=4096,
-            extra_body={"guided_json": SCHEMA},
+            model=settings.llm_model, temperature=0.2, max_tokens=1200,
+            extra_body={"guided_json": SCHEMA,
+                        # thinking OFF for enrichment: structured extraction
+                        # needs no reasoning; thinking loops ate the budget
+                        # (content=None failures) and broke guided_json.
+                        "chat_template_kwargs": {"enable_thinking": False}},
             messages=[{"role": "system", "content": _SYS},
                       {"role": "user", "content": src}])
-        gen = json.loads(r.choices[0].message.content)
+        gen = _parse_json(r.choices[0].message.content)
         if not validate(gen, src):
             return row["id"], None            # rejected → stays un-enriched
         return row["id"], gen
