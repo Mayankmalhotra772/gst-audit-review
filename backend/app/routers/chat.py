@@ -302,13 +302,15 @@ def _gate_and_retrieve(query: str, specific: bool = False, v3: bool = False) -> 
             hits = []
             for h in data["hits"]:
                 hits.append(Hit(
-                    reference=h["label"],
-                    text=h["text"],
-                    score=h["score"]
-                ))
-            return len(hits) > 0, hits
+                    text=h.get("text", ""),
+                    reference=h.get("label", ""),
+                    source=h.get("source", ""),   # V1 Hit REQUIRES source —
+                    score=h.get("score", 0.0),    # omitting it raised TypeError
+                ))                                # on EVERY hit → silent
+            return len(hits) > 0, hits            # GENERAL mode, no citations
         except Exception as exc:
-            print(f"[chat] V3 retrieve failed: {exc}")
+            print(f"[chat] !!! V3 RETRIEVE FAILED — GENERAL mode, no "
+                  f"citations: {exc}", flush=True)
             return False, []
 
     try:
