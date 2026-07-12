@@ -1,5 +1,5 @@
 // V3 API client — typed hits from /api/v3 (proxy or NEXT_PUBLIC_V3_API base).
-const BASE = process.env.NEXT_PUBLIC_V3_API || "http://localhost:8300";
+const BASE = process.env.NEXT_PUBLIC_V3_API || "";
 
 export interface V3TimelineEvent {
   amend_type: string;
