@@ -123,8 +123,7 @@ from pydantic import BaseModel
 import httpx
 import json
 from fastapi.responses import StreamingResponse
-
-import re as _re
+from .reference import clean_display_text
 
 
 def _display_text(h) -> str:
@@ -132,15 +131,7 @@ def _display_text(h) -> str:
     then '*' + the AS-ENACTED original of the same provision — cut at the
     duplicate heading (keeps first copy + enforcement note is dropped; the
     version/timeline machinery owns history). Also caps length."""
-    t = h.text or ""
-    m = _re.match(r"\s*((?:Section|Rule)\s+\d+[A-Z]?)\.", t)
-    if m:
-        dup = t.find(f"*  {m.group(1)}.", len(m.group(0)))
-        if dup < 0:
-            dup = t.find(f"* {m.group(1)}.", len(m.group(0)))
-        if dup > 200:
-            t = t[:dup].rstrip()
-    return t[:6000]
+    return clean_display_text(h.text or "")[:6000]
 
 
 class V3ChatStreamRequest(BaseModel):
