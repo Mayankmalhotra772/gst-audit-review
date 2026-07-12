@@ -49,6 +49,9 @@ class Settings(BaseSettings):
     guidance_rerank_quota: int = 8
     statute_blend_bonus: float = 0.006
     act_match_bonus: float = 0.004
+    llm_query_fallback: bool = True  # LLM query-understanding when regex
+    #   planner finds nothing actionable; structured fields only, corpus-
+    #   verified before applying (planner_llm.py) — cannot fabricate docs
     instrument_match_bonus: float = 0.006  # query says 'instruction/notification/
     #   circular' → matching instrument_type rows lifted in the blend (soft)
     pin_blend_bonus: float = 0.008   # lifts query-cited provisions into top-k
