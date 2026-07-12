@@ -3,8 +3,7 @@ import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { BookOpen, Loader2, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { api } from "@/lib/api";
-import { v3Provision } from "@/lib/v3-api";
+import { v3Provision, v3Search } from "@/lib/v3-api";
 
 type Passage = { text: string; reference: string; source: string; page?: number };
 
@@ -49,9 +48,9 @@ export function RefChip({
     setError(null);
     setPassages([]);
     try {
-      // V3 FIRST: clean hierarchy text (no footnote noise, exact page,
-      // version note honoured via as_of). V2 lookup only as fallback for
-      // non-statute refs (judgments/guidance chips without chunk ids).
+      // V3 ONLY (2026-07-12: V2 decommissioned from the reference path).
+      // Statute refs → exact hierarchy node; anything else (judgments,
+      // notifications, circulars) → V3 search, best hit's expanded text.
       const node = v3NodeFor(lookupRef);
       if (node) {
         try {
@@ -59,16 +58,27 @@ export function RefChip({
           setPassages([{
             text: (j.version_note ? j.version_note + "\n\n" : "") + j.text,
             reference: j.label + (j.heading ? " — " + j.heading : ""),
-            source: "Bare Law (V3)",
+            source: "Bare Law",
             page: j.page_start || undefined,
           }]);
           setMode("exact");
           return;
-        } catch { /* fall through to V2 */ }
+        } catch { /* node absent → search below */ }
       }
-      const r = await api.refLookup(lookupRef, context, asOf ?? undefined);
-      setPassages(r.passages);
-      setMode(r.mode);
+      const hits = await v3Search(`${lookupRef} ${context || ""}`.trim(), 3,
+                                  asOf ?? undefined);
+      const best = hits.find((h) =>
+        h.label.toLowerCase().includes(lookupRef.toLowerCase().slice(0, 24)))
+        ?? hits[0];
+      if (!best) { setPassages([]); setMode("none"); return; }
+      setPassages([{
+        text: (best.version_note ? best.version_note + "\n\n" : "") + best.text,
+        reference: best.label,
+        source: best.source || best.kind,
+        page: best.page_start || undefined,
+      }]);
+      setMode(best.label.toLowerCase().includes(
+        lookupRef.toLowerCase().slice(0, 24)) ? "exact" : "related");
     } catch (e) {
       setError(String((e as Error).message));
     } finally {
@@ -263,7 +273,7 @@ export function RefChip({
               </div>
 
               <div className="border-t px-5 py-3 text-[11px] text-muted-foreground">
-                Retrieved via RAG over your uploaded GST PDF. Verify against the official bare act.
+                Retrieved via the V3 GST knowledge base (hierarchical bare-law corpus). Verify against the official bare act.
               </div>
             </motion.div>
           </motion.div>
