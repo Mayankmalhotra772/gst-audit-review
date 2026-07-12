@@ -164,7 +164,16 @@ def _locate_and_highlight(pdf_path: Path, snippet: str,
 
 def resolve_reference(chunk_id: int, highlight: bool = True) -> ReferenceView:
     c, s = _chunk_with_source(chunk_id)
-    src_path = Path(s.get("path") or "")
+    raw_path = s.get("path") or ""
+    
+    # Translate absolute MacBook paths from database ingestion to local server repository paths
+    from .config import REPO_DIR
+    if not Path(raw_path).exists() and "gst-audit-review/" in raw_path:
+        rel = raw_path.split("gst-audit-review/", 1)[1]
+        src_path = REPO_DIR / rel
+    else:
+        src_path = Path(raw_path)
+
     corpus = s.get("corpus", "")
     generated = False
 
