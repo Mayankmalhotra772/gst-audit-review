@@ -116,5 +116,4 @@ def reference_pdf(chunk_id: int, highlight: bool = True):
         rv = resolve_reference(chunk_id, highlight=highlight)
     except KeyError as exc:
         raise HTTPException(404, str(exc))
-    return FileResponse(rv.pdf_path, media_type="application/pdf",
-                        filename=rv.source_filename.replace(".html", ".pdf"))
+    return FileResponse(rv.pdf_path, media_type="application/pdf")
