@@ -638,7 +638,7 @@ def stream(body: StreamBody):
     else:
         retrieval_q = _retrieval_query(msg, history[:-1])   # exclude current turn
         specific = _is_specific(retrieval_q)
-        rag, hits = _gate_and_retrieve(retrieval_q, specific, v3=body.v3)
+        rag, hits = _gate_and_retrieve(retrieval_q, specific, v3=True)
     if rag and specific:
         system = _SYSTEM_RAG.format(context=_context_block(hits))
         missing = _missing_targets(msg, hits)
