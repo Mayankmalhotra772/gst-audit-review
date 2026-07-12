@@ -124,6 +124,25 @@ import httpx
 import json
 from fastapi.responses import StreamingResponse
 
+import re as _re
+
+
+def _display_text(h) -> str:
+    """LLM/display copy of a hit: the bare-law book prints the amended text
+    then '*' + the AS-ENACTED original of the same provision — cut at the
+    duplicate heading (keeps first copy + enforcement note is dropped; the
+    version/timeline machinery owns history). Also caps length."""
+    t = h.text or ""
+    m = _re.match(r"\s*((?:Section|Rule)\s+\d+[A-Z]?)\.", t)
+    if m:
+        dup = t.find(f"*  {m.group(1)}.", len(m.group(0)))
+        if dup < 0:
+            dup = t.find(f"* {m.group(1)}.", len(m.group(0)))
+        if dup > 200:
+            t = t[:dup].rstrip()
+    return t[:6000]
+
+
 class V3ChatStreamRequest(BaseModel):
     message: str
     chat_id: int | None = None
@@ -138,21 +157,34 @@ def chat_stream(body: V3ChatStreamRequest):
         
     hits = retrieve(q, top_k=5)
     rag = len(hits) > 0
-    
+
     context_parts = []
     references = []
     for i, h in enumerate(hits, 1):
-        context_parts.append(f"[{i}] ({h.label}) {h.text}")
-        references.append(h.label)
-        
+        context_parts.append(f"[{i}] ({h.label}) {_display_text(h)}")
+        # STRUCTURED references (V3): typed cards, no string parsing downstream
+        references.append({
+            "label": h.label, "kind": h.kind, "chunk_id": h.chunk_id,
+            "path": h.path, "matched": h.matched if h.matched != h.label else "",
+            "page": h.page_start, "court_level": h.court_level,
+            "version_note": h.version_note,
+            "pdf_url": f"/api/v3/reference/{h.chunk_id}/pdf#page={h.page_start or 1}",
+        })
+
     context = "\n\n".join(context_parts)
-    
+
     if rag:
         system = (
             "You are a GST (Goods and Services Tax, India) expert assistant. "
-            "Answer primarily from the provided GST context below. "
-            "Cite the documents by their labels (e.g. [1], [2]) where appropriate. "
-            "Keep your answer concise and accurate based on the context.\n\n"
+            "Answer from the provided GST context below, citing documents by "
+            "their [n] labels. "
+            "STRICT: never cite a section/rule/notification/circular/case "
+            "number that does not appear in the context — if the operative "
+            "provision for the question is not in the context, say so "
+            "explicitly ('the governing provision was not retrieved — verify "
+            "Section X') instead of naming it from memory. Every number, "
+            "percentage, date and threshold you state must appear in the "
+            "context. Keep the answer concise.\n\n"
             f"GST LAW CONTEXT:\n{context}"
         )
     else:
@@ -195,7 +227,7 @@ def chat_stream(body: V3ChatStreamRequest):
                     except Exception:
                         continue
             
-            yield f"data: {json.dumps({'type': 'refs', 'references': references, 'rag': rag, 'note': None if rag else 'No relevant match was found in the GST knowledge base.'})}\n\n"
+            yield f"data: {json.dumps({'type': 'refs', 'references': [r['label'] for r in references], 'references_v3': references, 'rag': rag, 'note': None if rag else 'No relevant match was found in the GST knowledge base.'})}\n\n"
             yield "data: {\"type\": \"done\"}\n\n"
         except Exception as exc:
             yield f"data: {json.dumps({'type': 'error', 'detail': str(exc)})}\n\n"
