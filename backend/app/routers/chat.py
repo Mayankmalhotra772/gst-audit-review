@@ -659,6 +659,14 @@ def stream(body: StreamBody):
     smalltalk = bool(_SMALLTALK_RE.match(msg))
     if smalltalk:                       # greetings never trigger RAG or notes
         rag, hits, specific = False, [], False
+    elif (not _GST_TOPIC_RE.search(msg) and not _FOLLOWUP_RE.match(msg)
+            and not _v2_extract_refs(msg)):
+        # OFF-TOPIC IN-CONVERSATION (2026-07-12): gate on the RAW message —
+        # the follow-up augmenter appends prior provisions ('…in the context
+        # of: Section 17(5)') so gating the augmented query let 'give c++
+        # code…' retrieve GST citations mid-conversation. Real follow-ups
+        # ('what about the exceptions?') pass via _FOLLOWUP_RE.
+        rag, hits, specific = False, [], False
     else:
         retrieval_q = _retrieval_query(msg, history[:-1])   # exclude current turn
         specific = _is_specific(retrieval_q)
