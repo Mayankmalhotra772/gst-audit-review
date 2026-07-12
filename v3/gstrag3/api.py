@@ -117,3 +117,89 @@ def reference_pdf(chunk_id: int, highlight: bool = True):
     except KeyError as exc:
         raise HTTPException(404, str(exc))
     return FileResponse(rv.pdf_path, media_type="application/pdf")
+
+
+from pydantic import BaseModel
+import httpx
+import json
+from fastapi.responses import StreamingResponse
+
+class V3ChatStreamRequest(BaseModel):
+    message: str
+    chat_id: int | None = None
+    thinking: bool = False
+    regenerate: bool = False
+
+@app.post("/api/v3/chat/stream")
+def chat_stream(body: V3ChatStreamRequest):
+    q = body.message.strip()
+    if not q:
+        raise HTTPException(422, "empty message")
+        
+    hits = retrieve(q, top_k=5)
+    rag = len(hits) > 0
+    
+    context_parts = []
+    references = []
+    for i, h in enumerate(hits, 1):
+        context_parts.append(f"[{i}] ({h.label}) {h.text}")
+        references.append(h.label)
+        
+    context = "\n\n".join(context_parts)
+    
+    if rag:
+        system = (
+            "You are a GST (Goods and Services Tax, India) expert assistant. "
+            "Answer primarily from the provided GST context below. "
+            "Cite the documents by their labels (e.g. [1], [2]) where appropriate. "
+            "Keep your answer concise and accurate based on the context.\n\n"
+            f"GST LAW CONTEXT:\n{context}"
+        )
+    else:
+        system = (
+            "You are a helpful, professional AI assistant for a GST (Goods and "
+            "Services Tax, India) portal. Answer clearly and concisely in Markdown. "
+            "Say the knowledge base found no match and answer from general knowledge."
+        )
+
+    def event_gen():
+        yield f"data: {json.dumps({'type': 'meta', 'chat_id': body.chat_id or 0, 'rag': rag})}\n\n"
+        
+        try:
+            with httpx.stream(
+                "POST",
+                f"{settings.llm_base_url}/chat/completions",
+                json={
+                    "model": settings.llm_model,
+                    "messages": [
+                        {"role": "system", "content": system},
+                        {"role": "user", "content": q}
+                    ],
+                    "stream": True,
+                    "temperature": 0.1,
+                    "max_tokens": 8192 if body.thinking else 3072,
+                },
+                headers={"Authorization": f"Bearer {settings.llm_api_key}"},
+                timeout=60.0
+            ) as r:
+                for line in r.iter_lines():
+                    if not line or not line.startswith("data: "):
+                        continue
+                    if line == "data: [DONE]":
+                        break
+                    try:
+                        data = json.loads(line[6:])
+                        delta = data["choices"][0]["delta"].get("content", "")
+                        if delta:
+                            yield f"data: {json.dumps({'type': 'delta', 'text': delta})}\n\n"
+                    except Exception:
+                        continue
+            
+            yield f"data: {json.dumps({'type': 'refs', 'references': references, 'rag': rag, 'note': None if rag else 'No relevant match was found in the GST knowledge base.'})}\n\n"
+            yield "data: {\"type\": \"done\"}\n\n"
+        except Exception as exc:
+            yield f"data: {json.dumps({'type': 'error', 'detail': str(exc)})}\n\n"
+
+    return StreamingResponse(event_gen(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache",
+                                      "X-Accel-Buffering": "no"})
