@@ -160,6 +160,20 @@ def _locate_and_highlight(pdf_path: Path, snippet: str,
         doc.close()
 
 
+def clean_display_text(text: str) -> str:
+    """Trim bare-law book duplicate layouts (original as-enacted pages printed
+    after the amended text)."""
+    t = text or ""
+    m = re.match(r"\s*((?:Section|Rule)\s+\d+[A-Z]?)\.", t)
+    if m:
+        pattern = rf"\*\s+{re.escape(m.group(1))}\."
+        match = re.search(pattern, t[len(m.group(0)):])
+        if match:
+            dup = len(m.group(0)) + match.start()
+            t = t[:dup].rstrip()
+    return t
+
+
 # --------------------------------------------------- public API
 
 def resolve_reference(chunk_id: int, highlight: bool = True) -> ReferenceView:
@@ -202,7 +216,7 @@ def resolve_reference(chunk_id: int, highlight: bool = True) -> ReferenceView:
         chunk_id=chunk_id, title=c["title"], doc_type=c["doc_type"],
         source_filename=s.get("filename", src_path.name),
         pdf_path=str(pdf), page=page, page_end=page_end,
-        snippet=c["text"][:4000], highlighted=highlighted, generated=generated)
+        snippet=clean_display_text(c["text"])[:4000], highlighted=highlighted, generated=generated)
 
 
 
