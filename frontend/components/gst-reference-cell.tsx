@@ -51,10 +51,21 @@ export function RefChip({
       // V3 ONLY (2026-07-12: V2 decommissioned from the reference path).
       // Statute refs → exact hierarchy node; anything else (judgments,
       // notifications, circulars) → V3 search, best hit's expanded text.
+      // act-labelled chips can be WRONG (LLM mislabels 'Section 37, IGST
+      // Act'); if the named act lacks the node, retry CGST before searching.
       const node = v3NodeFor(lookupRef);
+      const candidates: string[] = [];
       if (node) {
+        candidates.push(node);
+        if (!node.startsWith("cgst")) {         // e.g. igst_act/s-37 (no such
+          const m2 = node.match(/\/(s|r)-(.+)$/); // node) → try CGST twin
+          if (m2) candidates.push(
+            `${m2[1] === "r" ? "cgst_rules" : "cgst_act"}/${m2[1]}-${m2[2]}`);
+        }
+      }
+      for (const nd of candidates) {
         try {
-          const j = await v3Provision(node, asOf ?? undefined);
+          const j = await v3Provision(nd, asOf ?? undefined);
           setPassages([{
             text: (j.version_note ? j.version_note + "\n\n" : "") + j.text,
             reference: j.label + (j.heading ? " — " + j.heading : ""),
@@ -183,7 +194,11 @@ export function RefChip({
                       /\n\s*\d+\.?\s+(?:Substituted|Inserted|Omitted|Amended)\s+(?:vide|by)/i,
                       /\bPrior to (?:its|their) (?:substitution|omission|amendment)\b/i,
                     ];
-                    const cuts = footnoteRes.map((re) => displayText.search(re)).filter((i) => i > 0);
+                    // V3 text is footnote-clean at ingestion — the V2-era
+                    // cutter mangled it (cut Rule 60 at an inline
+                    // 'Substituted vide…' note, hiding sub-rules (4)-(8)).
+                    const isV3 = p.source === "Bare Law";
+                    const cuts = isV3 ? [] : footnoteRes.map((re) => displayText.search(re)).filter((i) => i > 0);
                     const footnoteIdx = cuts.length ? Math.min(...cuts) : -1;
                     const mainBodyText = footnoteIdx > 0 ? displayText.slice(0, footnoteIdx) : displayText;
 
