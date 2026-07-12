@@ -291,8 +291,22 @@ def _retrieval_query(msg: str, prior: list[dict]) -> str:
     return f"{msg} (in the context of: {'; '.join(spans[:6])})"
 
 
+_GST_TOPIC_RE = re.compile(
+    r"(?i)\b(gst|cgst|igst|utgst|sgst|tax|itc|input\s+credit|invoice|e-?way|"
+    r"sections?|rules?|schedules?|notifications?|circulars?|instructions?|"
+    r"refund|penalt\w+|prosecut\w+|registration|supply|credit|returns?|"
+    r"gstr|cess|audit|demand|assess\w+|appeal|advance\s+ruling|reverse\s+"
+    r"charge|composition|exempt\w+|levy|turnover|hsn|e-?invoic\w+)\b")
+
+
 def _gate_and_retrieve(query: str, specific: bool = False, v3: bool = False) -> tuple[bool, list[Hit]]:
     if v3:
+        # OFF-TOPIC GATE (2026-07-12): the V3 delegation bypassed V1's
+        # similarity gate — a C++ question retrieved S.74/75 citations and the
+        # case-verifier then flagged 'Formula vs. Loop' as an unverified case.
+        # Non-specific queries with no GST vocabulary skip RAG entirely.
+        if not specific and not _GST_TOPIC_RE.search(query or ""):
+            return False, []
         try:
             import httpx
             r = httpx.get("http://localhost:8300/api/v3/search", params={"q": query, "top_k": 5}, timeout=10.0)
