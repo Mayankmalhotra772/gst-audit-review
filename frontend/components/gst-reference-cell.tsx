@@ -4,8 +4,21 @@ import { AnimatePresence, motion } from "framer-motion";
 import { BookOpen, Loader2, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { api } from "@/lib/api";
+import { v3Provision } from "@/lib/v3-api";
 
 type Passage = { text: string; reference: string; source: string; page?: number };
+
+// 'Section 73' / 'Rule 36(4)' / 'Section 7, IGST Act' → V3 hierarchy node id.
+function v3NodeFor(ref: string): string | null {
+  const m = ref.match(/^(Section|Rule)\s+(\d+[A-Z]*)/i);
+  if (!m) return null;
+  const num = m[2].toLowerCase();
+  const r = ref.toLowerCase();
+  const act = r.includes("igst") ? "igst" : r.includes("utgst") ? "utgst_act" : "cgst";
+  if (act === "utgst_act") return `utgst_act/s-${num}`;
+  const isRule = m[1].toLowerCase() === "rule";
+  return `${act}_${isRule ? "rules" : "act"}/${isRule ? "r" : "s"}-${num}`;
+}
 
 export function RefChip({
   reference,
@@ -36,6 +49,23 @@ export function RefChip({
     setError(null);
     setPassages([]);
     try {
+      // V3 FIRST: clean hierarchy text (no footnote noise, exact page,
+      // version note honoured via as_of). V2 lookup only as fallback for
+      // non-statute refs (judgments/guidance chips without chunk ids).
+      const node = v3NodeFor(lookupRef);
+      if (node) {
+        try {
+          const j = await v3Provision(node, asOf ?? undefined);
+          setPassages([{
+            text: (j.version_note ? j.version_note + "\n\n" : "") + j.text,
+            reference: j.label + (j.heading ? " — " + j.heading : ""),
+            source: "Bare Law (V3)",
+            page: j.page_start || undefined,
+          }]);
+          setMode("exact");
+          return;
+        } catch { /* fall through to V2 */ }
+      }
       const r = await api.refLookup(lookupRef, context, asOf ?? undefined);
       setPassages(r.passages);
       setMode(r.mode);
