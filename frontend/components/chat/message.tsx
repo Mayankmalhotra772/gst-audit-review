@@ -57,8 +57,8 @@ export function Message({
                   <BookOpenText className="h-3.5 w-3.5" /> GST References
                 </div>
                 <div className="flex flex-wrap gap-1.5">
-                  {refs.map((r) => (
-                    <RefChip key={r} reference={r} context={m.content.slice(0, 400)} />
+                  {refs.map((r, idx) => (
+                    <RefChip key={`${r}-${idx}`} reference={r} context={m.content.slice(0, 400)} />
                   ))}
                 </div>
               </div>

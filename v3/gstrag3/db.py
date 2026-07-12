@@ -81,6 +81,8 @@ CREATE TABLE IF NOT EXISTS chunks (
   enriched_at TEXT, excluded INTEGER DEFAULT 0,
   source_id INTEGER REFERENCES sources(id));
 CREATE INDEX IF NOT EXISTS idx_chunks_node ON chunks(node_id);
+CREATE INDEX IF NOT EXISTS idx_chunks_source ON chunks(source_id);
+CREATE INDEX IF NOT EXISTS idx_nodes_source ON nodes(source_id);
 CREATE INDEX IF NOT EXISTS idx_chunks_pchunk ON chunks(parent_chunk_id);
 CREATE INDEX IF NOT EXISTS idx_chunks_act ON chunks(act, provision_type, provision_num);
 CREATE INDEX IF NOT EXISTS idx_chunks_doctype ON chunks(doc_type);
