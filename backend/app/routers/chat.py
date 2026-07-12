@@ -301,13 +301,21 @@ def _gate_and_retrieve(query: str, specific: bool = False, v3: bool = False) -> 
             data = r.json()
             hits = []
             for h in data["hits"]:
+                # NOTE: Hit here is HitV2 (via services.remarks) — REQUIRED
+                # positional fields: chunk_id, text, reference, source, score.
+                # Omitting chunk_id raised TypeError on every hit → silent
+                # GENERAL mode (2026-07-12).
                 hits.append(Hit(
+                    chunk_id=int(h.get("chunk_id", 0)),
                     text=h.get("text", ""),
                     reference=h.get("label", ""),
-                    source=h.get("source", ""),   # V1 Hit REQUIRES source —
-                    score=h.get("score", 0.0),    # omitting it raised TypeError
-                ))                                # on EVERY hit → silent
-            return len(hits) > 0, hits            # GENERAL mode, no citations
+                    source=h.get("source", ""),
+                    score=float(h.get("score", 0.0)),
+                    doc_type={"statute": "act", "guidance": "circular",
+                              "judgment": "judgment"}.get(h.get("kind", ""), ""),
+                    page_start=int(h.get("page_start", 0) or 0),
+                ))
+            return len(hits) > 0, hits
         except Exception as exc:
             print(f"[chat] !!! V3 RETRIEVE FAILED — GENERAL mode, no "
                   f"citations: {exc}", flush=True)
