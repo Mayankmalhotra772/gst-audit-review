@@ -23,6 +23,15 @@ const cards = [
     accent: "from-emerald-500/20 to-teal-500/5 border-emerald-500/30 hover:border-emerald-400",
     iconBg: "bg-emerald-500/15 text-emerald-400",
   },
+  {
+    href: "/search-v3",
+    icon: ScanSearch,
+    title: "V3 Search Playground",
+    tagline: "Test the V3 retrieval engine directly and inspect highlighted sources and timelines.",
+    points: ["Grouped Statute/Guidance/Precedent cards", "Interactive amendment timelines", "Open-at-page highlighted source PDFs"],
+    accent: "from-violet-500/20 to-fuchsia-500/5 border-violet-500/30 hover:border-violet-400",
+    iconBg: "bg-violet-500/15 text-violet-400",
+  },
 ];
 
 export default function Home() {
@@ -44,7 +53,7 @@ export default function Home() {
         </p>
       </motion.div>
 
-      <div className="grid w-full max-w-4xl gap-6 sm:grid-cols-2">
+      <div className="grid w-full max-w-6xl gap-6 sm:grid-cols-3">
         {cards.map((c, i) => (
           <motion.div key={c.href} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.15 + i * 0.1 }}>
