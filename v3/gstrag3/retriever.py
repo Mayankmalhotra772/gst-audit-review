@@ -152,6 +152,11 @@ def _kind(dt: str) -> str:
 def retrieve(query: str, top_k: int | None = None, as_of_date: str | None = None,
              scope: str | None = None) -> list[Hit]:
     plan = plan_query(query)
+    try:
+        from .planner_llm import augment
+        augment(plan)                 # no-op unless regex planner found nothing
+    except Exception:
+        pass
     if as_of_date:
         plan.as_of = as_of_date
     top_k = top_k or settings.top_k

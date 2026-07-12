@@ -40,6 +40,11 @@ class QueryPlan:
 
 
 _INSTR_WORD_RE = re.compile(r"(?i)\b(instructions?|notifications?|circulars?)\b")
+# bare instrument number anywhere in the query ('1/2020', '01/2020-CT',
+# '57/31/2018-GST') — extract_refs only matches '<word> No. <num>' order;
+# users type '1/2020 central tax notification' (number FIRST) all the time.
+_BARE_NUM_RE = re.compile(r"\b(\d{1,3}(?:/\d{1,3})?/20\d{2}(?:\s*[-–]\s*[A-Za-z() ]{2,20})?)\b")
+_INSTR_PREFIX = {"instruction": "INS", "notification": "NTF", "circular": "CIR"}
 
 
 def plan_query(q: str) -> QueryPlan:
@@ -84,4 +89,19 @@ def plan_query(q: str) -> QueryPlan:
     for _et, key, _sp in extract_refs(q or ""):
         if key not in p.pins:
             p.pins.append(key)
+
+    # Loose instrument pin (2026-07-11): instrument word + bare number
+    # ANYWHERE in the query ('1/2020 Central Tax notification') — order-free.
+    # Key normalized like corpus side; resolution still requires the key to
+    # EXIST in the pin map, so this can never fabricate a document.
+    if p.boost_instrument:
+        from .citations import _norm_instr, _ntf_suffix
+        prefix = _INSTR_PREFIX[p.boost_instrument]
+        for m in _BARE_NUM_RE.finditer(q or ""):
+            core = m.group(1).split("-")[0].strip()
+            key = f"{prefix}:{_norm_instr(core)}"
+            suffixed = key + _ntf_suffix(q[m.end():m.end() + 40] + " " + q)
+            for k in (suffixed, key):
+                if k not in p.pins:
+                    p.pins.append(k)
     return p

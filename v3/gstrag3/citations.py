@@ -269,6 +269,9 @@ def build_guidance_map(conn: sqlite3.Connection) -> dict[str, str]:
             if code:
                 out.setdefault(f"NTF:{num}-{code}", cid)
         out.setdefault(f"{p}:{num}", cid)
+        core = num.split("-")[0]                # suffix-stripped alias:
+        if core != num:                         # 'CIR:183/15/2022' resolves
+            out.setdefault(f"{p}:{core}", cid)  # like 'CIR:183/15/2022-GST'
     return out
 
 
