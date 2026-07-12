@@ -78,18 +78,25 @@ export function RefChip({
       }
       const hits = await v3Search(`${lookupRef} ${context || ""}`.trim(), 3,
                                   asOf ?? undefined);
-      const best = hits.find((h) =>
-        h.label.toLowerCase().includes(lookupRef.toLowerCase().slice(0, 24)))
-        ?? hits[0];
+      const isExact = (lbl: string) => lbl.toLowerCase().includes(lookupRef.toLowerCase().slice(0, 24));
+      const best = hits.find((h) => isExact(h.label)) ?? hits[0];
       if (!best) { setPassages([]); setMode("none"); return; }
+
+      const exactMatch = isExact(best.label);
+      const isStatuteOrArticle = /^(section|rule|article|sched)/i.test(lookupRef);
+      if (isStatuteOrArticle && !exactMatch) {
+        setPassages([]);
+        setMode("none");
+        return;
+      }
+
       setPassages([{
         text: (best.version_note ? best.version_note + "\n\n" : "") + best.text,
         reference: best.label,
         source: best.source || best.kind,
         page: best.page_start || undefined,
       }]);
-      setMode(best.label.toLowerCase().includes(
-        lookupRef.toLowerCase().slice(0, 24)) ? "exact" : "related");
+      setMode(exactMatch ? "exact" : "related");
     } catch (e) {
       setError(String((e as Error).message));
     } finally {
@@ -172,9 +179,13 @@ export function RefChip({
                 )}
                 {error && <p className="py-6 text-sm text-destructive">{error}</p>}
                 {!loading && !error && passages.length === 0 && (
-                  <p className="py-6 text-sm text-muted-foreground">
-                    No stored passage found for this reference.
-                  </p>
+                  <div className="py-6 text-sm text-muted-foreground space-y-2">
+                    <p>No stored passage found for <strong>{reference}</strong>.</p>
+                    <p className="text-xs opacity-80 leading-relaxed">
+                      This provision is not present in the active bare-law corpus. 
+                      (The active database contains the CGST, IGST, UTGST Acts, GST Rules, and related Circulars/Judgments).
+                    </p>
+                  </div>
                 )}
                 {(() => {
                   // Deduplicate passages by source filename and reference title
