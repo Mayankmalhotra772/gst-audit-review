@@ -9,16 +9,8 @@ const API = process.env.NEXT_PUBLIC_API_BASE || "http://localhost:8080";
 
 export async function POST(req: Request) {
   const bodyText = await req.text();
-  let useV3 = false;
-  try {
-    const bodyObj = JSON.parse(bodyText);
-    useV3 = !!bodyObj.v3;
-  } catch (e) {}
 
-  const targetAPI = useV3 ? "http://localhost:8300" : API;
-  const targetPath = useV3 ? "/api/v3/chat/stream" : "/api/chat/stream";
-
-  const upstream = await fetch(`${targetAPI}${targetPath}`, {
+  const upstream = await fetch(`${API}/api/chat/stream`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: bodyText,
