@@ -241,6 +241,31 @@ def retrieve(query: str, top_k: int | None = None, as_of_date: str | None = None
         stat_lane = [r for r in stat_lane
                      if r["doc_type"] in ("act", "rule", "schedule") or _in_force(r)]
 
+    # AMENDMENT GRAPH WALK (2026-07-12): 'which notification amended X' —
+    # add X itself + every guidance doc whose citation edge targets X (the
+    # amending instruments). These are exact-relationship answers: they enter
+    # ahead of topical candidates and bypass the guidance cap.
+    priority_ids: set[int] = set(pin_ids)
+    if plan.amend_of:
+        try:
+            with get_conn() as conn:
+                core = plan.amend_of.split("-")[0]
+                citing = [int(r2[0]) for r2 in conn.execute(
+                    "SELECT DISTINCT src_node_id FROM citation_edges"
+                    " WHERE (target_key = ? OR target_key LIKE ?)"
+                    " AND src_doc_type NOT IN ('judgment') LIMIT 8",
+                    (plan.amend_of, core + "%")) if str(r2[0]).isdigit()]
+            crows = get_chunks_by_ids(citing)
+            for cid2, r2 in crows.items():
+                if r2.get("excluded"):
+                    continue
+                priority_ids.add(cid2)
+                if all(x["id"] != cid2 for x in stat_lane):
+                    stat_lane.insert(0, r2)
+                rank_of.setdefault(cid2, settings.rerank_pool)
+        except Exception as exc:
+            print(f"[retriever] amend-walk failed: {exc}")
+
     # pin-first: ensure pinned parents present (respecting the act filter —
     # a mis-attributed pin must not bypass an explicit act scope)
     for cid in reversed(pin_ids):
@@ -299,7 +324,8 @@ def retrieve(query: str, top_k: int | None = None, as_of_date: str | None = None
             if len(final_rows) >= top_k:
                 break
             dt = r["doc_type"]
-            if dt in _GUIDANCE and guid >= settings.guidance_cap:
+            if (dt in _GUIDANCE and guid >= settings.guidance_cap
+                    and r["id"] not in priority_ids):   # pins + amend-graph exempt
                 continue
             if dt == "judgment" and judg >= settings.judgment_cap:
                 continue

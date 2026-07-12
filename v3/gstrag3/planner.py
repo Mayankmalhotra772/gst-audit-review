@@ -27,6 +27,10 @@ _ASOF_RES = [
 ]
 
 
+_AMEND_RE = re.compile(r"(?i)\b(amend\w*|supersed\w*|substitut\w*|modif\w*|"
+                       r"rescind\w*|corrigend\w*)\b")
+
+
 @dataclass
 class QueryPlan:
     acts: set[str] = field(default_factory=set)   # hard act filter iff non-empty
@@ -36,6 +40,7 @@ class QueryPlan:
     legacy_ok: bool = False
     judgment_only: bool = False
     boost_instrument: str = ""    # 'instruction'|'notification'|'circular' named in query → blend boost (soft, never a filter)
+    amend_of: str = ""            # 'which notification amended X' → X's pin key; retriever walks citation_edges backwards
     text: str = ""
 
 
@@ -104,4 +109,13 @@ def plan_query(q: str) -> QueryPlan:
             for k in (suffixed, key):
                 if k not in p.pins:
                     p.pins.append(k)
+
+    # AMENDMENT-RELATIONSHIP intent (2026-07-12): 'which notification amended
+    # Notification 29/2020' — target = the cited instrument; retriever pulls
+    # the instrument itself + every guidance doc whose citation_edges point
+    # at it (the amending notifications).
+    if _AMEND_RE.search(q or ""):
+        inst = [k for k in p.pins if k.split(":")[0] in ("NTF", "CIR", "INS")]
+        if inst:
+            p.amend_of = inst[0]
     return p
