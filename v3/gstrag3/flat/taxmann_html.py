@@ -314,17 +314,37 @@ def classify_instrument(head: str) -> tuple[str, str, str]:
     """→ (instrument_type, instrument_no, notif_subtype). Survey-proven
     heuristic: the declaration is the LAST type token before 'DATED …'
     (subject lines mention types too — 'CORRIGENDUM TO CIRCULAR NO…' — the
-    one adjacent to the date is the instrument itself)."""
-    md = _G_DATED_RE.search(head)
+    one adjacent to the date is the instrument itself).
+
+    2026-07-12: the doc's OWN header is the instrument token whose tail
+    carries the file-number bracket '[F.NO…]' — subject-line references to
+    OTHER instruments never do. First-date anchoring mislabeled amending
+    notifications with the parent's number; last-date anchoring mislabeled
+    consolidated originals with their last amender. F.NO-anchoring is layout-
+    independent; date-anchoring stays as fallback for docs with no F.NO."""
     m = None
-    if md:
-        win = head[max(0, md.start() - 220):md.start()]
-        cands = list(_G_INSTR_RE.finditer(win))
-        m = cands[-1] if cands else None
+    cands_all = list(_G_INSTR_RE.finditer(head))
+    for i, cand in enumerate(cands_all):
+        nxt = cands_all[i + 1].start() if i + 1 < len(cands_all) else len(head)
+        tail = head[cand.end():min(cand.end() + 90, nxt)]  # never peek past
+        if re.search(r"\[\s*F\.?\s*NO", tail, re.I):       # the NEXT token
+            m = cand
+            break
+    if m is None:
+        md = _G_DATED_RE.search(head)
+        if md:
+            win = head[max(0, md.start() - 220):md.start()]
+            cands = list(_G_INSTR_RE.finditer(win))
+            m = cands[-1] if cands else None
     if m is None:
         m = _G_INSTR_RE.search(head)
     if m is None:
         return "", "", ""
+    # own issued date = first DATED after the own-header token (2026-07-12)
+    dm = _G_DATED_RE.search(head, m.end())
+    classify_instrument._last_date = (
+        f"{dm.group(3)}-{int(dm.group(2)):02d}-{int(dm.group(1)):02d}"
+        if dm else "")
     itype = _G_INSTR_TYPE.get(m.group(1).lower(), "")
     number = (m.group(2) or "").strip().rstrip(".,-")
     sub = ""
@@ -367,9 +387,12 @@ def parse_guidance_html(path: Path) -> tuple[list[Chunk], dict, str]:
                  "corrigendum": "circular", "clarification": "circular"}
     kind = _REV_KIND.get(itype, itype) or "instruction"
 
-    dm = _G_DATED_RE.search(head)
-    eff = (f"{dm.group(3)}-{int(dm.group(2)):02d}-{int(dm.group(1)):02d}"
-           if dm else None)
+    # own date computed by classify_instrument (first DATED after the
+    # F.NO-anchored own header); fall back to first date in head.
+    own = getattr(classify_instrument, "_last_date", "")
+    dm = None if own else _G_DATED_RE.search(head)
+    eff = own or (f"{dm.group(3)}-{int(dm.group(2)):02d}-{int(dm.group(1)):02d}"
+                  if dm else None)
 
     disp = (itype or kind).replace("_", " ").title()
     label = (f"{disp} No. {number}" if number
