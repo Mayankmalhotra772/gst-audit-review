@@ -39,7 +39,7 @@ export const chatApi = {
 
   /** POST /api/chat/stream and dispatch SSE events until done/abort. */
   async stream(
-    body: { message: string; chat_id?: number | null; thinking?: boolean; regenerate?: boolean },
+    body: { message: string; chat_id?: number | null; thinking?: boolean; regenerate?: boolean; v3?: boolean },
     h: StreamHandlers,
     signal?: AbortSignal,
   ): Promise<void> {

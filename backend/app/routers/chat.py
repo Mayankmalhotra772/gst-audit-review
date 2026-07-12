@@ -173,6 +173,7 @@ class StreamBody(BaseModel):
     chat_id: int | None = None
     thinking: bool = False
     regenerate: bool = False
+    v3: bool = False
 
 
 class RenameBody(BaseModel):
@@ -290,7 +291,26 @@ def _retrieval_query(msg: str, prior: list[dict]) -> str:
     return f"{msg} (in the context of: {'; '.join(spans[:6])})"
 
 
-def _gate_and_retrieve(query: str, specific: bool = False) -> tuple[bool, list[Hit]]:
+def _gate_and_retrieve(query: str, specific: bool = False, v3: bool = False) -> tuple[bool, list[Hit]]:
+    if v3:
+        try:
+            import httpx
+            r = httpx.get("http://localhost:8300/api/v3/search", params={"q": query, "top_k": 5}, timeout=10.0)
+            if r.status_code != 200:
+                raise Exception(f"V3 search failed: {r.status_code}")
+            data = r.json()
+            hits = []
+            for h in data["hits"]:
+                hits.append(Hit(
+                    reference=h["label"],
+                    text=h["text"],
+                    score=h["score"]
+                ))
+            return len(hits) > 0, hits
+        except Exception as exc:
+            print(f"[chat] V3 retrieve failed: {exc}")
+            return False, []
+
     try:
         hits = retrieve(query, top_k=5)
     except Exception as exc:
@@ -618,7 +638,7 @@ def stream(body: StreamBody):
     else:
         retrieval_q = _retrieval_query(msg, history[:-1])   # exclude current turn
         specific = _is_specific(retrieval_q)
-        rag, hits = _gate_and_retrieve(retrieval_q, specific)
+        rag, hits = _gate_and_retrieve(retrieval_q, specific, v3=body.v3)
     if rag and specific:
         system = _SYSTEM_RAG.format(context=_context_block(hits))
         missing = _missing_targets(msg, hits)
