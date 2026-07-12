@@ -318,8 +318,16 @@ def retrieve(query: str, top_k: int | None = None, as_of_date: str | None = None
     else:
         stream = ([judg_lane[0]] + ordered + judg_lane[1:]) if judgment_lead \
             else (ordered + judg_lane)
-        final_rows = []
-        guid = judg = 0
+        # RESERVED PRIORITY SLOTS (plan.md V2 #7, implemented 2026-07-12):
+        # explicitly-cited instruments/provisions + amend-graph answers are
+        # GUARANTEED presence in the final top_k — the CE legitimately ranks
+        # amendment-vocabulary texts above the cited doc itself ('which ntf
+        # amended 29/2020' → 82/2020 outranked the pinned 29/2020).
+        n_reserve = (3 if plan.amend_of else settings.pin_reserved_slots)
+        final_rows = [r for r in stat_lane
+                      if r["id"] in priority_ids][:min(n_reserve, top_k)]
+        guid = sum(r["doc_type"] in _GUIDANCE for r in final_rows)
+        judg = 0
         for r in stream:
             if len(final_rows) >= top_k:
                 break
@@ -334,6 +342,12 @@ def retrieve(query: str, top_k: int | None = None, as_of_date: str | None = None
             guid += dt in _GUIDANCE
             judg += dt == "judgment"
             final_rows.append(r)
+        # presence guaranteed, ORDER stays rank-driven (V2 lesson: forcing
+        # seeded rows to rank-1 displaced correct hits) — post-sort by stream
+        # position; seeded rows absent from stream sort behind rank-driven
+        # rows but ahead of nothing they displaced.
+        order_ix = {r["id"]: i for i, r in enumerate(stream)}
+        final_rows.sort(key=lambda r: order_ix.get(r["id"], 1 << 30))
         # RESERVED JUDGMENT SLOT: statute must not monopolize top_k when case
         # law is present — golden judgment queries died with 0 judgment slots
         # (V3 regression vs V2, 2026-07-11). Swap the last statute row out.
