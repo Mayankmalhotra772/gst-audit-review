@@ -64,6 +64,7 @@ class Hit:
     matched: str = ""            # child label that actually matched
     text: str = ""               # expanded provision / doc text
     score: float = 0.0
+    query_top_sim: float = 0.0   # top dense cosine of the QUERY vs corpus (same on all hits; 0 = dense unavailable) — retrieve-first gate signal
     timeline: list[dict] = field(default_factory=list)
 
 
@@ -173,6 +174,8 @@ def retrieve(query: str, top_k: int | None = None, as_of_date: str | None = None
                 else [])
     if not lexical and not vec_stat and not vec_judg:
         return []
+    top_sim = max(vec_stat[0][1] if vec_stat else 0.0,
+                  vec_judg[0][1] if vec_judg else 0.0)
     fused = _rrf(lexical, vec_stat, vec_judg)
     rank_of = {cid: r for r, cid in enumerate(fused)}
 
@@ -380,6 +383,7 @@ def retrieve(query: str, top_k: int | None = None, as_of_date: str | None = None
                 version_note=note, matched=matched.get("title", ""),
                 text=text,
                 score=round(1.0 / (rank_of.get(r["id"], 0) + 1), 4),
+                query_top_sim=round(float(top_sim), 4),
                 timeline=[{k2: t[k2] for k2 in
                            ("amend_type", "instrument", "effective_from",
                             "instrument_chunk_id", "instrument_title")

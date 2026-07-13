@@ -305,17 +305,26 @@ _GST_TOPIC_RE = re.compile(
     r"sections?|rules?|schedules?|notifications?|circulars?|instructions?|"
     r"refund|penalt\w+|prosecut\w+|registration|supply|credit|returns?|"
     r"gstr|adt|asmt|drc|apl|rfd|pmt|cmp|reg|itc|ewb|enr|cess|audit|demand|assess\w+|appeal|advance\s+ruling|reverse\s+"
-    r"charge|composition|exempt\w+|levy|turnover|hsn|e-?invoic\w+)(?:\b|(?=[0-9]))")
+    r"charge|composition|exempt\w+|levy|turnover|hsn|e-?invoic\w+|"
+    # enforcement/procedure vocabulary (2026-07-13): case-law queries name a
+    # concept with no core-GST token ('provisional attachment', 'arrest') and
+    # were gate-blocked → hallucination though the judgment is in-corpus.
+    r"attach\w+|seiz\w+|confiscat\w+|arrest|detention|garnishee|summon\w+|"
+    r"provisional|adjudicat\w+|show\s+cause|scn|writ|tran)(?:\b|(?=[0-9]))")
 
 
-def _gate_and_retrieve(query: str, specific: bool = False, v3: bool = False) -> tuple[bool, list[Hit]]:
+_V3_RAG_MIN_SIM = float(__import__("os").getenv("V3_RAG_MIN_SIM", "0.45"))
+
+
+def _gate_and_retrieve(query: str, specific: bool = False, v3: bool = False,
+                       shortcut: bool = False) -> tuple[bool, list[Hit]]:
     if v3:
-        # OFF-TOPIC GATE (2026-07-12): the V3 delegation bypassed V1's
-        # similarity gate — a C++ question retrieved S.74/75 citations and the
-        # case-verifier then flagged 'Formula vs. Loop' as an unverified case.
-        # Non-specific queries with no GST vocabulary skip RAG entirely.
-        if not specific and not _GST_TOPIC_RE.search(query or ""):
-            return False, []
+        # RETRIEVE-FIRST SIM GATE (2026-07-12, replaces the keyword allow-
+        # list): always retrieve; ground iff top dense cosine clears the
+        # band. Bypasses (rag stays ON): `specific` (cited provisions score
+        # low sim — the V1 74A lesson) and `shortcut` (GST vocabulary /
+        # follow-up — keyword regex demoted to positive signal only).
+        # Fail-OPEN when dense is unavailable (top_sim=0).
         try:
             import httpx
             r = httpx.get("http://localhost:8300/api/v3/search", params={"q": query, "top_k": 5}, timeout=10.0)
@@ -338,7 +347,18 @@ def _gate_and_retrieve(query: str, specific: bool = False, v3: bool = False) -> 
                               "judgment": "judgment"}.get(h.get("kind", ""), ""),
                     page_start=int(h.get("page_start", 0) or 0),
                 ))
-            return len(hits) > 0, hits
+            if not hits:
+                return False, []
+            if specific or shortcut:
+                return True, hits
+            top_sim = float(data["hits"][0].get("query_top_sim", 0.0) or 0.0)
+            if top_sim == 0.0:                    # dense unavailable → fail-open
+                return True, hits
+            ok = top_sim >= _V3_RAG_MIN_SIM
+            if not ok:
+                print(f"[chat] sim-gate: top_sim={top_sim:.3f} < "
+                      f"{_V3_RAG_MIN_SIM} → GENERAL mode", flush=True)
+            return (ok, hits) if ok else (False, [])
         except Exception as exc:
             print(f"[chat] !!! V3 RETRIEVE FAILED — GENERAL mode, no "
                   f"citations: {exc}", flush=True)
@@ -697,18 +717,17 @@ def stream(body: StreamBody):
     smalltalk = bool(_SMALLTALK_RE.match(msg))
     if smalltalk:                       # greetings never trigger RAG or notes
         rag, hits, specific = False, [], False
-    elif (not _GST_TOPIC_RE.search(msg) and not _FOLLOWUP_RE.match(msg)
-            and not _v2_extract_refs(msg)):
-        # OFF-TOPIC IN-CONVERSATION (2026-07-12): gate on the RAW message —
-        # the follow-up augmenter appends prior provisions ('…in the context
-        # of: Section 17(5)') so gating the augmented query let 'give c++
-        # code…' retrieve GST citations mid-conversation. Real follow-ups
-        # ('what about the exceptions?') pass via _FOLLOWUP_RE.
-        rag, hits, specific = False, [], False
     else:
+        # positive shortcut from the RAW message (keyword regex demoted from
+        # gate to signal, 2026-07-12): GST vocab / follow-up / citation ⇒
+        # ground without the sim band; everything else retrieves anyway and
+        # the top dense similarity decides (retrieve-first gate).
+        shortcut = bool(_GST_TOPIC_RE.search(msg) or _FOLLOWUP_RE.match(msg)
+                        or _v2_extract_refs(msg))
         retrieval_q = _retrieval_query(msg, history[:-1])   # exclude current turn
         specific = _is_specific(retrieval_q)
-        rag, hits = _gate_and_retrieve(retrieval_q, specific, v3=True)
+        rag, hits = _gate_and_retrieve(retrieval_q, specific, v3=True,
+                                       shortcut=shortcut)
     if rag and specific:
         system = _SYSTEM_RAG.format(context=_context_block(hits))
         missing = _missing_targets(msg, hits)
