@@ -282,7 +282,12 @@ def _retrieval_query(msg: str, prior: list[dict]) -> str:
         return msg
     if _v2_extract_refs(msg):
         return msg
-    if len(msg.split()) > 10 and not _FOLLOWUP_RE.match(msg):
+    # Augment ONLY genuine anaphoric follow-ups ('and…?', 'why?', 'what about…?').
+    # The old rule augmented ANY <=10-word question, so a short SELF-CONTAINED
+    # query ('contents of GSTR3B?') inherited prior-turn provisions — that
+    # injected S.65/Rule 101 (audit) into a GSTR-3B query (2026-07-13). A message
+    # that names its own subject and isn't an anaphoric opener passes through.
+    if not _FOLLOWUP_RE.match(msg):
         return msg
     spans: list[str] = []
     for m in prior[-4:]:
