@@ -7,7 +7,7 @@ import { NextRequest, NextResponse } from "next/server";
 // SSE note: the browser attaches the cached Authorization header to
 // same-origin fetch() streams automatically — chat streaming keeps working.
 const USER = process.env.BASIC_AUTH_USER || "admin";
-const PASS = process.env.BASIC_AUTH_PASS || "DEMO_2026";
+const PASS = process.env.BASIC_AUTH_PASS || "DEMO_2026_1";
 
 export function middleware(req: NextRequest) {
   const auth = req.headers.get("authorization");

@@ -216,7 +216,7 @@ def _is_specific(query: str) -> bool:
         pass
     return bool(re.search(
         r"(?i)\b(section|rule|schedule|circular|notification|instruction|"
-        r"article|form|asmt|drc|apl)\s*(no\.?\s*)?[0-9]", query))
+        r"article|form|adt|asmt|drc|apl|rfd|pmt|cmp|reg|gstr|itc|ewb|enr)\s*(no\.?\s*)?[0-9]", query))
 
 
 def _missing_targets(query: str, hits: list[Hit]) -> list[str]:
@@ -295,7 +295,7 @@ _GST_TOPIC_RE = re.compile(
     r"(?i)\b(gst|cgst|igst|utgst|sgst|tax|itc|input\s+credit|invoice|e-?way|"
     r"sections?|rules?|schedules?|notifications?|circulars?|instructions?|"
     r"refund|penalt\w+|prosecut\w+|registration|supply|credit|returns?|"
-    r"gstr|asmt|drc|apl|cess|audit|demand|assess\w+|appeal|advance\s+ruling|reverse\s+"
+    r"gstr|adt|asmt|drc|apl|rfd|pmt|cmp|reg|itc|ewb|enr|cess|audit|demand|assess\w+|appeal|advance\s+ruling|reverse\s+"
     r"charge|composition|exempt\w+|levy|turnover|hsn|e-?invoic\w+)\b")
 
 
