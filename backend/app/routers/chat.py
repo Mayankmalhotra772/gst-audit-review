@@ -602,6 +602,26 @@ def _used_refs(answer: str, hits: list[Hit], primary: bool = True,
         kind, num = gm.group(1).title(), gm.group(2)
         if num and num.lower() in _blob:
             add(f"{kind} No. {num}")
+    # JUDGMENT CHIPS (2026-07-13): V3 hits carry doc_type=='judgment' with a
+    # case-name label. The legacy detector above keyed on 'taxmann.com' (a V2
+    # label artefact) and NEVER fired for V3, so a retrieved case (VKC, Mohit)
+    # produced only the statute chips quoted inside its text — the case itself
+    # was dropped. Emit a case chip when the judgment is retrieved AND the
+    # answer actually names it (a distinctive lead-party token appears in the
+    # answer), so the chip is grounded in a REAL retrieved hit, never memory.
+    for h in hits:
+        if getattr(h, "doc_type", "") != "judgment":
+            continue
+        lab = _clean_ref(h.reference)
+        if not lab or _chip_key(lab) in seen:
+            continue
+        # distinctive party can be on EITHER side ('Union of India v. VKC
+        # Footsteps') — scan the whole label, drop '(P.) Ltd.'/'(2021)' parens.
+        core = re.sub(r"\(.*?\)", " ", lab)
+        toks = [t for t in re.findall(r"[A-Za-z]{4,}", core)
+                if t.lower() not in _CASE_STOP]
+        if toks and any(t.lower() in ans for t in toks):
+            add(lab)
     # Fallback only for substantive answers — a one-liner ("Hello!") must
     # never carry statute chips (2026-07-05: "hi" got Section 50/16 chips).
     if not out and primary and len((answer or "").strip()) >= 120:
