@@ -78,8 +78,10 @@ _SYSTEM_ENRICH = (
     "well-established GST knowledge: give a crisp 2-3 sentence definition "
     "first, then a few key points in Markdown. Keep it concise unless the "
     "user asks for depth — for a broad overview question ('what is GST?') "
-    "stay under ~180 words: definition, 3-4 key features, then OFFER to "
-    "expand instead of covering everything. OVERVIEW CITATIONS: in a broad "
+    "stay under ~180 words: definition, 3-4 key features; be selective "
+    "rather than exhaustive. Do NOT end with a follow-up question or an offer "
+    "to expand (no 'Would you like…?', 'Should I…?') — end on the answer. "
+    "OVERVIEW CITATIONS: in a broad "
     "overview do NOT name individual section/rule numbers for side-topics — "
     "each provision you name becomes a reference chip, and 'Section 16' on "
     "'what is GST?' misleads (implies it defines GST). Name a provision only "
@@ -153,12 +155,14 @@ _SYSTEM_RAG = (
     "that. These rules apply even when the user asks for a short answer. "
     + _FACTS_SUPPLIER +
     "DEPTH: for a plain 'what is <provision>?' question answer in under "
-    "~250 words — definition, scope, key mechanics — then OFFER procedural/"
+    "~250 words — definition, scope, key mechanics — and OMIT procedural/"
     "administrative detail (officer assignments, monetary limits, forms) "
-    "instead of including it. Match depth to the question — for multi-clause provisions "
-    "give the major categories and offer clause-wise detail on request, and "
-    "keep tangential items (e.g. one exception the user didn't ask about) to "
-    "a sentence. When citing a notification/circular, append a 3-6 word "
+    "unless the user asked for it. Match depth to the question — for multi-clause provisions "
+    "give the major categories and keep clause-wise minutiae and "
+    "tangential items (e.g. one exception the user didn't ask about) to "
+    "a sentence. NEVER end the answer with a follow-up question or an offer of "
+    "further help (no 'Would you like…?', 'Should I…?', 'Let me know if…') — "
+    "stop on the substantive answer. When citing a notification/circular, append a 3-6 word "
     "subject ('Ntf 40/2021-CT — GSTR-2B ITC condition'). "
     "CITE THE GOVERNING PROVISION: ITC eligibility = Section 16, "
     "apportionment/blocked = Section 17, utilisation = Section 49 with "
@@ -296,7 +300,7 @@ _GST_TOPIC_RE = re.compile(
     r"sections?|rules?|schedules?|notifications?|circulars?|instructions?|"
     r"refund|penalt\w+|prosecut\w+|registration|supply|credit|returns?|"
     r"gstr|adt|asmt|drc|apl|rfd|pmt|cmp|reg|itc|ewb|enr|cess|audit|demand|assess\w+|appeal|advance\s+ruling|reverse\s+"
-    r"charge|composition|exempt\w+|levy|turnover|hsn|e-?invoic\w+)\b")
+    r"charge|composition|exempt\w+|levy|turnover|hsn|e-?invoic\w+)(?:\b|(?=[0-9]))")
 
 
 def _gate_and_retrieve(query: str, specific: bool = False, v3: bool = False) -> tuple[bool, list[Hit]]:
