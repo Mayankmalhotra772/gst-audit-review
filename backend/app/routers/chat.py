@@ -363,12 +363,21 @@ def _context_block(hits: list[Hit]) -> str:
     return "\n\n".join(parts)
 
 
+def _chip_key(lab: str) -> str:
+    """Chip dedupe key (2026-07-12): 'Section 74A, CGST Act, 2017' and
+    'Section 74A, CGST Act' are the SAME chip — prose refs carry ', 2017',
+    V3 hit labels don't. Also drops the '— heading' tail and whitespace."""
+    k = lab.lower().split("—")[0]
+    k = re.sub(r",?\s*(19|20)\d{2}\b", "", k)
+    return re.sub(r"[\s.,]+", " ", k).strip()
+
+
 def _reference_labels(hits: list[Hit]) -> list[str]:
     seen, out = set(), []
     for h in hits:
         lab = _clean_ref(h.reference)
-        if lab and lab.lower() not in seen and _is_citation_label(lab):
-            seen.add(lab.lower())
+        if lab and _chip_key(lab) not in seen and _is_citation_label(lab):
+            seen.add(_chip_key(lab))
             out.append(lab)
     return out
 
@@ -463,8 +472,8 @@ def _used_refs(answer: str, hits: list[Hit], primary: bool = True,
     seen: set[str] = set()
 
     def add(lab: str) -> None:
-        if lab and lab.lower() not in seen:
-            seen.add(lab.lower())
+        if lab and _chip_key(lab) not in seen:   # year/heading-insensitive
+            seen.add(_chip_key(lab))
             out.append(lab)
 
     # Statutory prose refs, grounded per-hit (2026-07-05 rework): chips carry
