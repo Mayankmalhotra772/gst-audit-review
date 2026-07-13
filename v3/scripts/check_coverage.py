@@ -25,6 +25,22 @@ print("\n=== SAMPLE NODES ===")
 for r in nodes[:20]:
     print(r)
 
+# Check if any node is empty (has no text chunks or text is too short)
+cursor.execute("""
+    SELECT n.node_id, n.label, n.heading, COUNT(c.id) as chunk_count, SUM(LENGTH(c.text)) as total_len
+    FROM nodes n
+    LEFT JOIN chunks c ON c.node_id = n.id
+    WHERE n.kind IN ('section', 'rule', 'rules')
+    GROUP BY n.id
+""")
+node_chunk_info = cursor.fetchall()
+
+empty_nodes = []
+for node_id, label, heading, chunk_count, total_len in node_chunk_info:
+    # If no chunks exist, or total text length is under 50 characters, flag it
+    if chunk_count == 0 or not total_len or total_len < 50:
+        empty_nodes.append((node_id, label, heading, chunk_count, total_len or 0))
+
 cgst_sections_present = set()
 cgst_rules_present = set()
 igst_sections_present = set()
@@ -86,5 +102,12 @@ if missing_cgst_rules:
 print(f"\nIGST Act Sections present: {len(igst_sections_present)}/25 (Missing: {len(missing_igst_sections)})")
 if missing_igst_sections:
     print(f"Missing IGST Sections: {missing_igst_sections}")
+
+print(f"\n=== EMPTY CHUNK BODIES CHECK ===")
+print(f"Total empty nodes (structural headers with no body text chunks): {len(empty_nodes)}")
+if empty_nodes:
+    print("Empty nodes list:")
+    for node_id, label, heading, cc, size in empty_nodes:
+        print(f" - {node_id} ({label}): {heading} (chunks: {cc}, size: {size} bytes)")
 
 conn.close()
