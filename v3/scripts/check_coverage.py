@@ -20,27 +20,36 @@ nodes = cursor.fetchall()
 
 print(f"Total nodes in database: {len(nodes)}")
 
+# Print first 20 nodes to inspect database fields
+print("\n=== SAMPLE NODES ===")
+for r in nodes[:20]:
+    print(r)
+
 cgst_sections_present = set()
 cgst_rules_present = set()
 igst_sections_present = set()
 
 for node_id, kind, act, num, label, heading in nodes:
-    if act == "cgst":
-        if kind == "section":
+    # Print the values to verify matching case
+    act_lower = (act or "").strip().lower()
+    kind_lower = (kind or "").strip().lower()
+    
+    if act_lower == "cgst":
+        if kind_lower == "section":
             try:
                 clean_num = ''.join(c for c in num if c.isdigit())
                 if clean_num:
                     cgst_sections_present.add(int(clean_num))
             except ValueError:
                 pass
-        elif kind == "rules" or "rule" in kind:
+        elif kind_lower == "rule" or kind_lower == "rules" or "rule" in kind_lower:
             try:
                 clean_num = ''.join(c for c in num if c.isdigit())
                 if clean_num:
                     cgst_rules_present.add(int(clean_num))
             except ValueError:
                 pass
-    elif act == "igst" and kind == "section":
+    elif act_lower == "igst" and kind_lower == "section":
         try:
             clean_num = ''.join(c for c in num if c.isdigit())
             if clean_num:
