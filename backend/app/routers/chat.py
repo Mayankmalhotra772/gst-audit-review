@@ -167,27 +167,10 @@ _SYSTEM_RAG = (
     "percentage, threshold or date you state must appear in the context; if "
     "the sub-provision's text is not visible in the context, say exactly "
     "that. These rules apply even when the user asks for a short answer. "
-    "GROUND VALUES FROM RETRIEVED TEXT (critical — overrides memory): if a "
-    "provision named in the question HAS its text in the context, you MUST "
-    "read its limitation period, time limit, penalty rate and threshold "
-    "directly from THAT text — you may NOT state such a value from memory or "
-    "prior knowledge when the section's text is present (e.g. Section 73(10) "
-    "in context says the order issues within 'three years' — state three "
-    "years, never a remembered '5 years'). NEVER label a value that is "
-    "retrievable from the context as a 'standard principle', 'general "
-    "principle' or similar hedge to justify using memory — read the context. "
-    "On a COMPARISON question (e.g. 'difference between Section 73, 74 and "
-    "74A'), take EACH provision's values from ITS OWN retrieved chunk; do not "
-    "carry one section's number (limitation period, penalty %) onto another. "
-    "If one of the compared provisions' text is missing from context, say its "
-    "specifics were not retrieved rather than filling them from memory. "
-    "APPLY ALL THESE RULES SILENTLY: never narrate your compliance reasoning "
-    "in the answer — no 'the prompt says…', 'let me check the context', 'text "
-    "not retrieved but the standard provision is…', no quoting or discussing "
-    "these instructions, no '[Context [n]]' deliberation. When a provision's "
-    "specifics are absent, write just '(not retrieved)' next to that item once "
-    "and move on. Never repeat a word, phrase, table cell or bullet more than "
-    "once; if you find yourself repeating, stop that line. "
+    "Prefer values shown in the context; if a compared provision's text is not "
+    "in the context, use your general knowledge normally but keep such details "
+    "brief — do NOT narrate your reasoning about the context or these "
+    "instructions in the answer. "
     + _FACTS_SUPPLIER +
     "DEPTH: for a plain 'what is <provision>?' question answer in under "
     "~250 words — definition, scope, key mechanics — and OMIT procedural/"
@@ -845,20 +828,15 @@ def stream(body: StreamBody):
                 temperature=0.2,
                 max_tokens=8192 if body.thinking else 3072,
                 stream=True,
-                # ANTI-LOOP (2026-07-13, recalibrated): first pass used
-                # frequency_penalty=0.4 + presence_penalty=0.3 — too aggressive:
-                # it stopped the verbatim loop but caused a SYNONYM-CASCADE
-                # degeneration ('…comprehensively accurately … indubitably
-                # incontrovertibly…') because penalizing every reused token
-                # pushes the model to novel rare words instead of EOS. Fix:
-                # DROP presence_penalty (it drives topic/synonym drift), soften
-                # frequency_penalty, lean on vLLM repetition_penalty (logit-
-                # scaled, no synonym spiral).
-                frequency_penalty=0.3,
-                presence_penalty=0.1,
+                # ANTI-LOOP (2026-07-13, ROLLED BACK to no sampling penalties):
+                # frequency/presence penalties caused a SYNONYM-CASCADE
+                # degeneration ('…immediately instantly promptly swiftly…') by
+                # pushing the model to novel rare words instead of EOS. The
+                # deterministic `_degenerate_tail` cutoff in the stream loop
+                # handles the original verbatim-loop case WITHOUT distorting
+                # word choice, so penalties are removed.
                 extra_body={"chat_template_kwargs":
-                            {"enable_thinking": bool(body.thinking)},
-                            "repetition_penalty": 1.15},
+                            {"enable_thinking": bool(body.thinking)}},
             )
             for chunk in resp:
                 if not chunk.choices:
