@@ -142,6 +142,10 @@ _SYSTEM_RAG = (
     "naming one. NEVER reuse a case name from an earlier turn unless it also "
     "appears in the CURRENT context; never repeat citations that carry a "
     "citation-check warning in an earlier answer. "
+    "FORMATTING: output PURE Markdown — never emit raw HTML tags (no <br>, "
+    "<sup>, <sub>, <b>, <i>); they render as literal text in the UI. Keep each "
+    "table cell to ONE line; to separate points use a new table row, a "
+    "semicolon, or ' — ', never <br>. "
     "LAYOUT: when a notification/rule has amendment history, separate "
     "'Original position', 'Amendments' and 'Current position'; when both "
     "statute and case law are used, separate 'Legal Provision' and 'Judicial "
@@ -163,6 +167,20 @@ _SYSTEM_RAG = (
     "percentage, threshold or date you state must appear in the context; if "
     "the sub-provision's text is not visible in the context, say exactly "
     "that. These rules apply even when the user asks for a short answer. "
+    "GROUND VALUES FROM RETRIEVED TEXT (critical — overrides memory): if a "
+    "provision named in the question HAS its text in the context, you MUST "
+    "read its limitation period, time limit, penalty rate and threshold "
+    "directly from THAT text — you may NOT state such a value from memory or "
+    "prior knowledge when the section's text is present (e.g. Section 73(10) "
+    "in context says the order issues within 'three years' — state three "
+    "years, never a remembered '5 years'). NEVER label a value that is "
+    "retrievable from the context as a 'standard principle', 'general "
+    "principle' or similar hedge to justify using memory — read the context. "
+    "On a COMPARISON question (e.g. 'difference between Section 73, 74 and "
+    "74A'), take EACH provision's values from ITS OWN retrieved chunk; do not "
+    "carry one section's number (limitation period, penalty %) onto another. "
+    "If one of the compared provisions' text is missing from context, say its "
+    "specifics were not retrieved rather than filling them from memory. "
     + _FACTS_SUPPLIER +
     "DEPTH: for a plain 'what is <provision>?' question answer in under "
     "~250 words — definition, scope, key mechanics — and OMIT procedural/"
@@ -424,10 +442,15 @@ def _reference_labels(hits: list[Hit]) -> list[str]:
 _ART_RE = re.compile(r"(?i)\barticle\s+(\d+[A-Z]?)\b")
 _MARK_RE = re.compile(r"\[(\d{1,2})\]")
 
+# party name tolerant of a parenthetical mid-name — '(P.) Ltd', '(India) Pvt'
+# (2026-07-13: the old pattern split on '(P.)' and captured only the garbled
+# 'Ltd v. Union of India' → zero distinctive tokens → FALSE unverified warning
+# for the real, retrieved 'Western Concessions (P.) Ltd v. Union of India').
+_CASE_NAME_PART = (r"(?:M/s\.?\s*)*[A-Z][\w.&'\-]*"
+                   r"(?:[ ](?:\([^)]{1,10}\)[ ])?[A-Z][\w.&'\-]*){0,6}")
 _CASE_NAME_RE = re.compile(
-    r"\b((?:M/s\.?\s*)*[A-Z][\w.&'\-]*(?:[ ][A-Z][\w.&'\-]*){0,5})"
-    r"\s+v(?:s)?\.?\s+"
-    r"((?:Union of India|State of [A-Z]\w+|(?:M/s\.?\s*)*[A-Z][\w.&'\-]*(?:[ ][A-Z][\w.&'\-]*){0,5}))")
+    rf"\b({_CASE_NAME_PART})\s+v(?:s)?\.?\s+"
+    rf"((?:Union of India|State of [A-Z]\w+|{_CASE_NAME_PART}))")
 _CASE_STOP = {"union", "india", "state", "government", "commissioner", "the",
               "others", "ltd", "pvt", "private", "limited", "anr", "ors",
               "company", "corporation", "officer", "assistant", "deputy"}
@@ -454,9 +477,14 @@ def _unverified_cases(answer: str, hits: list[Hit]) -> list[str]:
         if any(k in full.lower() for k in _KNOWN_CASES):
             continue
         t1, t2 = _toks(m.group(1)), _toks(m.group(2))
+        if not (t1 or t2):
+            # both parties reduce to stopwords ('Ltd v. Union of India') — a
+            # garbled/partial capture we can neither verify nor fairly condemn.
+            # Skip rather than emit a bogus 'unverified' warning (2026-07-13).
+            continue
         grounded = any(
             all(any(t in b for t in ts) for ts in (t1, t2) if ts)
-            for b in blobs) if (t1 or t2) and blobs else False
+            for b in blobs) if blobs else False
         if not grounded and full not in bad:
             bad.append(full)
     return bad
