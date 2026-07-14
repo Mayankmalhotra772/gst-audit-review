@@ -121,7 +121,17 @@ _SYSTEM_RAG = (
     "illustrative list of items under a provision), but NEVER invent or "
     "guess a document number that is not in the context — when relying on "
     "general knowledge, refer to 'the CGST Act' generically instead of "
-    "fabricating a citation. Cite provisions at the most specific level "
+    "fabricating a citation. "
+    "ABSOLUTE (overrides the completeness guidance): do NOT write ANY "
+    "notification, circular, instruction or case number unless that EXACT "
+    "number appears in the GST LAW CONTEXT — not even a famous one. Do not "
+    "write 'Notification 13/2017' or 'Notification 10/2017' from memory. If "
+    "naming the instrument matters but it was not retrieved, write 'a "
+    "notification (not retrieved — verify the number)'. If the user asked "
+    "about a specific instrument/case and it is absent from the context, say "
+    "plainly that it was not found in the sources rather than reconstructing "
+    "it. "
+    "Cite provisions at the most specific level "
     "(e.g. Section 17(5)(a), not just Section 17). If the context is "
     "insufficient for part of the answer, still answer helpfully and note "
     "what the user should verify. "
@@ -452,6 +462,33 @@ def _unverified_cases(answer: str, hits: list[Hit]) -> list[str]:
     return bad
 
 
+def _unverified_instruments(answer: str, hits: list[Hit]) -> list[str]:
+    """Notification/circular/instruction NUMBERS the ANSWER cites that appear
+    in NO retrieved hit (2026-07-13: RCM answer wrote 'Notification 13/2017'
+    and '10/2017' from memory — ungrounded, and 10/2017 was the WRONG number
+    for 9(5)). Mirrors _unverified_cases for instruments; the model, not the
+    user, introduced these, so _missing_targets (question-named) can't catch
+    them. Only '/'-form numbers (13/2017, 183/15/2022-GST) are checked; bare
+    integers scraped from prose are ignored."""
+    blob = " ".join(((h.reference or "") + " " + (h.text or "")[:6000]).lower()
+                    for h in hits)
+    seen: set[str] = set()
+    bad: list[str] = []
+    for m in _GUID_IN_TEXT.finditer(answer or ""):
+        kind = m.group(1).title()
+        num = (m.group(2) or "").strip()
+        core = num.split("-")[0].strip().lower()
+        if "/" not in core:                      # real instrument numbers have '/'
+            continue
+        key = f"{kind} {core}"
+        if key in seen:
+            continue
+        seen.add(key)
+        if core not in blob:
+            bad.append(f"{kind} No. {num}")
+    return bad
+
+
 _STATUTE_KEYS: set[str] | None = None
 
 
@@ -757,8 +794,16 @@ def stream(body: StreamBody):
                 temperature=0.2,
                 max_tokens=8192 if body.thinking else 3072,
                 stream=True,
+                # ANTI-LOOP (2026-07-13): low temp + no penalty made the model
+                # loop on list-y ungrounded content (RCM notification enumerate
+                # → 'Services by a person located in the non-taxable territory…'
+                # repeated to the token cap). frequency/presence discourage the
+                # repeat; vLLM repetition_penalty is the hard backstop.
+                frequency_penalty=0.4,
+                presence_penalty=0.3,
                 extra_body={"chat_template_kwargs":
-                            {"enable_thinking": bool(body.thinking)}},
+                            {"enable_thinking": bool(body.thinking)},
+                            "repetition_penalty": 1.15},
             )
             for chunk in resp:
                 if not chunk.choices:
@@ -781,6 +826,18 @@ def stream(body: StreamBody):
                         "name(s) were NOT found in the retrieved documents "
                         "and must be treated as unverified: "
                         + "; ".join(f"*{c}*" for c in bad_cases)
+                        + ". Verify before relying on them.")
+                acc.append(warn)
+                yield _sse({"type": "delta", "text": warn})
+            # INSTRUMENT CITATION CHECK (2026-07-13): notification/circular
+            # numbers the model introduced from memory (RCM: 13/2017, 10/2017)
+            # — parallel to the case-name guard above.
+            bad_instr = _unverified_instruments("".join(acc), hits)
+            if bad_instr:
+                warn = ("\n\n> ⚠️ **Citation check:** the following instrument "
+                        "number(s) were NOT found in the retrieved documents "
+                        "and must be treated as unverified: "
+                        + "; ".join(f"*{c}*" for c in bad_instr)
                         + ". Verify before relying on them.")
                 acc.append(warn)
                 yield _sse({"type": "delta", "text": warn})
