@@ -100,6 +100,25 @@ def main():
     check("S8 timeline links notification chunks",
           h and any(t.get("instrument_chunk_id") for t in h[0].timeline))
 
+    # --- chat citation guards (backend/app/routers/chat.py) ---
+    # Run as a subprocess: those guards pull FastAPI, which V3 QA shouldn't
+    # import directly. Exit 0=pass, 1=fail, 2=skip (deps absent → not a gate
+    # failure, just noted). 2026-07-13: _unverified_instruments regression.
+    import subprocess
+    repo_root = Path(__file__).resolve().parents[2]
+    guard_test = repo_root / "eval" / "2026-07-13-test-citation-guards.py"
+    if guard_test.exists():
+        r = subprocess.run([sys.executable, str(guard_test)],
+                           capture_output=True, text=True)
+        if r.returncode == 2:
+            check("chat citation guards (skipped — app deps absent)", True,
+                  r.stdout.strip().splitlines()[0] if r.stdout.strip() else "")
+        else:
+            check("chat citation guards", r.returncode == 0,
+                  (r.stdout + r.stderr).strip().replace("\n", " | ")[-160:])
+    else:
+        check("chat citation guards", False, f"missing {guard_test}")
+
     print(f"\n{'ALL PASS' if FAIL == 0 else f'{FAIL} FAILURES'}")
     sys.exit(1 if FAIL else 0)
 
