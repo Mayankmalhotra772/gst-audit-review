@@ -76,13 +76,34 @@ export function RefChip({
           return;
         } catch { /* node absent → search below */ }
       }
-      const hits = await v3Search(`${lookupRef} ${context || ""}`.trim(), 3,
-                                  asOf ?? undefined);
+      // CASE-NAME chips (2026-07-13): a judgment reference must resolve to the
+      // JUDGMENT itself, not a context-polluted search. Appending the answer
+      // context (here all about Section 17) dragged the search onto the statute,
+      // so the card showed bare law under a case title with a 'closest related'
+      // warning — even though the judgment IS in the corpus. Search the case
+      // name ALONE and prefer a judgment hit sharing a distinctive party token.
+      const isCaseName = /\sv\.?\s|taxmann\.com|\((?:high court|supreme court|authority for advance|appellate|itat|tribunal)/i.test(lookupRef);
+      const caseKeys = isCaseName
+        ? (lookupRef.toLowerCase().split(/\s*\(|…|,/)[0]   // cut forum/citation tail (paren, ellipsis, comma)
+            .match(/[a-z]{4,}/g) || [])
+            .filter((w) => !["union", "india", "state", "commissioner", "others",
+              "limited", "private", "court", "high", "supreme", "tribunal",
+              "appellate", "authority", "advance", "ruling"].includes(w))
+        : [];
+      const searchQuery = isCaseName ? lookupRef : `${lookupRef} ${context || ""}`.trim();
+      const hits = await v3Search(searchQuery, isCaseName ? 6 : 3, asOf ?? undefined);
       const isExact = (lbl: string) => lbl.toLowerCase().includes(lookupRef.toLowerCase().slice(0, 24));
-      const best = hits.find((h) => isExact(h.label)) ?? hits[0];
+      const caseHit = (h: { label: string; kind?: string }) =>
+        caseKeys.length > 0 && caseKeys.some((k) => h.label.toLowerCase().includes(k));
+      const best = isCaseName
+        ? (hits.find((h) => h.kind === "judgment" && caseHit(h))
+            ?? hits.find((h) => caseHit(h))
+            ?? hits.find((h) => isExact(h.label))
+            ?? hits[0])
+        : (hits.find((h) => isExact(h.label)) ?? hits[0]);
       if (!best) { setPassages([]); setMode("none"); return; }
 
-      const exactMatch = isExact(best.label);
+      const exactMatch = isCaseName ? caseHit(best) : isExact(best.label);
       const isStatuteOrArticle = /^(section|rule|article|sched)/i.test(lookupRef);
       if (isStatuteOrArticle && !exactMatch) {
         setPassages([]);
