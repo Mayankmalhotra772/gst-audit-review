@@ -794,16 +794,20 @@ def stream(body: StreamBody):
                 temperature=0.2,
                 max_tokens=8192 if body.thinking else 3072,
                 stream=True,
-                # ANTI-LOOP (2026-07-13): low temp + no penalty made the model
-                # loop on list-y ungrounded content (RCM notification enumerate
-                # → 'Services by a person located in the non-taxable territory…'
-                # repeated to the token cap). frequency/presence discourage the
-                # repeat; vLLM repetition_penalty is the hard backstop.
-                frequency_penalty=0.4,
-                presence_penalty=0.3,
+                # ANTI-LOOP (2026-07-13, recalibrated): first pass used
+                # frequency_penalty=0.4 + presence_penalty=0.3 — too aggressive:
+                # it stopped the verbatim loop but caused a SYNONYM-CASCADE
+                # degeneration ('…comprehensively accurately … indubitably
+                # incontrovertibly…') because penalizing every reused token
+                # pushes the model to novel rare words instead of EOS. Fix:
+                # DROP presence_penalty (it drives topic/synonym drift), soften
+                # frequency_penalty, lean on vLLM repetition_penalty (logit-
+                # scaled, no synonym spiral).
+                frequency_penalty=0.2,
+                presence_penalty=0.0,
                 extra_body={"chat_template_kwargs":
                             {"enable_thinking": bool(body.thinking)},
-                            "repetition_penalty": 1.15},
+                            "repetition_penalty": 1.1},
             )
             for chunk in resp:
                 if not chunk.choices:
