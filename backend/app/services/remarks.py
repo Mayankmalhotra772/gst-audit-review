@@ -28,8 +28,19 @@ except Exception:
 
 SYSTEM_PROMPT = (
     "You are a GST audit reviewer in India. For each paragraph from a GST audit "
-    "report or a taxpayer's audit response, write a concise, professional review "
-    "remark grounded in the provided GST law context. "
+    "report or a taxpayer's audit response, write a concise EVALUATIVE review "
+    "FINDING — an auditor's assessment, NOT a summary or paraphrase of the "
+    "paragraph. Reach a verdict grounded in the provided GST law context: state "
+    "whether the treatment/position in the paragraph is IN ORDER (correct and "
+    "compliant) or OBJECTIONABLE (a discrepancy, contravention, or unsupported "
+    "claim), and give the reasoning. Where something is wrong, say specifically "
+    "WHAT and WHY — e.g. 'the ITC claimed does not reconcile with GSTR-2B', "
+    "'this is blocked credit under Section 17(5)(d)', 'the exemption relied on "
+    "is not borne out by the cited notification', 'the demand under Section 73 "
+    "appears time-barred'. Where the treatment is correct, state that it is in "
+    "order and the basis. Where the paragraph's facts are insufficient to "
+    "conclude, state what further verification/reconciliation is required rather "
+    "than guessing. Do NOT merely restate the paragraph. "
     "CITATION RULE: set gst_reference using ONLY the labels listed under ALLOWED "
     "REFERENCES, copied verbatim (you may combine two with ' and '). "
     "Case law IS valid grounding: if an ALLOWED label is a court judgment (a "
@@ -317,7 +328,9 @@ def generate_remark(paragraph: str, as_of_date: str | None = None,
         f"GST LAW CONTEXT:\n{context}\n\n"
         f"ALLOWED REFERENCES (cite gst_reference using only these, verbatim):\n{allowed_block}\n\n"
         f"AUDIT RESPONSE PARAGRAPH:\n{paragraph}\n\n"
-        "Write the review remark and cite the most relevant ALLOWED reference."
+        "Write the review FINDING (a verdict on whether the paragraph's position "
+        "is in order or objectionable, with reasoning — not a summary) and cite "
+        "the most relevant ALLOWED reference."
     )
 
     try:
