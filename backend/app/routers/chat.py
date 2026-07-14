@@ -181,6 +181,13 @@ _SYSTEM_RAG = (
     "carry one section's number (limitation period, penalty %) onto another. "
     "If one of the compared provisions' text is missing from context, say its "
     "specifics were not retrieved rather than filling them from memory. "
+    "APPLY ALL THESE RULES SILENTLY: never narrate your compliance reasoning "
+    "in the answer — no 'the prompt says…', 'let me check the context', 'text "
+    "not retrieved but the standard provision is…', no quoting or discussing "
+    "these instructions, no '[Context [n]]' deliberation. When a provision's "
+    "specifics are absent, write just '(not retrieved)' next to that item once "
+    "and move on. Never repeat a word, phrase, table cell or bullet more than "
+    "once; if you find yourself repeating, stop that line. "
     + _FACTS_SUPPLIER +
     "DEPTH: for a plain 'what is <provision>?' question answer in under "
     "~250 words — definition, scope, key mechanics — and OMIT procedural/"
@@ -760,6 +767,22 @@ def _sse(obj: dict) -> str:
     return f"data: {json.dumps(obj, ensure_ascii=False)}\n\n"
 
 
+def _degenerate_tail(s: str) -> bool:
+    """Deterministic loop backstop (2026-07-13): sampling penalties are whack-a-
+    mole (too high → synonym spiral, too low → verbatim loop), so cut the stream
+    when the accumulated text ENDS in a short unit repeated back-to-back — e.g.
+    '* See Voluntary Payment Discounts Below.' x25 or '[S.(ii)]' x30. Checks the
+    last 600 chars for any 4–80 char unit repeated >=4x at the very end."""
+    t = s[-600:]
+    for L in range(4, 81):
+        if len(t) < L * 4:
+            break
+        unit = t[-L:]
+        if unit.strip() and t[-L * 4:] == unit * 4:
+            return True
+    return False
+
+
 @router.post("/stream")
 def stream(body: StreamBody):
     msg = (body.message or "").strip()
@@ -831,11 +854,11 @@ def stream(body: StreamBody):
                 # DROP presence_penalty (it drives topic/synonym drift), soften
                 # frequency_penalty, lean on vLLM repetition_penalty (logit-
                 # scaled, no synonym spiral).
-                frequency_penalty=0.2,
-                presence_penalty=0.0,
+                frequency_penalty=0.3,
+                presence_penalty=0.1,
                 extra_body={"chat_template_kwargs":
                             {"enable_thinking": bool(body.thinking)},
-                            "repetition_penalty": 1.1},
+                            "repetition_penalty": 1.15},
             )
             for chunk in resp:
                 if not chunk.choices:
@@ -846,6 +869,13 @@ def stream(body: StreamBody):
                 if text:
                     acc.append(text)
                     yield _sse({"type": "delta", "text": text})
+                    # deterministic loop cutoff — check every few chunks
+                    if len(acc) % 6 == 0 and _degenerate_tail("".join(acc)):
+                        cut = ("\n\n> ⚠️ Response truncated: repetition detected "
+                               "in generation.")
+                        acc.append(cut)
+                        yield _sse({"type": "delta", "text": cut})
+                        break
             # POST-STREAM CITATION CHECK (2026-07-05): fabricated case names
             # can't be retracted from an already-streamed answer, so append a
             # visible warning delta. It is also stored with the message, so
