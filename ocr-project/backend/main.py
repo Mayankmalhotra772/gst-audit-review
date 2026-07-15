@@ -1,32 +1,68 @@
-import os
-import shutil
 import base64
+import os
+import secrets
+import shutil
 from pathlib import Path
 from typing import List
-from fastapi import FastAPI, UploadFile, File, HTTPException
+
+from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import HTMLResponse
+from starlette.responses import Response
 from pydantic import BaseModel
+from PIL import Image
 from pdf2image import convert_from_path
 
-# Local import from the active python environment
+# Nemotron loads onto GPU. On a machine without it (local Mac), fall back to mock.
 try:
     from nemotron_ocr.inference.pipeline_v2 import NemotronOCRV2
+
     ocr_engine = NemotronOCRV2()
-except ImportError:
-    print("[Warning] Could not import NemotronOCRV2. Running in mock mode.")
+except Exception as e:  # ImportError, or CUDA/model init failure
+    print(f"[Warning] NemotronOCRV2 unavailable ({e}). Running in mock mode.")
     ocr_engine = None
 
 app = FastAPI(title="Nemotron OCR Viewer")
 
-# Paths
+# Frontend is served from Cloudflare Pages (different origin) -> allow CORS.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["POST", "GET"],
+    allow_headers=["*"],
+)
+
+# HTTP Basic auth for the tunneled demo. Off by default; start.sh sets DEMO_AUTH=1.
+# Gates everything (API + static UI) except /health, so the tunnel shows a login.
+DEMO_AUTH = os.getenv("DEMO_AUTH") == "1"
+DEMO_USER = os.getenv("DEMO_USER", "admin")
+DEMO_PASS = os.getenv("DEMO_PASS", "DEMO_2026")
+
+
+@app.middleware("http")
+async def basic_auth(request, call_next):
+    if DEMO_AUTH and request.url.path != "/health":
+        header = request.headers.get("authorization", "")
+        ok = False
+        if header.startswith("Basic "):
+            try:
+                user, _, pw = base64.b64decode(header[6:]).decode().partition(":")
+                ok = secrets.compare_digest(user, DEMO_USER) and secrets.compare_digest(pw, DEMO_PASS)
+            except Exception:
+                ok = False
+        if not ok:
+            return Response(
+                "Authentication required",
+                status_code=401,
+                headers={"WWW-Authenticate": 'Basic realm="Nemotron OCR Demo"'},
+            )
+    return await call_next(request)
+
 BASE_DIR = Path(__file__).resolve().parent.parent
-STATIC_DIR = BASE_DIR / "frontend"
 UPLOAD_DIR = BASE_DIR / "uploads"
 UPLOAD_DIR.mkdir(exist_ok=True)
 
-# Mount static files
-app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+ALLOWED_EXT = {".pdf", ".png", ".jpg", ".jpeg"}
 
 
 class OCRLine(BaseModel):
@@ -40,8 +76,11 @@ class OCRLine(BaseModel):
 
 class OCRPage(BaseModel):
     page_num: int
+    width: int          # source pixel dims -> lets frontend scale bboxes
+    height: int
     image_base64: str
     lines: List[OCRLine]
+    full_text: str      # reading-order text for copy / display
 
 
 class OCRResponse(BaseModel):
@@ -49,109 +88,83 @@ class OCRResponse(BaseModel):
     pages: List[OCRPage]
 
 
-def numpy_to_str(val) -> str:
-    """Helper to convert numpy np.str_ wrappers to regular strings."""
-    if hasattr(val, "item"):
-        return str(val.item())
-    return str(val)
+def _s(val) -> str:
+    """numpy np.str_ / scalar -> plain str."""
+    return str(val.item()) if hasattr(val, "item") else str(val)
 
 
-def run_ocr_on_file(file_path: Path) -> List[OCRLine]:
-    """Runs the local Nemotron OCR engine on a single image file."""
-    if not ocr_engine:
-        # Mock mode fallback for local Mac runs
+def run_ocr(image_path: Path) -> List[OCRLine]:
+    if ocr_engine is None:
         return [
-            OCRLine(text="MOCK MODE: Nemotron OCR not installed on this system", confidence=1.0, left=0.1, upper=0.1, right=0.9, lower=0.15),
-            OCRLine(text="Please run on the server to use the real H100 pipeline", confidence=0.95, left=0.1, upper=0.2, right=0.9, lower=0.25)
+            OCRLine(text="MOCK MODE: Nemotron OCR not installed here.", confidence=1.0,
+                    left=20, upper=20, right=400, lower=50),
+            OCRLine(text="Run on the H100 server for real extraction.", confidence=0.95,
+                    left=20, upper=60, right=400, lower=90),
         ]
-    
-    results = []
-    # Run the native pipeline
-    for p in ocr_engine(str(file_path)):
+    lines: List[OCRLine] = []
+    for p in ocr_engine(str(image_path)):
         try:
-            # Safely handle the structure returned by NemotronOCRV2
-            text_val = numpy_to_str(p.get("text", ""))
-            results.append(OCRLine(
-                text=text_val,
+            lines.append(OCRLine(
+                text=_s(p.get("text", "")),
                 confidence=float(p.get("confidence", 0.0)),
                 left=float(p.get("left", 0.0)),
                 upper=float(p.get("upper", 0.0)),
                 right=float(p.get("right", 0.0)),
-                lower=float(p.get("lower", 0.0))
+                lower=float(p.get("lower", 0.0)),
             ))
         except Exception as e:
-            print(f"[Error] Parsing OCR line item: {e}")
-            
-    return results
+            print(f"[Error] parsing OCR line: {e}")
+    return lines
+
+
+def _page_from_image(image_path: Path, page_num: int) -> OCRPage:
+    lines = run_ocr(image_path)
+    with Image.open(image_path) as im:
+        w, h = im.size
+    b64 = base64.b64encode(image_path.read_bytes()).decode("utf-8")
+    return OCRPage(
+        page_num=page_num, width=w, height=h, image_base64=b64,
+        lines=lines, full_text="\n".join(l.text for l in lines),
+    )
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok", "engine": "nemotron" if ocr_engine else "mock"}
 
 
 @app.post("/api/ocr", response_model=OCRResponse)
 async def upload_and_ocr(file: UploadFile = File(...)):
     if not file.filename:
-        raise HTTPException(status_code=400, detail="Invalid filename")
-        
-    file_ext = Path(file.filename).suffix.lower()
-    if file_ext not in [".pdf", ".png", ".jpg", ".jpeg"]:
-        raise HTTPException(status_code=400, detail="Unsupported file format. Please upload PDF or image (PNG/JPG).")
-        
-    # Save file to temp upload location
+        raise HTTPException(400, "Invalid filename")
+    ext = Path(file.filename).suffix.lower()
+    if ext not in ALLOWED_EXT:
+        raise HTTPException(400, "Unsupported format. Upload PDF or PNG/JPG.")
+
     temp_file = UPLOAD_DIR / file.filename
-    with temp_file.open("wb") as buffer:
-        shutil.copyfileobj(file.file, buffer)
-        
-    pages_data = []
-    
+    with temp_file.open("wb") as buf:
+        shutil.copyfileobj(file.file, buf)
+
+    pages: List[OCRPage] = []
     try:
-        if file_ext == ".pdf":
-            # Convert PDF pages to high-quality images
-            images = convert_from_path(str(temp_file), dpi=200)
-            for idx, img in enumerate(images):
-                page_num = idx + 1
-                page_img_path = UPLOAD_DIR / f"{temp_file.stem}_page_{page_num}.png"
-                img.save(str(page_img_path), "PNG")
-                
-                # Run OCR
-                lines = run_ocr_on_file(page_img_path)
-                
-                # Read image to base64
-                with page_img_path.open("rb") as f:
-                    b64_data = base64.b64encode(f.read()).decode("utf-8")
-                    
-                pages_data.append(OCRPage(
-                    page_num=page_num,
-                    image_base64=b64_data,
-                    lines=lines
-                ))
-                
-                # Cleanup temp page image
-                if page_img_path.exists():
-                    page_img_path.unlink()
+        if ext == ".pdf":
+            for idx, img in enumerate(convert_from_path(str(temp_file), dpi=200)):
+                page_path = UPLOAD_DIR / f"{temp_file.stem}_p{idx + 1}.png"
+                img.save(str(page_path), "PNG")
+                pages.append(_page_from_image(page_path, idx + 1))
+                page_path.unlink(missing_ok=True)
         else:
-            # Process single image directly
-            lines = run_ocr_on_file(temp_file)
-            with temp_file.open("rb") as f:
-                b64_data = base64.b64encode(f.read()).decode("utf-8")
-                
-            pages_data.append(OCRPage(
-                page_num=1,
-                image_base64=b64_data,
-                lines=lines
-            ))
-            
+            pages.append(_page_from_image(temp_file, 1))
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to process file: {str(e)}")
+        raise HTTPException(500, f"Failed to process file: {e}")
     finally:
-        # Cleanup uploaded source file
-        if temp_file.exists():
-            temp_file.unlink()
-            
-    return OCRResponse(filename=file.filename, pages=pages_data)
+        temp_file.unlink(missing_ok=True)
+
+    return OCRResponse(filename=file.filename, pages=pages)
 
 
-@app.get("/", response_class=HTMLResponse)
-async def serve_ui():
-    index_file = STATIC_DIR / "index.html"
-    if not index_file.exists():
-        raise HTTPException(status_code=404, detail="Frontend index.html not found")
-    with index_file.open("r", encoding="utf-8") as f:
-        return f.read()
+# Serve the built Next.js static export (frontend/out) at "/" so one origin/tunnel
+# hosts both UI and API. Mounted last -> /api and /health match first. No-op if unbuilt.
+FRONTEND_OUT = BASE_DIR / "frontend" / "out"
+if FRONTEND_OUT.exists():
+    app.mount("/", StaticFiles(directory=str(FRONTEND_OUT), html=True), name="frontend")

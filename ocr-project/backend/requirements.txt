@@ -1,0 +1,6 @@
+fastapi
+uvicorn[standard]
+python-multipart
+pdf2image
+pillow
+# nemotron_ocr + torch installed separately in the server's ocr_env
