@@ -57,7 +57,6 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 }
 .stage.reconstructed { background: #fff; }
 .stage .bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.stage.overlay .bg { opacity: 0.28; }   /* fade original so overlaid text stays legible */
 
 .box {
   position: absolute; border: 1.5px solid transparent; pointer-events: none;
@@ -72,7 +71,9 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
   font-family: Georgia, "Times New Roman", serif; cursor: default;
 }
 .stage.reconstructed .ptext { color: #000; }
-.ptext.active { background: var(--accent-soft); outline: 1px solid var(--accent); }
+/* overlay: opaque chip so text reads on any scan (dark or light), patched over original */
+.stage.overlay .ptext { background: rgba(255, 255, 255, 0.92); color: #111; padding: 0 1px; }
+.ptext.active { background: var(--accent-soft) !important; outline: 1px solid var(--accent); color: #111; }
 
 .seg { display: flex; gap: 4px; }
 .seg button { padding: 3px 9px; font-size: 11px; text-transform: capitalize; }
