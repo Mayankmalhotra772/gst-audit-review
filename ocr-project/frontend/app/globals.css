@@ -65,7 +65,6 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
   border: 1px solid transparent; white-space: pre-wrap; word-break: break-word;
 }
 .line:hover, .line.active { background: var(--accent-soft); border-color: var(--accent); }
-.line .conf { font-size: 10px; color: var(--muted); margin-left: 8px; }
 
 .placeholder {
   height: 100%; display: flex; flex-direction: column; align-items: center;

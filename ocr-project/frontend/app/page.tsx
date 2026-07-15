@@ -122,7 +122,6 @@ export default function Home() {
                     onMouseLeave={() => setActive(null)}
                   >
                     {l.text}
-                    <span className="conf">{(l.confidence * 100).toFixed(0)}%</span>
                   </div>
                 ))}
               </div>
