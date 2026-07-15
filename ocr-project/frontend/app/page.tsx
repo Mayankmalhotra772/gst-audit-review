@@ -9,6 +9,8 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [active, setActive] = useState<number | null>(null);
+  const [edit, setEdit] = useState(false);
+  const [texts, setTexts] = useState<string[][]>([]); // editable copy: [page][line]
   const fileRef = useRef<HTMLInputElement>(null);
 
   async function onFile(file: File) {
@@ -16,9 +18,11 @@ export default function Home() {
     setError(null);
     setData(null);
     setActive(null);
+    setEdit(false);
     try {
       const res = await runOcr(file);
       setData(res);
+      setTexts(res.pages.map((p) => p.lines.map((l) => l.text)));
       setPageIdx(0);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -29,9 +33,49 @@ export default function Home() {
 
   const page: OCRPage | undefined = data?.pages[pageIdx];
   const mock = page?.lines[0]?.text.startsWith("MOCK MODE");
+  const lineText = (pi: number, i: number, fallback: string) => texts[pi]?.[i] ?? fallback;
+
+  function updateText(i: number, val: string) {
+    setTexts((prev) => {
+      const next = prev.map((a) => a.slice());
+      (next[pageIdx] ||= [])[i] = val;
+      return next;
+    });
+  }
 
   function copyText() {
-    if (page) navigator.clipboard.writeText(page.full_text);
+    if (!page) return;
+    navigator.clipboard.writeText(page.lines.map((l, i) => lineText(pageIdx, i, l.text)).join("\n"));
+  }
+
+  // Layout-preserving PDF: one page per source page, each line placed at its Nemotron
+  // bbox, font sized to box height and shrunk to fit box width. Uses edited text.
+  async function downloadPDF() {
+    if (!data) return;
+    const { jsPDF } = await import("jspdf");
+    let pdf: InstanceType<typeof jsPDF> | undefined;
+    data.pages.forEach((p, pi) => {
+      const fmt: [number, number] = [p.width, p.height];
+      if (!pdf) pdf = new jsPDF({ unit: "px", format: fmt });
+      else pdf.addPage(fmt);
+      pdf.setFont("times", "normal");
+      p.lines.forEach((l, i) => {
+        const t = lineText(pi, i, l.text).trim();
+        if (!t) return;
+        const bh = l.lower - l.upper;
+        const bw = l.right - l.left;
+        let fs = Math.max(bh * 0.8, 1);
+        pdf!.setFontSize(fs);
+        const w = pdf!.getTextWidth(t);
+        if (w > bw && w > 0) {
+          fs = Math.max(fs * (bw / w), 1);
+          pdf!.setFontSize(fs);
+        }
+        pdf!.text(t, l.left, l.lower - bh * 0.18); // y ~ baseline near box bottom
+      });
+    });
+    const base = data.filename.replace(/\.[^.]+$/, "") || "ocr";
+    pdf?.save(`${base}.pdf`);
   }
 
   return (
@@ -109,21 +153,43 @@ export default function Home() {
         <div className="pane">
           <div className="pane-head">
             <span>Extracted Text</span>
-            {page && <button onClick={copyText}>Copy</button>}
+            {page && (
+              <div className="head-actions">
+                <button onClick={copyText}>Copy</button>
+                <button className={edit ? "on" : ""} onClick={() => setEdit((e) => !e)}>
+                  {edit ? "Done" : "Edit"}
+                </button>
+                <button onClick={downloadPDF}>PDF</button>
+              </div>
+            )}
           </div>
           <div className="pane-body">
             {page ? (
               <div className="lines">
-                {page.lines.map((l, i) => (
-                  <div
-                    key={i}
-                    className={`line ${active === i ? "active" : ""}`}
-                    onMouseEnter={() => setActive(i)}
-                    onMouseLeave={() => setActive(null)}
-                  >
-                    {l.text}
-                  </div>
-                ))}
+                {page.lines.map((l, i) =>
+                  edit ? (
+                    <div
+                      key={i}
+                      className="line editing"
+                      contentEditable
+                      suppressContentEditableWarning
+                      // set text only when not focused -> no caret jump while typing
+                      ref={(el) => {
+                        if (el && document.activeElement !== el) el.textContent = lineText(pageIdx, i, l.text);
+                      }}
+                      onInput={(e) => updateText(i, e.currentTarget.textContent ?? "")}
+                    />
+                  ) : (
+                    <div
+                      key={i}
+                      className={`line ${active === i ? "active" : ""}`}
+                      onMouseEnter={() => setActive(i)}
+                      onMouseLeave={() => setActive(null)}
+                    >
+                      {lineText(pageIdx, i, l.text)}
+                    </div>
+                  )
+                )}
               </div>
             ) : (
               <div className="placeholder">Extracted lines will appear here</div>
