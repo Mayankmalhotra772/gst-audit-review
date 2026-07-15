@@ -48,30 +48,33 @@ export default function Home() {
     navigator.clipboard.writeText(page.lines.map((l, i) => lineText(pageIdx, i, l.text)).join("\n"));
   }
 
-  // Layout-preserving PDF: one page per source page, each line placed at its Nemotron
-  // bbox, font sized to box height and shrunk to fit box width. Uses edited text.
+  // Layout-preserving PDF: one page per source page, normalized to A4-width points
+  // (px coords/font scaled by the same factor -> normal page size, visible text).
+  // Each line placed at its Nemotron bbox, font sized to box height, shrunk to fit width.
   async function downloadPDF() {
     if (!data) return;
     const { jsPDF } = await import("jspdf");
+    const PAGE_W = 595; // A4 width in pt
     let pdf: InstanceType<typeof jsPDF> | undefined;
     data.pages.forEach((p, pi) => {
-      const fmt: [number, number] = [p.width, p.height];
-      if (!pdf) pdf = new jsPDF({ unit: "px", format: fmt });
+      const s = PAGE_W / p.width; // source px -> pt
+      const fmt: [number, number] = [PAGE_W, p.height * s];
+      if (!pdf) pdf = new jsPDF({ unit: "pt", format: fmt });
       else pdf.addPage(fmt);
       pdf.setFont("times", "normal");
       p.lines.forEach((l, i) => {
         const t = lineText(pi, i, l.text).trim();
         if (!t) return;
-        const bh = l.lower - l.upper;
-        const bw = l.right - l.left;
-        let fs = Math.max(bh * 0.8, 1);
+        const bh = (l.lower - l.upper) * s;
+        const bw = (l.right - l.left) * s;
+        let fs = Math.max(bh * 0.85, 4);
         pdf!.setFontSize(fs);
         const w = pdf!.getTextWidth(t);
         if (w > bw && w > 0) {
-          fs = Math.max(fs * (bw / w), 1);
+          fs = Math.max(fs * (bw / w), 3);
           pdf!.setFontSize(fs);
         }
-        pdf!.text(t, l.left, l.lower - bh * 0.18); // y ~ baseline near box bottom
+        pdf!.text(t, l.left * s, l.lower * s - bh * 0.18); // baseline near box bottom
       });
     });
     const base = data.filename.replace(/\.[^.]+$/, "") || "ocr";
