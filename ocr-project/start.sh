@@ -23,7 +23,9 @@ DEMO_PASS="${DEMO_PASS:-DEMO_2026}"
 # if present; override with OCR_VENV=/path. Falls back to system python locally.
 OCR_VENV="${OCR_VENV:-/workspace/IITH_GST/Subbareddy/mayank/ocr_env}"
 PYACT=""
-[ -f "$OCR_VENV/bin/activate" ] && PYACT="source '$OCR_VENV/bin/activate'; "
+if [ -f "$OCR_VENV/bin/activate" ]; then
+  PYACT="source '$OCR_VENV/bin/activate'; uv pip install -q python-multipart fastapi uvicorn pdf2image; "
+fi
 
 command -v tmux >/dev/null || { echo "ERROR: tmux not installed"; exit 1; }
 command -v cloudflared >/dev/null || echo "WARN: cloudflared not found — the tunnel window will fail. Install it first."
@@ -44,7 +46,7 @@ tmux new-session -d -s "$SESSION" -n frontend -c "$ROOT/frontend" \
 tmux new-window -t "$SESSION" -n backend -c "$ROOT/backend" \
   "${PYACT}until [ -d '$ROOT/frontend/out' ]; do echo 'waiting for frontend build...'; sleep 3; done; \
    DEMO_AUTH=1 DEMO_USER='$DEMO_USER' DEMO_PASS='$DEMO_PASS' \
-   uvicorn main:app --host 0.0.0.0 --port $PORT ; exec \$SHELL"
+   python -m uvicorn main:app --host 0.0.0.0 --port $PORT ; exec \$SHELL"
 
 # 3) cloudflared: wait for backend health, then open the public tunnel + print login.
 tmux new-window -t "$SESSION" -n cloudflared -c "$ROOT" \
