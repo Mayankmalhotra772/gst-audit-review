@@ -51,13 +51,32 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 }
 .pane-body { flex: 1; overflow: auto; padding: 16px; }
 
-.img-wrap { position: relative; display: inline-block; }
-.img-wrap img { display: block; max-width: 100%; height: auto; border-radius: 6px; }
+.stage {
+  position: relative; width: 100%; container-type: size;
+  border-radius: 6px; overflow: hidden;
+}
+.stage.reconstructed { background: #fff; }
+.stage .bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage.overlay .bg { opacity: 0.28; }   /* fade original so overlaid text stays legible */
+
 .box {
   position: absolute; border: 1.5px solid transparent; pointer-events: none;
   transition: background 0.1s, border-color 0.1s;
 }
 .box.active { border-color: var(--accent); background: var(--accent-soft); }
+
+/* text placed at its Nemotron bbox (overlay + reconstructed views) */
+.ptext {
+  position: absolute; display: flex; align-items: center; line-height: 1;
+  white-space: nowrap; overflow: hidden; color: #111;
+  font-family: Georgia, "Times New Roman", serif; cursor: default;
+}
+.stage.reconstructed .ptext { color: #000; }
+.ptext.active { background: var(--accent-soft); outline: 1px solid var(--accent); }
+
+.seg { display: flex; gap: 4px; }
+.seg button { padding: 3px 9px; font-size: 11px; text-transform: capitalize; }
+.seg button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 
 .lines { display: flex; flex-direction: column; gap: 2px; }
 .line {
