@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nemotron OCR Viewer</title>
+    <!-- Google Fonts for premium typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="brand">
+                <i class="fa-solid fa-microchip brand-icon"></i>
+                <div class="brand-text">
+                    <h1>Nemotron OCR</h1>
+                    <span>H100 Vision-Language Extractor</span>
+                </div>
+            </div>
+            <div class="status-bar">
+                <span class="status-badge"><i class="fa-solid fa-circle status-dot"></i> Connected to local GPU</span>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="app-workspace">
+            <!-- Sidebar / Control Panel -->
+            <section class="control-panel">
+                <div class="panel-card upload-card">
+                    <h2><i class="fa-solid fa-cloud-arrow-up"></i> Upload Document</h2>
+                    <p class="card-desc">Select or drag & drop a scanned PDF or image file.</p>
+                    
+                    <div class="drop-zone" id="drop-zone">
+                        <input type="file" id="file-input" accept=".pdf,.png,.jpg,.jpeg" style="display: none;">
+                        <i class="fa-regular fa-file-pdf drop-icon"></i>
+                        <p class="drop-text">Drag & drop files here or <span class="browse-btn">browse</span></p>
+                        <span class="drop-subtext">PDF, PNG, JPEG (Max 50MB)</span>
+                    </div>
+                </div>
+
+                <div class="panel-card details-card" id="file-info-card" style="display: none;">
+                    <h2><i class="fa-solid fa-circle-info"></i> File Information</h2>
+                    <div class="info-list">
+                        <div class="info-item">
+                            <span class="info-label">Filename:</span>
+                            <span class="info-value" id="info-name">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Total Pages:</span>
+                            <span class="info-value" id="info-pages">-</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Page Navigation -->
+                    <div class="page-navigation" id="page-nav-container" style="display: none;">
+                        <button class="nav-btn" id="prev-page-btn" disabled><i class="fa-solid fa-chevron-left"></i></button>
+                        <span class="page-counter">Page <span id="current-page">1</span> of <span id="total-pages">1</span></span>
+                        <button class="nav-btn" id="next-page-btn" disabled><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Viewer Workspace -->
+            <section class="viewer-workspace">
+                <!-- Left: Original Source Render -->
+                <div class="viewer-panel source-panel">
+                    <div class="panel-header">
+                        <h3><i class="fa-regular fa-image"></i> Original Source</h3>
+                        <div class="zoom-controls">
+                            <button id="zoom-out"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                            <span id="zoom-lvl">100%</span>
+                            <button id="zoom-in"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                        </div>
+                    </div>
+                    <div class="panel-body source-body" id="source-body">
+                        <!-- Upload Placeholder -->
+                        <div class="placeholder-view" id="source-placeholder">
+                            <div class="placeholder-animation"></div>
+                            <i class="fa-solid fa-image placeholder-icon"></i>
+                            <p>No document loaded</p>
+                        </div>
+                        
+                        <!-- Main Document Container -->
+                        <div class="doc-container" id="doc-container" style="display: none;">
+                            <img id="page-image" src="" alt="Document Page">
+                            <div class="box-overlay" id="box-overlay"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Parsed Text Data -->
+                <div class="viewer-panel parsed-panel">
+                    <div class="panel-header">
+                        <h3><i class="fa-solid fa-align-left"></i> Extracted Text Lines</h3>
+                        <button class="copy-all-btn" id="copy-text-btn"><i class="fa-regular fa-copy"></i> Copy Text</button>
+                    </div>
+                    <div class="panel-body parsed-body" id="parsed-body">
+                        <!-- Upload Placeholder -->
+                        <div class="placeholder-view" id="parsed-placeholder">
+                            <i class="fa-solid fa-file-lines placeholder-icon"></i>
+                            <p>Extracted lines will appear here</p>
+                        </div>
+                        
+                        <!-- Lines List -->
+                        <div class="lines-list" id="lines-list" style="display: none;"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loading-overlay">
+            <div class="spinner-box">
+                <div class="double-bounce1"></div>
+                <div class="double-bounce2"></div>
+            </div>
+            <p>Running layout-aware OCR extraction on GPU...</p>
+            <span class="loading-subtext">This may take a moment for large PDFs</span>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
