@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { runOcr, OCRResponse, OCRPage } from "@/lib/api";
 
 export default function Home() {
@@ -9,18 +9,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [active, setActive] = useState<number | null>(null);
-  const [view, setView] = useState<"original" | "overlay" | "reconstructed">("original");
   const fileRef = useRef<HTMLInputElement>(null);
-  // Rendered stage width -> px scale for bbox text (works in all views, no container queries).
-  const stageRef = useRef<HTMLDivElement>(null);
-  const [stageW, setStageW] = useState(0);
-  useEffect(() => {
-    const el = stageRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([e]) => setStageW(e.contentRect.width));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [data, view, pageIdx]);
 
   async function onFile(file: File) {
     setLoading(true);
@@ -90,57 +79,25 @@ export default function Home() {
       {error && <div className="error">⚠ {error}</div>}
 
       <div className="workspace">
-        {/* Left: source / text overlaid on original / clean re-typeset */}
+        {/* Left: original source */}
         <div className="pane">
-          <div className="pane-head">
-            <span>Source</span>
-            {page && (
-              <div className="seg">
-                {(["original", "overlay", "reconstructed"] as const).map((v) => (
-                  <button key={v} className={view === v ? "on" : ""} onClick={() => setView(v)}>
-                    {v}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          <div className="pane-head"><span>Original Source</span></div>
           <div className="pane-body">
             {page ? (
-              <div
-                ref={stageRef}
-                className={`stage ${view}`}
-                style={{ aspectRatio: `${page.width} / ${page.height}` }}
-              >
-                {view !== "reconstructed" && (
-                  <img className="bg" src={`data:image/png;base64,${page.image_base64}`} alt="source page" />
-                )}
-                {page.lines.map((l, i) => {
-                  const pos = {
-                    left: `${(l.left / page.width) * 100}%`,
-                    top: `${(l.upper / page.height) * 100}%`,
-                    width: `${((l.right - l.left) / page.width) * 100}%`,
-                    height: `${((l.lower - l.upper) / page.height) * 100}%`,
-                  };
-                  // original -> just a highlight box; overlay/reconstructed -> place the text.
-                  if (view === "original") {
-                    return <div key={i} className={`box ${active === i ? "active" : ""}`} style={pos} />;
-                  }
-                  // font sized to bbox height in px (scale = renderedWidth / sourceWidth).
-                  const scale = stageW / page.width;
-                  const fontPx = (l.lower - l.upper) * scale * 0.82;
-                  return (
-                    <div
-                      key={i}
-                      className={`ptext ${active === i ? "active" : ""}`}
-                      // rdx: width fit approximate — no scaleX yet
-                      style={{ ...pos, fontSize: `${fontPx}px` }}
-                      onMouseEnter={() => setActive(i)}
-                      onMouseLeave={() => setActive(null)}
-                    >
-                      {l.text}
-                    </div>
-                  );
-                })}
+              <div className="img-wrap">
+                <img src={`data:image/png;base64,${page.image_base64}`} alt="source page" />
+                {page.lines.map((l, i) => (
+                  <div
+                    key={i}
+                    className={`box ${active === i ? "active" : ""}`}
+                    style={{
+                      left: `${(l.left / page.width) * 100}%`,
+                      top: `${(l.upper / page.height) * 100}%`,
+                      width: `${((l.right - l.left) / page.width) * 100}%`,
+                      height: `${((l.lower - l.upper) / page.height) * 100}%`,
+                    }}
+                  />
+                ))}
               </div>
             ) : (
               <div className="placeholder">No document loaded</div>
