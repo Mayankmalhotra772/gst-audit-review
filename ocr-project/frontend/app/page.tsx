@@ -48,33 +48,33 @@ export default function Home() {
     navigator.clipboard.writeText(page.lines.map((l, i) => lineText(pageIdx, i, l.text)).join("\n"));
   }
 
-  // Layout-preserving PDF: one page per source page, normalized to A4-width points
-  // (px coords/font scaled by the same factor -> normal page size, visible text).
-  // Each line placed at its Nemotron bbox, font sized to box height, shrunk to fit width.
+  // Layout-preserving PDF. Nemotron coords are normalized 0..1 of the page; map them
+  // onto an A4-width page (height keeps source aspect). Each line placed at its bbox,
+  // font sized to box height, shrunk to fit box width. Uses edited text.
   async function downloadPDF() {
     if (!data) return;
     const { jsPDF } = await import("jspdf");
     const PAGE_W = 595; // A4 width in pt
     let pdf: InstanceType<typeof jsPDF> | undefined;
     data.pages.forEach((p, pi) => {
-      const s = PAGE_W / p.width; // source px -> pt
-      const fmt: [number, number] = [PAGE_W, p.height * s];
+      const PAGE_H = PAGE_W * (p.height / p.width);
+      const fmt: [number, number] = [PAGE_W, PAGE_H];
       if (!pdf) pdf = new jsPDF({ unit: "pt", format: fmt });
       else pdf.addPage(fmt);
       pdf.setFont("times", "normal");
       p.lines.forEach((l, i) => {
         const t = lineText(pi, i, l.text).trim();
         if (!t) return;
-        const bh = (l.lower - l.upper) * s;
-        const bw = (l.right - l.left) * s;
-        let fs = Math.max(bh * 0.85, 4);
+        const bh = (l.lower - l.upper) * PAGE_H;
+        const bw = (l.right - l.left) * PAGE_W;
+        let fs = Math.max(bh * 0.85, 6); // min 6pt so near-zero-height boxes stay visible
         pdf!.setFontSize(fs);
         const w = pdf!.getTextWidth(t);
         if (w > bw && w > 0) {
-          fs = Math.max(fs * (bw / w), 3);
+          fs = Math.max(fs * (bw / w), 4);
           pdf!.setFontSize(fs);
         }
-        pdf!.text(t, l.left * s, l.lower * s - bh * 0.18); // baseline near box bottom
+        pdf!.text(t, l.left * PAGE_W, l.lower * PAGE_H - bh * 0.18); // baseline near box bottom
       });
     });
     const base = data.filename.replace(/\.[^.]+$/, "") || "ocr";
@@ -137,11 +137,12 @@ export default function Home() {
                   <div
                     key={i}
                     className={`box ${active === i ? "active" : ""}`}
+                    // coords are normalized 0..1 of the page
                     style={{
-                      left: `${(l.left / page.width) * 100}%`,
-                      top: `${(l.upper / page.height) * 100}%`,
-                      width: `${((l.right - l.left) / page.width) * 100}%`,
-                      height: `${((l.lower - l.upper) / page.height) * 100}%`,
+                      left: `${l.left * 100}%`,
+                      top: `${l.upper * 100}%`,
+                      width: `${(l.right - l.left) * 100}%`,
+                      height: `${(l.lower - l.upper) * 100}%`,
                     }}
                   />
                 ))}
