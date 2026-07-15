@@ -9,6 +9,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [active, setActive] = useState<number | null>(null);
+  const [view, setView] = useState<"original" | "overlay" | "reconstructed">("original");
   const fileRef = useRef<HTMLInputElement>(null);
 
   async function onFile(file: File) {
@@ -79,25 +80,51 @@ export default function Home() {
       {error && <div className="error">⚠ {error}</div>}
 
       <div className="workspace">
-        {/* Left: original source */}
+        {/* Left: source / text overlaid on original / clean re-typeset */}
         <div className="pane">
-          <div className="pane-head"><span>Original Source</span></div>
+          <div className="pane-head">
+            <span>Source</span>
+            {page && (
+              <div className="seg">
+                {(["original", "overlay", "reconstructed"] as const).map((v) => (
+                  <button key={v} className={view === v ? "on" : ""} onClick={() => setView(v)}>
+                    {v}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           <div className="pane-body">
             {page ? (
-              <div className="img-wrap">
-                <img src={`data:image/png;base64,${page.image_base64}`} alt="source page" />
-                {page.lines.map((l, i) => (
-                  <div
-                    key={i}
-                    className={`box ${active === i ? "active" : ""}`}
-                    style={{
-                      left: `${(l.left / page.width) * 100}%`,
-                      top: `${(l.upper / page.height) * 100}%`,
-                      width: `${((l.right - l.left) / page.width) * 100}%`,
-                      height: `${((l.lower - l.upper) / page.height) * 100}%`,
-                    }}
-                  />
-                ))}
+              <div className={`stage ${view}`} style={{ aspectRatio: `${page.width} / ${page.height}` }}>
+                {view !== "reconstructed" && (
+                  <img className="bg" src={`data:image/png;base64,${page.image_base64}`} alt="source page" />
+                )}
+                {page.lines.map((l, i) => {
+                  const pos = {
+                    left: `${(l.left / page.width) * 100}%`,
+                    top: `${(l.upper / page.height) * 100}%`,
+                    width: `${((l.right - l.left) / page.width) * 100}%`,
+                    height: `${((l.lower - l.upper) / page.height) * 100}%`,
+                  };
+                  // original -> just a highlight box; overlay/reconstructed -> place the text.
+                  if (view === "original") {
+                    return <div key={i} className={`box ${active === i ? "active" : ""}`} style={pos} />;
+                  }
+                  const hFrac = (l.lower - l.upper) / page.height;
+                  return (
+                    <div
+                      key={i}
+                      className={`ptext ${active === i ? "active" : ""}`}
+                      // rdx: font sized to box height (cqh); width fit is approximate — no scaleX yet
+                      style={{ ...pos, fontSize: `${hFrac * 100 * 0.82}cqh` }}
+                      onMouseEnter={() => setActive(i)}
+                      onMouseLeave={() => setActive(null)}
+                    >
+                      {l.text}
+                    </div>
+                  );
+                })}
               </div>
             ) : (
               <div className="placeholder">No document loaded</div>
