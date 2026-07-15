@@ -52,7 +52,7 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 .pane-body { flex: 1; overflow: auto; padding: 16px; }
 
 .stage {
-  position: relative; width: 100%; container-type: size;
+  position: relative; width: 100%;
   border-radius: 6px; overflow: hidden;
 }
 .stage.reconstructed { background: #fff; }

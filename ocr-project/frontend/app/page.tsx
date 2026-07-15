@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { runOcr, OCRResponse, OCRPage } from "@/lib/api";
 
 export default function Home() {
@@ -11,6 +11,16 @@ export default function Home() {
   const [active, setActive] = useState<number | null>(null);
   const [view, setView] = useState<"original" | "overlay" | "reconstructed">("original");
   const fileRef = useRef<HTMLInputElement>(null);
+  // Rendered stage width -> px scale for bbox text (works in all views, no container queries).
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stageW, setStageW] = useState(0);
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setStageW(e.contentRect.width));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [data, view, pageIdx]);
 
   async function onFile(file: File) {
     setLoading(true);
@@ -96,7 +106,11 @@ export default function Home() {
           </div>
           <div className="pane-body">
             {page ? (
-              <div className={`stage ${view}`} style={{ aspectRatio: `${page.width} / ${page.height}` }}>
+              <div
+                ref={stageRef}
+                className={`stage ${view}`}
+                style={{ aspectRatio: `${page.width} / ${page.height}` }}
+              >
                 {view !== "reconstructed" && (
                   <img className="bg" src={`data:image/png;base64,${page.image_base64}`} alt="source page" />
                 )}
@@ -111,13 +125,15 @@ export default function Home() {
                   if (view === "original") {
                     return <div key={i} className={`box ${active === i ? "active" : ""}`} style={pos} />;
                   }
-                  const hFrac = (l.lower - l.upper) / page.height;
+                  // font sized to bbox height in px (scale = renderedWidth / sourceWidth).
+                  const scale = stageW / page.width;
+                  const fontPx = (l.lower - l.upper) * scale * 0.82;
                   return (
                     <div
                       key={i}
                       className={`ptext ${active === i ? "active" : ""}`}
-                      // rdx: font sized to box height (cqh); width fit is approximate — no scaleX yet
-                      style={{ ...pos, fontSize: `${hFrac * 100 * 0.82}cqh` }}
+                      // rdx: width fit approximate — no scaleX yet
+                      style={{ ...pos, fontSize: `${fontPx}px` }}
                       onMouseEnter={() => setActive(i)}
                       onMouseLeave={() => setActive(null)}
                     >
