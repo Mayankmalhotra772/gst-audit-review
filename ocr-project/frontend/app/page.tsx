@@ -67,14 +67,15 @@ export default function Home() {
         if (!t) return;
         const bh = (l.lower - l.upper) * PAGE_H;
         const bw = (l.right - l.left) * PAGE_W;
-        let fs = Math.max(bh * 0.85, 6); // min 6pt so near-zero-height boxes stay visible
+        let fs = Math.max(bh * 1.15, 9); // fill box height; min 9pt (thin boxes stay readable)
         pdf!.setFontSize(fs);
         const w = pdf!.getTextWidth(t);
-        if (w > bw && w > 0) {
-          fs = Math.max(fs * (bw / w), 4);
+        if (w > bw * 1.03 && w > 0) {
+          // only shrink when clearly overflowing; keep fonts big otherwise
+          fs = Math.max(fs * ((bw * 1.03) / w), 6);
           pdf!.setFontSize(fs);
         }
-        pdf!.text(t, l.left * PAGE_W, l.lower * PAGE_H - bh * 0.18); // baseline near box bottom
+        pdf!.text(t, l.left * PAGE_W, l.lower * PAGE_H - bh * 0.2); // baseline near box bottom
       });
     });
     const base = data.filename.replace(/\.[^.]+$/, "") || "ocr";
