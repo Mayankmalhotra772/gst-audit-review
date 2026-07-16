@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Nemotron OCR Viewer",
+  title: "Document OCR Viewer",
   description: "Layout-aware OCR for scanned PDFs and images.",
 };
 

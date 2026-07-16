@@ -48,7 +48,7 @@ export default function Home() {
     navigator.clipboard.writeText(page.lines.map((l, i) => lineText(pageIdx, i, l.text)).join("\n"));
   }
 
-  // Layout-preserving PDF. Nemotron coords are normalized 0..1 of the page; map them
+  // Layout-preserving PDF. Coords are normalized 0..1 of the page; map them
   // onto an A4-width page (height keeps source aspect). Each line placed at its bbox,
   // font sized to box height, shrunk to fit box width. Uses edited text.
   async function downloadPDF() {
@@ -86,12 +86,12 @@ export default function Home() {
     <div className="app">
       <header>
         <div>
-          <h1>Nemotron OCR</h1>
+          <h1>Document OCR</h1>
           <div className="sub">Layout-aware extraction · scanned PDF & images</div>
         </div>
         <div className="badge">
           <span className={`dot ${mock ? "mock" : ""}`} />
-          {data ? (mock ? "Mock mode (no GPU)" : "Nemotron H100") : "Ready"}
+          {data ? (mock ? "Mock mode (no GPU)" : "GPU · H100") : "Ready"}
         </div>
       </header>
 

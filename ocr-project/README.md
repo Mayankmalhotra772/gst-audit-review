@@ -1,12 +1,12 @@
-# Nemotron OCR Viewer
+# Document OCR Viewer
 
-Reads text from scanned PDFs / images with NVIDIA **Nemotron OCR v2** and shows
-the extraction **side-by-side** with the original source (hover a text line to
+Reads text from scanned PDFs / images with a **GPU OCR engine** and shows the
+extraction **side-by-side** with the original source (hover a text line to
 highlight its box on the image).
 
 ```
 ocr-project/
-├── backend/     FastAPI wrapper around NemotronOCRV2 — runs on the H100 server
+├── backend/     FastAPI wrapper around the OCR engine — runs on the H100 server
 ├── frontend/    Next.js 15 static app — deploys to Cloudflare Pages
 └── ocr_samples/ test PDFs + images
 ```
@@ -18,7 +18,7 @@ the network.
 ## Backend (H100 server — iit-hyderabad)
 
 Env: `/workspace/IITH_GST/Subbareddy/mayank/ocr_env` (uv, py3.12, H100 96GB),
-already has `torch`, `nemotron_ocr`, `pdf2image`. Needs system `poppler-utils`.
+already has `torch`, the OCR engine, `pdf2image`. Needs system `poppler-utils`.
 
 ```bash
 cd backend
@@ -54,7 +54,7 @@ Local dev: `npm run dev` (defaults `NEXT_PUBLIC_OCR_API` to `http://localhost:80
 
 ## Notes
 
-- Bounding boxes are Nemotron pixel coords; the frontend scales them to the
-  rendered image via the page `width`/`height` the backend returns.
+- Bounding boxes are normalized 0..1 page coords; the frontend places them as
+  percentages over the rendered image.
 - `merge_level` (word/sentence/paragraph) can be passed to the engine in
   `backend/main.py:run_ocr` if you want finer/coarser grouping.

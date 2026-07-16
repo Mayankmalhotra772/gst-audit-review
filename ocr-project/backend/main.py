@@ -22,7 +22,7 @@ except Exception as e:  # ImportError, or CUDA/model init failure
     print(f"[Warning] NemotronOCRV2 unavailable ({e}). Running in mock mode.")
     ocr_engine = None
 
-app = FastAPI(title="Nemotron OCR Viewer")
+app = FastAPI(title="Document OCR Viewer")
 
 # Frontend is served from Cloudflare Pages (different origin) -> allow CORS.
 app.add_middleware(
@@ -54,7 +54,7 @@ async def basic_auth(request, call_next):
             return Response(
                 "Authentication required",
                 status_code=401,
-                headers={"WWW-Authenticate": 'Basic realm="Nemotron OCR Demo"'},
+                headers={"WWW-Authenticate": 'Basic realm="Document OCR Demo"'},
             )
     return await call_next(request)
 
@@ -96,7 +96,7 @@ def _s(val) -> str:
 def run_ocr(image_path: Path) -> List[OCRLine]:
     if ocr_engine is None:
         return [
-            OCRLine(text="MOCK MODE: Nemotron OCR not installed here.", confidence=1.0,
+            OCRLine(text="MOCK MODE: OCR engine not installed here.", confidence=1.0,
                     left=20, upper=20, right=400, lower=50),
             OCRLine(text="Run on the H100 server for real extraction.", confidence=0.95,
                     left=20, upper=60, right=400, lower=90),
@@ -130,7 +130,7 @@ def _page_from_image(image_path: Path, page_num: int) -> OCRPage:
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "engine": "nemotron" if ocr_engine else "mock"}
+    return {"status": "ok", "engine": "gpu" if ocr_engine else "mock"}
 
 
 @app.post("/api/ocr", response_model=OCRResponse)
