@@ -8,9 +8,14 @@
 set -euo pipefail
 
 # ---------------------------------------------------------------- Configuration
-KEY_PATH="/Users/mayankmalhotra/Developer/thesis/ssh_key"
-JUMP_HOST="<cluster-user>@<jump-host-ip>"
-DEST_HOST="<cluster-user>@slurm-comp01"
+# Cluster login details live in .env.gpu next to this script (gitignored).
+# Copy .env.gpu.example to .env.gpu and fill it in.
+ENV_FILE="$(cd "$(dirname "$0")" && pwd)/.env.gpu"
+# shellcheck disable=SC1090
+[[ -f "$ENV_FILE" ]] && source "$ENV_FILE"
+: "${KEY_PATH:?set KEY_PATH (path to your SSH private key) in .env.gpu}"
+: "${JUMP_HOST:?set JUMP_HOST (user@jump-host) in .env.gpu}"
+: "${DEST_HOST:?set DEST_HOST (user@gpu-node) in .env.gpu}"
 
 LOCAL_RERANKER_PORT=8080
 REMOTE_RERANKER_PORT=8000
@@ -21,8 +26,8 @@ REMOTE_VLLM_PORT=8001
 LOCAL_OCR_PORT=8002
 REMOTE_OCR_PORT=8002
 
-REMOTE_DIR="/export/home/<cluster-user>/mayank_malhotra"
-VENV_PATH="/export/home/<cluster-user>/mayank_malhotra/vllm_env"
+: "${REMOTE_DIR:?set REMOTE_DIR (project folder on the GPU node) in .env.gpu}"
+VENV_PATH="${VENV_PATH:-$REMOTE_DIR/vllm_env}"
 CONDA_PROFILE="/export/software/miniconda/etc/profile.d/conda.sh"
 
 BLUE='\033[1;34m'
@@ -134,7 +139,7 @@ ssh -t "${SSH_OPTS[@]}" \
     VLLM_PID=\$!
 
     echo -e \"\${BLUE}==>[Remote]\${NC} Starting Nemotron OCR on port \$REMOTE_OCR_PORT...\"
-    (source \"\$CONDA_PROFILE\" && conda activate ocr_env && export PYTHONNOUSERSITE=1 && export PYTHONPATH=/export/home/<cluster-user>/mayank_malhotra/nemotron_project/nemotron-ocr-v2/nemotron-ocr/src:\${PYTHONPATH:-} && python ~/mayank_malhotra/ocr_server.py \$REMOTE_OCR_PORT > logs/ocr.log 2>&1) &
+    (source \"\$CONDA_PROFILE\" && conda activate ocr_env && export PYTHONNOUSERSITE=1 && export PYTHONPATH=\$REMOTE_DIR/nemotron_project/nemotron-ocr-v2/nemotron-ocr/src:\${PYTHONPATH:-} && python ~/mayank_malhotra/ocr_server.py \$REMOTE_OCR_PORT > logs/ocr.log 2>&1) &
     OCR_PID=\$!
 
     trap \"echo -e \\\"\\\\n\${YELLOW}==>[Remote] Cleaning up remote background processes...\${NC}\\\"; kill \\\$RERANKER_PID \\\$VLLM_PID \\\$OCR_PID 2>/dev/null || true; exit\" INT TERM EXIT HUP
