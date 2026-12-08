@@ -22,7 +22,7 @@ class Settings(BaseSettings):
 
     # LLM enrichment endpoint (Local vLLM running on Portainer server)
     llm_base_url: str = "http://localhost:8001/v1"
-    llm_api_key: str = "REDACTED_API_KEY"
+    llm_api_key: str = ""                     # set V3_LLM_API_KEY in v3/.env
     llm_model: str = "Qwen/Qwen3.6-27B-FP8"
     enrich_concurrency: int = 48
 
